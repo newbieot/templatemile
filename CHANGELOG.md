@@ -1,5 +1,12 @@
 # Changelog
 
+## v26.61 — Label sekolah Belakang Padang masuk CN23
+
+- Nama sekolah yang menyebut Belakang Padang melengkapi hasil tujuan Batam yang belum memiliki kecamatan, tanpa mengganti alamat rinci atau kota lain. Perubahan nama penerima menghitung ulang tujuan.
+- Menambahkan padanan alamat Jalan Raya Sekanak, Geranting, dan Jalan Kasu Barat ke wilayah database nasional; kode pos tetap berasal dari database yang tersedia.
+- Ringkasan Log Kamera menghitung Belakang Padang sebagai CN23 meskipun kota administratifnya Batam.
+- Regresi mencakup 21 label PDF pada app/beta/review, ekspor satu Excel CN23, dan validasi impor helper.
+
 ## v26.60 — Helper 0.2.13: pilih sumber pengirim
 
 - Upload Excel dan Start menanyakan apakah pengirim korporat mengikuti Excel atau data pelanggan Mile. Tombol Batal mempertahankan antrean dan tidak memulai kiriman; pilihan aktif ditampilkan di panel dan berlaku untuk seluruh proses sampai diubah saat Start berikutnya.

@@ -2,7 +2,7 @@
   'use strict';
   const DATA_URL = '/assets/data/postcodes-indonesia.json?v=20261001-cn23-4';
   const MAX_CANDIDATES = 100;
-  const MATCHER_VERSION = '20261028-postcode-zones-7';
+  const MATCHER_VERSION = '20261114-belakang-padang-labels';
   // Gazetteer entries require a complete place name and a verified parent
   // chain. The postcode always comes from the existing national database.
   // https://mediacenter.batam.go.id/2023/04/12/jefridin-ajak-masyarakat-terus-dukung-pembangunan-batam/
@@ -10,6 +10,18 @@
   const VERIFIED_PLACES = [{
     names: ['TIBAN RIAU BERTUAH', 'TIBAN RIAUBERTUAH'], village: 'PATAM LESTARI', district: 'SEKUPANG',
     city: 'BATAM', province: 'KEPULAUAN RIAU'
+  }, {
+    // Kemendikdasmen NPSN 11000359: JL. RAYA SEKANAK, Sekanak Raya.
+    names: ['JL RAYA SEKANAK', 'JLN RAYA SEKANAK', 'JALAN RAYA SEKANAK'], village: 'SEKANAK RAYA',
+    district: 'BELAKANG PADANG', city: 'BATAM', province: 'KEPULAUAN RIAU'
+  }, {
+    // Dishub Batam Renja 2026: Geranting, Kelurahan Pulau Terong.
+    names: ['GERANTING'], village: 'PULAU TERONG', district: 'BELAKANG PADANG',
+    city: 'BATAM', province: 'KEPULAUAN RIAU'
+  }, {
+    // Kemendikdasmen NPSN 11000373: JALAN KASU BARAT, Kasu.
+    names: ['JL KASU BARAT', 'JLN KASU BARAT', 'JALAN KASU BARAT'], village: 'KASU',
+    district: 'BELAKANG PADANG', city: 'BATAM', province: 'KEPULAUAN RIAU'
   }];
   let records = [];
   let tokenIndex = new Map();

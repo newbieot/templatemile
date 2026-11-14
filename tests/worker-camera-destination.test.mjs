@@ -10,6 +10,14 @@ const matchedRow = (address, selected = region, outsideBatam = true) => ({
   _nationalPostcodeMatch: { status: 'matched', postcode: selected.postcode, selected, lookupKey: `${address}\n\n` }
 });
 const outside = matchedRow('DESA PENGALIHAN, KERITANG');
+for (const selected of [
+  { postcode: '29413', city: 'BATAM', district: 'BELAKANG PADANG' },
+  { postcode: '29495', city: 'BATAM', district: '' }
+]) {
+  const summary = worker.summarizeCameraRows([matchedRow('TUJUAN KEPULAUAN', selected)], { destinationMode: 'mixed' });
+  assert.equal(summary.localBatamCount, 0);
+  assert.equal(summary.cn23Count, 1, 'Camera log must agree with Belakang Padang export routing');
+}
 const reviewedOutside = {
   ...outside, aiReviewFields: ['nama_penerima', 'alamat_penerima'], needsVerification: true,
   _aiReviewHydrated: true, _reviewState: { name: { pending: false }, address: { pending: false } }

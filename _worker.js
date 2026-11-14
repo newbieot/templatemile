@@ -1,4 +1,4 @@
-const APP_VERSION = '20261028-26.60-cn23-sender-source';
+const APP_VERSION = '20261114-26.61-belakang-padang-labels';
 const COSMOS_ENDPOINT = 'https://api.cosmoshub.tech/v1/chat/completions';
 const FIREBASE_LOGIN_ENDPOINT = 'https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword';
 const FIREBASE_RESET_ENDPOINT = 'https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode';
@@ -848,7 +848,9 @@ function summarizeCameraRows(rows, form) {
     else {
       const sourceKey = `${String(row?.address || '')}\n${String(row?._nationalPostcodeQuery || '')}`;
       const selected = row?._confirmedNationalPostcode?.sourceKey === sourceKey ? row._confirmedNationalPostcode.selected : row?._nationalPostcodeMatch?.selected;
-      const local = nationalMode ? /^(?:KOTA\s+)?BATAM$/i.test(String(selected?.city || '').trim()) : !outsideBatam;
+      const belakangPadang = String(selected?.district || '').toUpperCase().replace(/[^A-Z]/g, '') === 'BELAKANGPADANG'
+        || /^2949[1-6]$/.test(String(selected?.postcode || ''));
+      const local = nationalMode ? /^(?:KOTA\s+)?BATAM$/i.test(String(selected?.city || '').trim()) && !belakangPadang : !outsideBatam;
       if (local) summary.localBatamCount++; else summary.cn23Count++;
     }
     if (needsReview) summary.reviewCount++;

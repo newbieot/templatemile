@@ -53,8 +53,18 @@
             const queryZip = query.match(/\b\d{5}\b/)?.[0] || '';
             const lookupKey = `${sourceKey}\n${queryZip || printedZip}`;
             const matcherVersion = window.MilePostalNational.matcherVersion;
-            if (row._nationalPostcodeMatch?.lookupKey !== lookupKey || row._nationalPostcodeMatch?.matcherVersion !== matcherVersion) {
+            const recipientName = String(row.name || '');
+            if (row._nationalPostcodeMatch?.lookupKey !== lookupKey || row._nationalPostcodeMatch?.matcherVersion !== matcherVersion
+                || row._nationalPostcodeMatch?.recipientName !== recipientName) {
                 let match = window.MilePostalNational.match(`${address} ${query}`, queryZip || printedZip);
+                // School labels can put the district in the recipient name.
+                // Use it only to refine an otherwise city-only Batam result;
+                // never override a precise address or another destination city.
+                if (match.selected?.city === 'BATAM' && !match.selected.district
+                    && /\b(?:SDN?|SMPN?|SMAN?|SMA|MTsN?)\b/i.test(recipientName)
+                    && /\bBELAKANG[\s.-]*PADANG\b/i.test(recipientName)) {
+                    match = window.MilePostalNational.match(`${address} ${query} KEC BELAKANG PADANG`, queryZip || printedZip);
+                }
                 // The new reference lists Belakang Padang 29491–29496, absent
                 // from the older geographic database. Retain a printed code
                 // inside that district, without overriding another clear area.
@@ -65,7 +75,7 @@
                         city: 'BATAM', province: 'KEPULAUAN RIAU', label: `BELAKANG PADANG — BATAM, KEPULAUAN RIAU (${postalHint})` };
                     match = { status: 'matched', postcode: postalHint, selected, candidates: [selected], regionScope: 'DISTRICT_POSTCODE', automatic: true };
                 }
-                row._nationalPostcodeMatch = { ...match, lookupKey, matcherVersion };
+                row._nationalPostcodeMatch = { ...match, lookupKey, matcherVersion, recipientName };
             }
             if (confirmed?.sourceKey === sourceKey && confirmed.selected) {
                 const automatic = row._nationalPostcodeMatch;
