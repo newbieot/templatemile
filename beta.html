@@ -242,13 +242,13 @@
               <div class="ai-security-note">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.7 2.8 8.2 7 10 4.2-1.8 7-5.3 7-10V6l-7-3Z"/><path d="m9.2 12 1.8 1.8 3.8-4"/></svg>
                 <p>Cloudflare Pages Function menambahkan kredensial CosmosHub di server. Browser hanya mengirim isi permintaan AI dan tidak pernah menerima API key.</p>
-                <span class="ai-server-build" aria-label="Versi aplikasi">Secure Gateway · Beta v26.63</span>
+                <span class="ai-server-build" aria-label="Versi aplikasi">Secure Gateway · Beta v26.64</span>
               </div>
               <div class="form-grid form-grid--two ai-config-grid">
                 <div class="form-group">
                   <label for="aiModel">Model AI</label>
                   <div class="select-shell"><select id="aiModel" aria-describedby="aiModelHint">
-                    <option value="minimax-m3.1-flash" data-price-idr="300">MiniMax M3.1 Flash · Rp300/1 jt token</option>
+                    <option value="minimax-m3.1-flash" data-price-idr="300" selected>MiniMax M3.1 Flash · Rp300/1 jt token · Default OCR</option>
                     <option value="kimi-k2.5" data-price-idr="350">Kimi K2.5 · Rp350/1 jt token</option>
                     <option value="mimo-v2.6-pro" data-price-idr="350">MiMo V2.6 Pro · Rp350/1 jt token</option>
                     <option value="mimo-v2.6-pro-mod" data-price-idr="350">MiMo V2.6 Pro Mod · Rp350/1 jt token</option>
@@ -260,7 +260,7 @@
                     <option value="kimi-k2.6" data-price-idr="400">Kimi K2.6 · Rp400/1 jt token</option>
                     <option value="deepseek-v4.1-flash" data-price-idr="450">DeepSeek V4.1 Flash · Rp450/1 jt token · Fallback otomatis</option>
                     <option value="deepseek-v4.1-flash-mod" data-price-idr="450">DeepSeek V4.1 Flash Mod · Rp450/1 jt token</option>
-                    <option value="gemini-3.8-flash" data-price-idr="450" selected>Gemini 3.8 Flash · Rp450/1 jt token · Default OCR</option>
+                    <option value="gemini-3.8-flash" data-price-idr="450">Gemini 3.8 Flash · Rp450/1 jt token</option>
                     <option value="kimi-k2.7-code" data-price-idr="450">Kimi K2.7 Code · Rp450/1 jt token</option>
                     <option value="gpt-6-luna" data-price-idr="500">GPT 6 Luna · Rp500/1 jt token</option>
                     <option value="qwen-3.8-max" data-price-idr="500">Qwen 3.8 Max · Rp500/1 jt token</option>
@@ -279,7 +279,7 @@
                     <option value="deepseek-v4.1-flash-uncensored" data-price-idr="2000">DeepSeek V4.1 Flash Uncensored · Rp2.000/1 jt token</option>
                     <option value="gpt-6-astra" data-price-idr="2500">GPT 6 Astra · Rp2.500/1 jt token</option>
                   </select></div>
-                  <span class="field-hint" id="aiModelHint">Model vision diurutkan dari harga termurah per 1 juta token (input + output), sesuai katalog CosmosIn 15 November 2026. Harga dapat berubah. Default OCR: Gemini 3.8 Flash melalui jalur langsung tanpa R2; fallback otomatis DeepSeek V4.1 Flash. Batas server Gemini 120 detik dan model lain 150 detik per permintaan.</span>
+                  <span class="field-hint" id="aiModelHint">Model vision diurutkan dari harga termurah per 1 juta token (input + output), sesuai katalog CosmosIn 15 November 2026. Harga dapat berubah. Default OCR: MiniMax M3.1 Flash melalui jalur langsung tanpa R2; fallback otomatis DeepSeek V4.1 Flash. Batas server Gemini 120 detik dan model lain 150 detik per permintaan.</span>
                 </div>
                 <div class="form-group full-width">
                   <label for="aiAccuracyMode">Mode ekstraksi</label>
@@ -294,7 +294,7 @@
                 <div class="form-group full-width">
                   <label for="aiNetworkMode">Profil koneksi internet</label>
                   <div class="select-shell"><select id="aiNetworkMode">
-                    <option value="normal" selected>Turbo langsung · Gemini 15 halaman × 3 jalur · Default</option>
+                    <option value="normal" selected>Turbo langsung · MiniMax 15 halaman × 5 jalur · Default</option>
                     <option value="auto">Otomatis · batasi jika koneksi lambat</option>
                     <option value="unstable">Internet tidak stabil · hemat data</option>
                   </select></div>
@@ -329,9 +329,9 @@
                   <div class="select-shell"><select id="aiConcurrency">
                     <option value="1">1 jalur · paling aman</option>
                     <option value="2">2 jalur · lebih ringan</option>
-                    <option value="3" selected>3 jalur · preset Gemini</option>
+                    <option value="3">3 jalur</option>
                     <option value="4">4 jalur</option>
-                    <option value="5">5 jalur · model lain</option>
+                    <option value="5" selected>5 jalur · default MiniMax</option>
                   </select></div>
                   <span class="field-hint">Gemini dibatasi maksimal 3 jalur dan model lain maksimal 5 jalur. Render lokal tetap dibatasi maksimal dua gambar.</span>
                 </div>
@@ -555,7 +555,7 @@
   <script src="/assets/js/postcode-zones.js?v=20261028-ocr-models-1" defer></script>
   <script src="/assets/js/postcode-national.js?v=20261114-belakang-padang-labels" defer></script>
   <script src="/assets/js/app-core.js?v=20261114-belakang-padang-labels" defer></script>
-  <script src="/assets/js/ai-pdf-beta-r2.js?v=20261115-vision-prices" defer></script>
+  <script src="/assets/js/ai-pdf-beta-r2.js?v=20261115-minimax-default" defer></script>
   <script src="/assets/js/camera-store.js?v=20261006-camera-draft-expiry" defer></script>
   <script src="/assets/js/camera-import.js?v=20260926-16.44-review" defer></script>
   <script src="/assets/js/ui.js?v=20261009-camera-update-1" defer></script>

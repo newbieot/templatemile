@@ -6,7 +6,7 @@ const snapshot = JSON.parse(fs.readFileSync('docs/cosmosin-models-20261115.json'
 const visionModels = snapshot.models.filter(model => model.vision && model.priceUnit === 'million_tokens')
   .sort((a, b) => a.priceIdr - b.priceIdr || a.id.localeCompare(b.id));
 const catalog = visionModels.map(model => model.id);
-const defaultModel = 'gemini-3.8-flash';
+const defaultModel = 'minimax-m3.1-flash';
 const removed = [...new Set([...snapshot.models.filter(model => !catalog.includes(model.id)).map(model => model.id),
   'claude-haiku-5.5', 'claude-sonnet-5', 'claude-opus-4.8', 'claude-fable-5.1', 'claude-opus-5', 'claude-opus-5.5', 'claude-sonnet-5.5', 'qwen-3.8-flash',
   'gemini-3.7-flash', 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-3.1-pro',
@@ -62,6 +62,8 @@ require('node:test')('OCR catalog, compatible requests and image-only probe', { 
       w.alert = () => {};
       w.Response = Response;
       w.Headers = Headers;
+      d.getElementById('aiModel').value = 'gemini-3.8-flash';
+      w.sessionStorage.setItem('mile-ai-config-beta-r2-v10', JSON.stringify({ model: 'gemini-3.8-flash' }));
       w.eval(fs.readFileSync('assets/js/ai-pdf-beta-r2.js', 'utf8'));
       await new Promise(resolve => w.setTimeout(resolve, 10));
       const ai = w.MileAI._test;
@@ -72,8 +74,9 @@ require('node:test')('OCR catalog, compatible requests and image-only probe', { 
         assert.ok(option.textContent.includes(`Rp${visionModels[index].priceIdr.toLocaleString('id-ID')}/1 jt token`));
         if (index) assert.ok(Number(option.dataset.priceIdr) >= Number(options[index - 1].dataset.priceIdr));
       }
-      assert.match(d.querySelector('script[src*="ai-pdf-beta-r2.js"]').src, /\?v=20261115-vision-prices$/);
+      assert.match(d.querySelector('script[src*="ai-pdf-beta-r2.js"]').src, /\?v=20261115-minimax-default$/);
       assert.equal(ai.getConfig().model, defaultModel);
+      assert.equal(ai.getConfig().concurrency, page === 'review.html' ? 7 : 5);
       for (const model of catalog) {
         d.getElementById('aiModel').value = model;
         assert.equal(ai.getConfig().model, model, `${page}: ${model}`);
@@ -95,7 +98,7 @@ require('node:test')('OCR catalog, compatible requests and image-only probe', { 
       }
       for (const model of removed) {
         d.getElementById('aiModel').value = model;
-        assert.equal(ai.getConfig().model, defaultModel, 'Stale page/camera models return to Gemini 3.8');
+        assert.equal(ai.getConfig().model, defaultModel, 'Stale page/camera models return to MiniMax M3.1 Flash');
       }
       const probe = ai.createOcrProbe();
       assert.match(probe.code, /^[A-HJ-NP-Z2-9]{6}$/);

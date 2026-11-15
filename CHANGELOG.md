@@ -1,5 +1,11 @@
 # Changelog
 
+## v26.64 — Default MiniMax dengan fallback DeepSeek
+
+- Default PDF, Beta, dan kamera memakai `minimax-m3.1-flash`, dengan fallback otomatis ke `deepseek-v4.1-flash`. Kedua runtime dan pemulihan sesi kamera lama memakai konfigurasi yang sama; Gemini tetap dapat dipilih manual.
+- PDF memakai profil MiniMax 15 halaman × 5 jalur yang sudah tersedia. Kamera tetap tujuh gambar × tujuh permintaan paralel; MiniMax dan DeepSeek memakai batas server 150 detik dan toleransi transport browser 15 detik.
+- Pilihan default, panduan, metadata handoff Android untuk build berikutnya, dan URL aset diperbarui. Tes memeriksa fallback PDF/kamera, penghentian setelah DeepSeek gagal, kelompok lanjutan yang melewati MiniMax gagal, serta kompatibilitas Gemini manual.
+
 ## v26.63 — Model vision CosmosIn dan urutan harga
 
 - Menyelaraskan pilihan app/Beta/review dan kedua runtime dengan 30 model chat vision dalam katalog resmi CosmosIn tanggal 15 November 2026. Menambah tujuh pilihan baru dan menghapus delapan alias yang tidak tercantum lagi; model generasi gambar dan model teks tidak masuk OCR.

@@ -1,4 +1,4 @@
-const APP_VERSION = '20261115-26.63-vision-prices';
+const APP_VERSION = '20261115-26.64-minimax-default';
 const COSMOS_ENDPOINT = 'https://api.cosmosin.io/v1/chat/completions';
 const FIREBASE_LOGIN_ENDPOINT = 'https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword';
 const FIREBASE_RESET_ENDPOINT = 'https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode';

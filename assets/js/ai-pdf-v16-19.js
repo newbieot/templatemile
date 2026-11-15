@@ -44,10 +44,10 @@
     'gpt-5.6-terra', 'gpt-6-sol', 'gpt-6.1-sol',
     'gpt-5.6-sol', 'deepseek-v4.1-flash-uncensored', 'gpt-6-astra'
   ]);
-  const DEFAULT_MODEL = 'gemini-3.8-flash';
+  const DEFAULT_MODEL = 'minimax-m3.1-flash';
   const GEMINI_38_MODEL = 'gemini-3.8-flash';
   const PRIMARY_FALLBACK_MODEL = 'deepseek-v4.1-flash';
-  const GEMINI_FALLBACK_CHAIN = Object.freeze([DEFAULT_MODEL, PRIMARY_FALLBACK_MODEL]);
+  const OCR_FALLBACK_CHAIN = Object.freeze([DEFAULT_MODEL, PRIMARY_FALLBACK_MODEL]);
   const activeControllers = new Set();
   let cancelled = false;
   let runtimeFallbackModel = '';
@@ -171,7 +171,7 @@
   }
 
   function loadNonSecretConfig() {
-    // Model selalu kembali ke default Gemini 3.8 Flash saat halaman dimuat.
+    // Model selalu kembali ke default MiniMax M3.1 Flash saat halaman dimuat.
     // Pengguna tetap dapat mengganti model selama sesi berjalan.
     if ($('aiModel')) $('aiModel').value = DEFAULT_MODEL;
     try {
@@ -1084,8 +1084,8 @@ ${clipped}`
   }
 
   function nextFallbackModel(model) {
-    const index = GEMINI_FALLBACK_CHAIN.indexOf(String(model || '').trim());
-    return index >= 0 ? (GEMINI_FALLBACK_CHAIN[index + 1] || '') : '';
+    const index = OCR_FALLBACK_CHAIN.indexOf(String(model || '').trim());
+    return index >= 0 ? (OCR_FALLBACK_CHAIN[index + 1] || '') : '';
   }
 
   function isAutoFallbackEligible(config, error) {
@@ -1099,8 +1099,8 @@ ${clipped}`
   async function callProxyWithRetry(config, body, label = '', hooks = {}) {
     const configuredModel = String(config?.model || body?.model || '').trim();
     const bodyModel = String(body?.model || configuredModel).trim();
-    const configuredIndex = GEMINI_FALLBACK_CHAIN.indexOf(configuredModel);
-    const runtimeIndex = GEMINI_FALLBACK_CHAIN.indexOf(runtimeFallbackModel);
+    const configuredIndex = OCR_FALLBACK_CHAIN.indexOf(configuredModel);
+    const runtimeIndex = OCR_FALLBACK_CHAIN.indexOf(runtimeFallbackModel);
     const requestModel = !config?._mileFallbackStep && runtimeFallbackModel && configuredIndex >= 0 && runtimeIndex > configuredIndex
       ? runtimeFallbackModel
       : bodyModel;
@@ -1166,8 +1166,8 @@ ${clipped}`
     }
     const nextModel = nextFallbackModel(requestModel);
     if (nextModel && isAutoFallbackEligible(requestConfig, lastError)) {
-      const nextIndex = GEMINI_FALLBACK_CHAIN.indexOf(nextModel);
-      const activeRuntimeIndex = GEMINI_FALLBACK_CHAIN.indexOf(runtimeFallbackModel);
+      const nextIndex = OCR_FALLBACK_CHAIN.indexOf(nextModel);
+      const activeRuntimeIndex = OCR_FALLBACK_CHAIN.indexOf(runtimeFallbackModel);
       if (nextIndex > activeRuntimeIndex) runtimeFallbackModel = nextModel;
       if (!runtimeFallbackHistory.includes(nextModel)) runtimeFallbackHistory.push(nextModel);
       hooks.onFallback?.({ from: requestModel, to: nextModel, error: lastError });

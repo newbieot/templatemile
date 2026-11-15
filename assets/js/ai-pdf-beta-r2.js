@@ -29,8 +29,8 @@
   // Gateway budgets are 120s Gemini / 150s other models. Allow 15s for transport.
   const REQUEST_TIMEOUT_MS = 165 * 1000;
   const GEMINI_REQUEST_TIMEOUT_MS = 135 * 1000;
-  const GEMINI_MAX_ATTEMPTS = 2;
-  const GEMINI_RETRY_DELAY_MS = 500;
+  const OCR_MODEL_MAX_ATTEMPTS = 2;
+  const OCR_RETRY_DELAY_MS = 500;
   const CAMERA_REQUEST_TIMEOUT_MS = 165 * 1000;
   const CAMERA_GEMINI_38_TIMEOUT_MS = 135 * 1000;
   const CAMERA_MODEL_MAX_ATTEMPTS = 1;
@@ -60,9 +60,10 @@
     'gpt-5.6-sol', 'deepseek-v4.1-flash-uncensored', 'gpt-6-astra'
   ]);
   const GEMINI_38_MODEL = 'gemini-3.8-flash';
+  const MINIMAX_MODEL = 'minimax-m3.1-flash';
   const DEEPSEEK_MODEL = 'deepseek-v4.1-flash';
-  const DEFAULT_MODEL = GEMINI_38_MODEL;
-  const CAMERA_DEFAULT_MODEL = GEMINI_38_MODEL;
+  const DEFAULT_MODEL = MINIMAX_MODEL;
+  const CAMERA_DEFAULT_MODEL = MINIMAX_MODEL;
   const CAMERA_BATCH_SIZE = 7;
   const CAMERA_AI_CONCURRENCY = 7;
   const CAMERA_DIRECT_IMAGE_MAX_BYTES = 4 * 1024 * 1024;
@@ -70,7 +71,7 @@
   // when needed so a seven-image batch still fits the gateway's JSON limit.
   const CAMERA_DIRECT_BATCH_RAW_BYTES = 20 * 1024 * 1024;
   const PRIMARY_FALLBACK_MODEL = DEEPSEEK_MODEL;
-  const CAMERA_FALLBACK_CHAIN = Object.freeze([GEMINI_38_MODEL, DEEPSEEK_MODEL]);
+  const CAMERA_FALLBACK_CHAIN = Object.freeze([MINIMAX_MODEL, DEEPSEEK_MODEL]);
   const OCR_FALLBACK_CHAIN = CAMERA_FALLBACK_CHAIN;
   const activeControllers = new Set();
   const geminiStructuredOutputUnsupported = new Set();
@@ -536,6 +537,7 @@
   }
 
   function shortModelLabel(model) {
+    if (model === MINIMAX_MODEL) return 'MiniMax M3.1 Flash';
     if (model === GEMINI_38_MODEL) return 'Gemini 3.8';
     if (model === DEEPSEEK_MODEL) return 'DeepSeek V4.1 Flash';
     if (model === 'claude-haiku-5.5') return 'Claude Haiku 5.5';
@@ -1052,7 +1054,7 @@
         const retryable = !status || [408, 409, 425, 429, 500, 502, 503, 504].includes(status);
         if (!retryable || attempt >= 2) break;
         markProgressActivity(`Upload halaman ${pageNumber} terganggu · mencoba lagi`);
-        await cancellableSleep(GEMINI_RETRY_DELAY_MS);
+        await cancellableSleep(OCR_RETRY_DELAY_MS);
       }
     }
     throw lastError || new Error(`Upload halaman ${pageNumber} gagal.`);
@@ -1710,7 +1712,7 @@ ${clipped}`
     const isFallbackModel = OCR_FALLBACK_CHAIN.includes(requestModel);
     const maxAttempts = config?.cameraDirect
       ? CAMERA_MODEL_MAX_ATTEMPTS
-      : (isFallbackModel ? GEMINI_MAX_ATTEMPTS : MAX_RETRIES);
+      : (isFallbackModel ? OCR_MODEL_MAX_ATTEMPTS : MAX_RETRIES);
     let lastError;
     let structuredCompatibilityRetried = false;
     let reasoningCompatibilityRetried = false;
@@ -1806,7 +1808,7 @@ ${clipped}`
         }
         if (attempt >= maxAttempts) break;
         let delay = isFallbackModel
-          ? GEMINI_RETRY_DELAY_MS
+          ? OCR_RETRY_DELAY_MS
           : (status === 429
             ? ([8000, 18000][attempt - 1] || 18000)
             : ([1800, 4200, 8500][attempt - 1] || 8500));
