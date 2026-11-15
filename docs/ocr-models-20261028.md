@@ -1,5 +1,7 @@
 # Model OCR dan batas waktu — 28 Oktober 2026
 
+Katalog aktif sejak v26.63 mengikuti [daftar vision CosmosIn 15 November 2026](vision-models-20261115.md). Daftar di bawah adalah riwayat rilis Oktober.
+
 Default app, Beta, dan review kamera adalah `gemini-3.8-flash`. Katalog v26.58 berisi 31 model; daftar lengkap beserta sumber kemampuan gambar ada di [audit model vision](vision-model-audit-20261028.md). Model utama:
 
 | Alias CosmosHub | Penggunaan |

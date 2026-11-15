@@ -3,10 +3,10 @@ setlocal
 cd /d "%~dp0"
 set "FAIL=0"
 
-echo Memeriksa mile.posnew.com Secure Gateway v26.62...
+echo Memeriksa mile.posnew.com Secure Gateway v26.63...
 echo.
 
-findstr /c:"20261115-26.62-cosmosin-api" "_worker.js" >nul && echo [OK] Gateway OCR v26.62 aktif || (echo [GAGAL] Worker bukan versi terbaru & set "FAIL=1")
+findstr /c:"20261115-26.63-vision-prices" "_worker.js" >nul && echo [OK] Gateway OCR v26.63 aktif || (echo [GAGAL] Worker bukan versi terbaru & set "FAIL=1")
 findstr /c:"https://api.cosmosin.io/v1/chat/completions" "_worker.js" >nul && echo [OK] Endpoint CosmosIn aktif || (echo [GAGAL] Endpoint CosmosIn belum diperbarui & set "FAIL=1")
 findstr /c:"const CAMERA_BATCH_SIZE = 7" "assets\js\ai-pdf-beta-r2.js" >nul && echo [OK] Kamera mengirim 7 gambar per permintaan || (echo [GAGAL] Ukuran request kamera tidak sesuai & set "FAIL=1")
 findstr /c:"const CAMERA_AI_CONCURRENCY = 7" "assets\js\ai-pdf-beta-r2.js" >nul && echo [OK] Kamera memakai maksimal 7 request paralel || (echo [GAGAL] Concurrency kamera tidak sesuai & set "FAIL=1")
@@ -14,7 +14,7 @@ findstr /c:"const AUDIT_AI_CONCURRENCY = 2" "assets\js\ai-pdf-beta-r2.js" >nul &
 findstr /c:"const CAMERA_DEFAULT_MODEL = GEMINI_38_MODEL" "assets\js\ai-pdf-beta-r2.js" >nul && echo [OK] Gemini 3.8 Flash menjadi default kamera || (echo [GAGAL] Default Gemini tidak ditemukan & set "FAIL=1")
 findstr /c:"CAMERA_FALLBACK_CHAIN = Object.freeze([GEMINI_38_MODEL, DEEPSEEK_MODEL])" "assets\js\ai-pdf-beta-r2.js" >nul && echo [OK] Fallback kamera Gemini 3.8 langsung ke DeepSeek aktif || (echo [GAGAL] Rantai fallback kamera tidak sesuai & set "FAIL=1")
 findstr /c:"v16.42 Secure Gateway" "index.html" >nul && echo [OK] Login v16.42 || (echo [GAGAL] Versi login tidak sesuai & set "FAIL=1")
-findstr /c:"v26.62" "app.html" >nul && echo [OK] Workspace v26.62 || (echo [GAGAL] Versi workspace tidak sesuai & set "FAIL=1")
+findstr /c:"v26.63" "app.html" >nul && echo [OK] Workspace v26.63 || (echo [GAGAL] Versi workspace tidak sesuai & set "FAIL=1")
 findstr /r /c:"Gemini 3.8 Flash .* Default" "app.html" >nul && echo [OK] Gemini 3.8 Flash menjadi default || (echo [GAGAL] Default Gemini 3.8 Flash tidak ditemukan & set "FAIL=1")
 findstr /c:"gemini-3.8-flash" "assets\js\ai-pdf-beta-r2.js" >nul && echo [OK] Gemini 3.8 diizinkan browser || (echo [GAGAL] Allowlist Gemini 3.8 browser tidak ditemukan & set "FAIL=1")
 findstr /c:"gemini-3.8-flash" "_worker.js" >nul && echo [OK] Gemini 3.8 diizinkan gateway || (echo [GAGAL] Allowlist Gemini 3.8 gateway tidak ditemukan & set "FAIL=1")
@@ -25,7 +25,7 @@ findstr /c:"delete adapted.temperature" "assets\js\ai-pdf-beta-r2.js" >nul && ec
 findstr /c:"const GEMINI_REASONING_EFFORT = 'medium'" "assets\js\ai-pdf-beta-r2.js" >nul && echo [OK] Reasoning effort Gemini medium || (echo [GAGAL] Reasoning effort Gemini medium tidak ditemukan & set "FAIL=1")
 findstr /c:"type: 'json_schema'" "assets\js\ai-pdf-beta-r2.js" >nul && echo [OK] JSON schema Gemini aktif || (echo [GAGAL] JSON schema Gemini tidak ditemukan & set "FAIL=1")
 findstr /c:"onStructuredFallback" "assets\js\ai-pdf-beta-r2.js" >nul && echo [OK] Fallback kompatibilitas schema aktif || (echo [GAGAL] Fallback schema tidak ditemukan & set "FAIL=1")
-findstr /c:"Claude Sonnet 5" "app.html" >nul && echo [OK] Gemini 3.6 tetap tersedia sebagai fallback || (echo [GAGAL] Fallback Claude Sonnet 5 tidak ditemukan & set "FAIL=1")
+findstr /c:"MiniMax M3.1 Flash" "app.html" >nul && echo [OK] Model vision termurah tersedia || (echo [GAGAL] Model vision termurah tidak ditemukan & set "FAIL=1")
 
 findstr /c:"value=\"15\" selected" "app.html" >nul && echo [OK] Default Gemini 15 halaman || (echo [GAGAL] Default Gemini 15 halaman tidak ditemukan & set "FAIL=1")
 findstr /c:"value=\"3\" selected" "app.html" >nul && echo [OK] Default Gemini 3 jalur || (echo [GAGAL] Default Gemini 3 jalur tidak ditemukan & set "FAIL=1")

@@ -83,10 +83,10 @@ assert.equal(normalizedCameraImages[0].name, '001.jpg');
 
 for (const model of [
   'deepseek-v4.1-flash',
-  'claude-haiku-5.5',
+  'kimi-k2.5',
   'gemini-3.8-flash',
-  'claude-opus-4.8',
-  'claude-sonnet-5'
+  'mimo-v2.6-pro-mod',
+  'glm-5.3-flash-mod'
 ]) {
   element('aiModel').value = model;
   const config = ai.getConfig();
@@ -100,12 +100,12 @@ for (const model of [
 
 element('aiModel').value = 'model-tidak-diizinkan';
 assert.equal(ai.getConfig().model, 'gemini-3.8-flash');
-assert.equal(ai.isAutoFallbackEligible({ model: 'claude-sonnet-5', cameraDirect: true }, { status: 503 }), false);
-assert.equal(ai.isAutoFallbackEligible({ model: 'claude-sonnet-5', cameraDirect: true }, { status: 400 }), false);
+assert.equal(ai.isAutoFallbackEligible({ model: 'glm-5.3-flash-mod', cameraDirect: true }, { status: 503 }), false);
+assert.equal(ai.isAutoFallbackEligible({ model: 'glm-5.3-flash-mod', cameraDirect: true }, { status: 400 }), false);
 assert.equal(ai.isAutoFallbackEligible({ model: 'gemini-3.8-flash', cameraDirect: true }, { status: 503 }), true);
 assert.equal(ai.isAutoFallbackEligible({ model: 'gemini-3.8-flash', cameraDirect: true }, { status: 400 }), true);
-assert.equal(ai.isAutoFallbackEligible({ model: 'claude-opus-4.8', cameraDirect: true }, { status: 503 }), false);
-assert.equal(ai.isAutoFallbackEligible({ model: 'claude-haiku-5.5', cameraDirect: true }, { status: 408 }), false);
+assert.equal(ai.isAutoFallbackEligible({ model: 'mimo-v2.6-pro-mod', cameraDirect: true }, { status: 503 }), false);
+assert.equal(ai.isAutoFallbackEligible({ model: 'kimi-k2.5', cameraDirect: true }, { status: 408 }), false);
 assert.equal(ai.isAutoFallbackEligible({ model: 'deepseek-v4.1-flash', cameraDirect: true }, { status: 408 }), false);
 
 const sources = Array.from({ length: 49 }, (_, index) => ({
@@ -114,7 +114,7 @@ const sources = Array.from({ length: 49 }, (_, index) => ({
   url: `data:image/jpeg;base64,${Buffer.from(String(index + 1)).toString('base64')}`
 }));
 const groups = Array.from({ length: 7 }, (_, index) => sources.slice(index * 7, index * 7 + 7));
-const bodies = groups.map((group, index) => ai.buildApiBody({ model: 'claude-haiku-5.5' }, `uji kelompok ${index + 1}`, group, 3500));
+const bodies = groups.map((group, index) => ai.buildApiBody({ model: 'kimi-k2.5' }, `uji kelompok ${index + 1}`, group, 3500));
 assert.equal(bodies.length, 7);
 assert.equal(bodies.reduce((total, body) => total + body.messages[1].content.filter(part => part.type === 'image_url').length, 0), 49);
 bodies.forEach((body, index) => {
@@ -146,7 +146,7 @@ assert.match(source, /chunkTimings: publicChunkTimings/);
 assert.doesNotMatch(cameraHtml, /id="(?:aiModelSelect|cameraAiModel)"|Model AI \(Vision\)/);
 assert.match(cameraRuntime, /const DEFAULT_AI_MODEL = 'gemini-3\.8-flash'/);
 assert.match(cameraRuntime, /aiModel: DEFAULT_AI_MODEL/);
-assert.match(reviewHtml, /value="gemini-3\.8-flash" selected/);
+assert.match(reviewHtml, /value="gemini-3\.8-flash"[^>]* selected/);
 assert.match(reviewHtml, /id="aiPagesPerRequest"><option value="7" selected/);
 assert.match(reviewHtml, /id="aiConcurrency"><option value="7" selected/);
 for (const requiredProgressId of [

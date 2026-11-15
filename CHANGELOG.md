@@ -1,5 +1,11 @@
 # Changelog
 
+## v26.63 — Model vision CosmosIn dan urutan harga
+
+- Menyelaraskan pilihan app/Beta/review dan kedua runtime dengan 30 model chat vision dalam katalog resmi CosmosIn tanggal 15 November 2026. Menambah tujuh pilihan baru dan menghapus delapan alias yang tidak tercantum lagi; model generasi gambar dan model teks tidak masuk OCR.
+- Pilihan diurutkan dari harga gabungan input/output termurah per 1 juta token, dengan harga Rupiah di setiap pilihan. Default Gemini 3.8 Flash dan fallback otomatis DeepSeek V4.1 Flash tetap berlaku.
+- Snapshot sumber dan harga disimpan untuk audit. Tes memeriksa urutan, harga, katalog, pemilihan manual, dan payload gambar; URL aset serta versi gateway diperbarui agar katalog baru langsung dimuat.
+
 ## v26.62 — Migrasi endpoint CosmosIn
 
 - Gateway AI memakai `https://api.cosmosin.io/v1/chat/completions` sesuai panduan provider. Secret `COSMOS_API_KEY` dan autentikasi Bearer tetap dipakai di server.

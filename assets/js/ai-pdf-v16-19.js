@@ -30,17 +30,19 @@
   const UPLOAD_STALL_TIMEOUT_MS = 45 * 1000;
   const HEALTH_TIMEOUT_MS = 15 * 1000;
   const STORAGE_KEY = 'mile-ai-config-v16-19';
-  const COSMOS_BASE_URL = 'https://api.cosmoshub.tech/v1';
+  const COSMOS_BASE_URL = 'https://api.cosmosin.io/v1';
   const COSMOS_ENDPOINT = `${COSMOS_BASE_URL}/chat/completions`;
   const COSMOS_MODELS = new Set([
-    'gemini-3.8-flash', 'deepseek-v4.1-flash', 'claude-haiku-5.5', 'claude-sonnet-5',
-    'claude-opus-4.8', 'claude-fable-5.1', 'claude-opus-5', 'claude-opus-5.5',
-    'claude-sonnet-5.5', 'gpt-6.1-sol', 'gpt-6-astra', 'gpt-6-sol',
-    'gpt-6-luna', 'gpt-5.6-sol', 'gpt-5.6-terra', 'gpt-5.6-luna',
-    'glm-5.3-flashx', 'glm-5.3-flash', 'glm-5v-turbo', 'kimi-k3.1-pro',
-    'kimi-k3', 'kimi-k2.7-code', 'kimi-k2.6', 'kimi-k2.5',
-    'qwen-3.8-max-0902', 'qwen-3.8-max', 'qwen-3.8-flash', 'minimax-m3.1-flash',
-    'minimax-m3', 'mimo-v2.6-pro', 'step-5-preview'
+    'minimax-m3.1-flash', 'kimi-k2.5', 'mimo-v2.6-pro',
+    'mimo-v2.6-pro-mod', 'minimax-m3', 'step-5-preview',
+    'glm-5.3-flash', 'glm-5.3-flash-mod', 'glm-5v-turbo',
+    'kimi-k2.6', 'deepseek-v4.1-flash', 'deepseek-v4.1-flash-mod',
+    'gemini-3.8-flash', 'kimi-k2.7-code', 'gpt-6-luna',
+    'qwen-3.8-max', 'qwen-3.8-max-0902', 'glm-5.3-flashx',
+    'glm-5.3-flashx-mod', 'gpt-5.6-luna', 'kimi-k3.1-pro',
+    'kimi-k3', 'kimi-k3-mod', 'gpt-6.1-terra',
+    'gpt-5.6-terra', 'gpt-6-sol', 'gpt-6.1-sol',
+    'gpt-5.6-sol', 'deepseek-v4.1-flash-uncensored', 'gpt-6-astra'
   ]);
   const DEFAULT_MODEL = 'gemini-3.8-flash';
   const GEMINI_38_MODEL = 'gemini-3.8-flash';
@@ -73,7 +75,7 @@
   function normalizeEndpoint(raw) {
     const value = String(raw || COSMOS_BASE_URL).trim().replace(/\/+$/, '');
     if (value === COSMOS_BASE_URL || value === COSMOS_ENDPOINT) return COSMOS_ENDPOINT;
-    throw new Error('Base URL CosmosHub tidak sesuai. Gunakan https://api.cosmoshub.tech/v1.');
+    throw new Error('Base URL CosmosIn tidak sesuai. Gunakan https://api.cosmosin.io/v1.');
   }
 
   function getConfig() {

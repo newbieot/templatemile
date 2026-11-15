@@ -346,7 +346,7 @@ async function runAsyncAssertions() {
   assert.match(appHtml, /class="panel-card upload-card" id="uploadSource"/);
   assert.match(appHtml, /accept="\.pdf,\.xlsx,\.xls,\.csv"/);
   assert.match(appHtml, /PDF maksimal 80 MB \/ 300 halaman/);
-  assert.match(appHtml, /Gemini 3\.8 Flash · Default/);
+  assert.match(appHtml, /Gemini 3\.8 Flash · Rp450\/1 jt token · Default/);
   assert.match(appHtml, /langsung tanpa R2/);
   assert.match(appHtml, /<script src="\/assets\/js\/ai-pdf-beta-r2\.js/);
   assert.doesNotMatch(appHtml, /<script src="\/assets\/vendor\/pdfjs\/pdf\.min\.js/);

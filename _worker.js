@@ -1,4 +1,4 @@
-const APP_VERSION = '20261115-26.62-cosmosin-api';
+const APP_VERSION = '20261115-26.63-vision-prices';
 const COSMOS_ENDPOINT = 'https://api.cosmosin.io/v1/chat/completions';
 const FIREBASE_LOGIN_ENDPOINT = 'https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword';
 const FIREBASE_RESET_ENDPOINT = 'https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode';
@@ -28,14 +28,16 @@ const ANDROID_COOKIE_MAX_AGE = 400 * 24 * 60 * 60;
 const MAX_ANDROID_SESSION_BYTES = 4 * 1024;
 const DEFAULT_ALLOWED_EMAILS = ['ikhsan@posnew.com'];
 const ALLOWED_MODELS = new Set([
-  'gemini-3.8-flash', 'deepseek-v4.1-flash', 'claude-haiku-5.5', 'claude-sonnet-5',
-  'claude-opus-4.8', 'claude-fable-5.1', 'claude-opus-5', 'claude-opus-5.5',
-  'claude-sonnet-5.5', 'gpt-6.1-sol', 'gpt-6-astra', 'gpt-6-sol',
-  'gpt-6-luna', 'gpt-5.6-sol', 'gpt-5.6-terra', 'gpt-5.6-luna',
-  'glm-5.3-flashx', 'glm-5.3-flash', 'glm-5v-turbo', 'kimi-k3.1-pro',
-  'kimi-k3', 'kimi-k2.7-code', 'kimi-k2.6', 'kimi-k2.5',
-  'qwen-3.8-max-0902', 'qwen-3.8-max', 'qwen-3.8-flash', 'minimax-m3.1-flash',
-  'minimax-m3', 'mimo-v2.6-pro', 'step-5-preview'
+  'minimax-m3.1-flash', 'kimi-k2.5', 'mimo-v2.6-pro',
+  'mimo-v2.6-pro-mod', 'minimax-m3', 'step-5-preview',
+  'glm-5.3-flash', 'glm-5.3-flash-mod', 'glm-5v-turbo',
+  'kimi-k2.6', 'deepseek-v4.1-flash', 'deepseek-v4.1-flash-mod',
+  'gemini-3.8-flash', 'kimi-k2.7-code', 'gpt-6-luna',
+  'qwen-3.8-max', 'qwen-3.8-max-0902', 'glm-5.3-flashx',
+  'glm-5.3-flashx-mod', 'gpt-5.6-luna', 'kimi-k3.1-pro',
+  'kimi-k3', 'kimi-k3-mod', 'gpt-6.1-terra',
+  'gpt-5.6-terra', 'gpt-6-sol', 'gpt-6.1-sol',
+  'gpt-5.6-sol', 'deepseek-v4.1-flash-uncensored', 'gpt-6-astra'
 ]);
 const PUBLIC_ASSETS = new Set([
   '/favicon.svg', '/favicon-32x32.png', '/apple-touch-icon.png',

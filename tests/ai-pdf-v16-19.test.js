@@ -71,8 +71,8 @@ assert.match(aiRuntimeSource, /const DEFAULT_MODEL = 'gemini-3\.8-flash'/);
 assert.match(aiRuntimeSource, /const PRIMARY_FALLBACK_MODEL = 'deepseek-v4\.1-flash'/);
 assert.match(aiRuntimeSource, /Object\.freeze\(\[DEFAULT_MODEL, PRIMARY_FALLBACK_MODEL\]\)/);
 assert.doesNotMatch(aiRuntimeSource, /AUTO_FALLBACK_MODEL = 'qwen/);
-assert.match(appHtmlSource, /<option value="gemini-3\.8-flash" selected>Gemini 3\.8 Flash · Default OCR<\/option>/);
-assert.match(appHtmlSource, /<option value="deepseek-v4\.1-flash">DeepSeek V4\.1 Flash · Fallback otomatis<\/option>/);
+assert.match(appHtmlSource, /<option value="gemini-3\.8-flash" data-price-idr="450" selected>Gemini 3\.8 Flash · Rp450\/1 jt token · Default OCR<\/option>/);
+assert.match(appHtmlSource, /<option value="deepseek-v4\.1-flash" data-price-idr="450">DeepSeek V4\.1 Flash · Rp450\/1 jt token · Fallback otomatis<\/option>/);
 assert.doesNotMatch(appHtmlSource, /value="gemini-3\.[1567]/);
 sandbox.navigator.onLine = true;
 
@@ -206,7 +206,7 @@ assert.equal('temperature' in gemini38Body, false);
 assert.equal('top_p' in gemini38Body, false);
 
 const claudeBody = ai.buildApiBody(
-  { model: 'claude-haiku-5.5' },
+  { model: 'kimi-k2.5' },
   'uji',
   [],
   1200
@@ -226,9 +226,9 @@ assert.equal(ai.isAutoFallbackEligible({ model: 'gemini-3.8-flash' }, { status: 
 assert.equal(ai.isAutoFallbackEligible({ model: 'gemini-3.8-flash' }, { status: 503 }), true);
 assert.equal(ai.isAutoFallbackEligible({ model: 'gemini-3.8-flash' }, { status: 404 }), true);
 assert.equal(ai.isAutoFallbackEligible({ model: 'gemini-3.8-flash' }, { status: 401 }), false);
-assert.equal(ai.isAutoFallbackEligible({ model: 'claude-haiku-5.5' }, { status: 503 }), false);
+assert.equal(ai.isAutoFallbackEligible({ model: 'kimi-k2.5' }, { status: 503 }), false);
 assert.equal(ai.isAutoFallbackEligible({ model: 'deepseek-v4.1-flash' }, { status: 503 }), false);
-assert.equal(ai.isAutoFallbackEligible({ model: 'claude-sonnet-5' }, { status: 503 }), false);
+assert.equal(ai.isAutoFallbackEligible({ model: 'glm-5.3-flash-mod' }, { status: 503 }), false);
 assert.equal(ai.isAutoFallbackEligible({ model: 'qwen-3.7-flash' }, { status: 503 }), false);
 
 async function runFallbackAssertions() {
@@ -287,7 +287,7 @@ async function runFallbackAssertions() {
     assert.equal(ai.classifyOutsideBatam(address, false).outside, true, address);
   }
   assert.equal(ai.classifyOutsideBatam('SEMBULANG GALANG BATAM 29481', true).outside, false);
-  console.log('PASS ai-pdf-v16-19: extraction, Claude manual compatibility, Gemini → DeepSeek V4.1 Flash fallback');
+  console.log('PASS ai-pdf-v16-19: extraction, manual vision compatibility, Gemini → DeepSeek V4.1 Flash fallback');
 }
 
 runFallbackAssertions().catch(error => {

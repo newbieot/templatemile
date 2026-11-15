@@ -1,4 +1,4 @@
-# mile.posnew.com Secure Gateway v26.62
+# mile.posnew.com Secure Gateway v26.63
 
 Versi ini mempertahankan seluruh fungsi aplikasi persiapan data untuk Mile App pada v15, lalu menambahkan autentikasi Firebase yang diproses **di Cloudflare Pages Function (`_worker.js`)**, bukan melalui Firebase SDK di browser.
 
@@ -69,7 +69,7 @@ Kolom **Kg** berada di sebelah nomor urut, sebelum Nama, dan dapat diubah per ki
 
 ## Eksperimen PC lawas di `/beta`
 
-Halaman `/beta` memakai `gemini-3.8-flash` sebagai default OCR, dengan fallback otomatis DeepSeek V4.1 Flash. Katalog 31 model vision mencakup Claude, GPT, GLM, Kimi, Qwen 3.8, MiniMax M3, MiMo, dan Step sebagai pilihan manual; daftar alias serta sumber ada pada [audit model vision](docs/vision-model-audit-20261028.md). PDF dirender sebagai JPEG 1150 px dengan kualitas 72% dan maksimal dua pekerjaan render bersamaan. Gemini memakai profil 15 halaman × 3 jalur; Model lain dapat memakai hingga 5 jalur. Preset Turbo melewati audit kedua, sedangkan Sedang tersedia untuk dokumen sulit.
+Halaman `/beta` memakai `gemini-3.8-flash` sebagai default OCR, dengan fallback otomatis DeepSeek V4.1 Flash. Katalog aktif berisi 30 model chat vision dari CosmosIn, diurutkan berdasarkan harga gabungan input/output per 1 juta token. Harga ditampilkan pada setiap pilihan; MiniMax M3.1 Flash adalah pilihan termurah pada snapshot 15 November 2026. Daftar lengkap, harga, dan sumber ada pada [katalog vision CosmosIn](docs/vision-models-20261115.md). PDF dirender sebagai JPEG 1150 px dengan kualitas 72% dan maksimal dua pekerjaan render bersamaan. Gemini memakai profil 15 halaman × 3 jalur; Model lain dapat memakai hingga 5 jalur. Preset Turbo melewati audit kedua, sedangkan Sedang tersedia untuk dokumen sulit.
 
 Katalog model, parameter, batas waktu, dan cara Tes layanan AI dijelaskan dalam [catatan OCR v26.58](docs/ocr-models-20261028.md). Tes layanan menggambar kode acak yang hanya ada di gambar dan memeriksa jawaban JSON secara persis. Mode normal mengirim gambar langsung, sedangkan Hemat data memakai R2 pemulihan bila tersedia.
 
@@ -217,7 +217,7 @@ Hasil yang benar:
 {
   "ok": true,
   "service": "mile-posnew-secure-gateway",
-  "version": "20261115-26.62-cosmosin-api",
+  "version": "20261115-26.63-vision-prices",
   "cosmosConfigured": true,
   "firebaseConfigured": true,
   "sessionConfigured": true,

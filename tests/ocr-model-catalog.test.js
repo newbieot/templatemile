@@ -2,12 +2,28 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { JSDOM } = require('jsdom');
 
-const catalog = ["gemini-3.8-flash", "deepseek-v4.1-flash", "claude-haiku-5.5", "claude-sonnet-5", "claude-opus-4.8", "claude-fable-5.1", "claude-opus-5", "claude-opus-5.5", "claude-sonnet-5.5", "gpt-6.1-sol", "gpt-6-astra", "gpt-6-sol", "gpt-6-luna", "gpt-5.6-sol", "gpt-5.6-terra", "gpt-5.6-luna", "glm-5.3-flashx", "glm-5.3-flash", "glm-5v-turbo", "kimi-k3.1-pro", "kimi-k3", "kimi-k2.7-code", "kimi-k2.6", "kimi-k2.5", "qwen-3.8-max-0902", "qwen-3.8-max", "qwen-3.8-flash", "minimax-m3.1-flash", "minimax-m3", "mimo-v2.6-pro", "step-5-preview"];
-const removed = ['gemini-3.7-flash', 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-3.1-pro',
-  'deepseek-v4-pro', 'qwen-3.7-plus', 'glm-5.3', 'claude-sonnet-4.5', 'deepseek-v3.2', 'deepseek-v3.2-free', 'deepseek-v4-flash', 'deepseek-v4-flash-0731', 'deepseek-v4-pro-0813', 'glm-5.2', 'hy3', 'hy3-free', 'hy4-preview', 'hy4-preview-free', 'minimax-m2.7', 'qwen-3.7-max'];
+const snapshot = JSON.parse(fs.readFileSync('docs/cosmosin-models-20261115.json', 'utf8'));
+const visionModels = snapshot.models.filter(model => model.vision && model.priceUnit === 'million_tokens')
+  .sort((a, b) => a.priceIdr - b.priceIdr || a.id.localeCompare(b.id));
+const catalog = visionModels.map(model => model.id);
+const defaultModel = 'gemini-3.8-flash';
+const removed = [...new Set([...snapshot.models.filter(model => !catalog.includes(model.id)).map(model => model.id),
+  'claude-haiku-5.5', 'claude-sonnet-5', 'claude-opus-4.8', 'claude-fable-5.1', 'claude-opus-5', 'claude-opus-5.5', 'claude-sonnet-5.5', 'qwen-3.8-flash',
+  'gemini-3.7-flash', 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-3.1-pro',
+  'deepseek-v4-pro', 'qwen-3.7-plus', 'glm-5.3', 'claude-sonnet-4.5', 'deepseek-v3.2', 'deepseek-v3.2-free', 'deepseek-v4-flash', 'deepseek-v4-flash-0731', 'deepseek-v4-pro-0813', 'glm-5.2', 'hy3', 'hy3-free', 'hy4-preview', 'hy4-preview-free', 'minimax-m2.7', 'qwen-3.7-max'])];
 const imageUrl = 'data:image/jpeg;base64,/9j/2Q==';
 
 require('node:test')('OCR catalog, compatible requests and image-only probe', { timeout: 15000 }, async () => {
+  assert.equal(catalog.length, 30);
+  assert.equal(new Set(catalog).size, catalog.length);
+  assert.equal(catalog[0], 'minimax-m3.1-flash');
+  assert.equal(visionModels[0].priceIdr, 300);
+  for (const file of ['assets/js/ai-pdf-beta-r2.js', 'assets/js/ai-pdf-v16-19.js']) {
+    const runtime = fs.readFileSync(file, 'utf8');
+    assert.match(runtime, /const COSMOS_BASE_URL = 'https:\/\/api\.cosmosin\.io\/v1'/);
+    const modelSet = runtime.match(/const COSMOS_MODELS = new Set\(\[([\s\S]*?)\]\);/)[1];
+    assert.deepEqual([...modelSet.matchAll(/'([^']+)'/g)].map(match => match[1]), catalog, file);
+  }
   const source = fs.readFileSync('_worker.js', 'utf8');
   const worker = await import(`data:text/javascript;base64,${Buffer.from(`${source}\nexport { ALLOWED_MODELS, createSessionToken, aiUpstreamTimeoutMs };`).toString('base64')}`);
   assert.deepEqual([...worker.ALLOWED_MODELS], catalog, 'Gateway accepts exactly the OCR catalog');
@@ -49,8 +65,15 @@ require('node:test')('OCR catalog, compatible requests and image-only probe', { 
       w.eval(fs.readFileSync('assets/js/ai-pdf-beta-r2.js', 'utf8'));
       await new Promise(resolve => w.setTimeout(resolve, 10));
       const ai = w.MileAI._test;
-      assert.deepEqual([...d.querySelectorAll('#aiModel option')].map(option => option.value), catalog, page);
-      assert.equal(ai.getConfig().model, catalog[0]);
+      const options = [...d.querySelectorAll('#aiModel option')];
+      assert.deepEqual(options.map(option => option.value), catalog, page);
+      assert.deepEqual(options.map(option => Number(option.dataset.priceIdr)), visionModels.map(model => model.priceIdr), page);
+      for (const [index, option] of options.entries()) {
+        assert.ok(option.textContent.includes(`Rp${visionModels[index].priceIdr.toLocaleString('id-ID')}/1 jt token`));
+        if (index) assert.ok(Number(option.dataset.priceIdr) >= Number(options[index - 1].dataset.priceIdr));
+      }
+      assert.match(d.querySelector('script[src*="ai-pdf-beta-r2.js"]').src, /\?v=20261115-vision-prices$/);
+      assert.equal(ai.getConfig().model, defaultModel);
       for (const model of catalog) {
         d.getElementById('aiModel').value = model;
         assert.equal(ai.getConfig().model, model, `${page}: ${model}`);
@@ -72,7 +95,7 @@ require('node:test')('OCR catalog, compatible requests and image-only probe', { 
       }
       for (const model of removed) {
         d.getElementById('aiModel').value = model;
-        assert.equal(ai.getConfig().model, catalog[0], 'Stale page/camera models return to Gemini 3.8');
+        assert.equal(ai.getConfig().model, defaultModel, 'Stale page/camera models return to Gemini 3.8');
       }
       const probe = ai.createOcrProbe();
       assert.match(probe.code, /^[A-HJ-NP-Z2-9]{6}$/);
@@ -114,5 +137,5 @@ require('node:test')('OCR catalog, compatible requests and image-only probe', { 
       assert.equal('max_tokens' in request, false);
     } finally { w.close(); }
   }
-  console.log('PASS OCR catalog: 31 models, page/gateway parity, rejected aliases, preserved images, compatible vision requests and image-only probe');
+  console.log('PASS OCR catalog: 30 models sorted by official IDR price, page/runtime/gateway parity, text/image-generation/retired model rejection, preserved images and image-only probe');
 });

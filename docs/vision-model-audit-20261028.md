@@ -1,5 +1,7 @@
 # Audit model vision — 28 Oktober 2026
 
+Katalog aktif sejak v26.63 mengikuti [daftar vision CosmosIn 15 November 2026](vision-models-20261115.md). Daftar di bawah adalah riwayat rilis Oktober.
+
 Rilis v26.58 menambah 26 pilihan manual sehingga katalog berisi 31 model. Alias berasal dari tangkapan layar Model Health operator; kemampuan menerima gambar diperiksa pada dokumentasi resmi di bawah. Default dan fallback otomatis PDF/kamera tetap **Gemini 3.8 Flash → DeepSeek V4.1 Flash**. Model manual lain tidak dimasukkan ke rantai otomatis.
 
 Audit ini memverifikasi kemampuan model berdasarkan dokumentasi, bukan hasil OCR langsung melalui setiap alias CosmosHub. Status Healthy/Down pada tangkapan layar tidak membuktikan kemampuan vision. Tes layanan AI di aplikasi mengirim kode acak yang hanya ada pada gambar untuk memeriksa rute yang dipilih. Pengujian lokal menggunakan respons provider simulasi; tidak melakukan transaksi atau OCR produksi.

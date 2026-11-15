@@ -5,7 +5,7 @@ const vm = require('node:vm');
 
 const root = path.resolve(__dirname, '..');
 const values = {
-  aiModel: 'claude-haiku-5.5',
+  aiModel: 'kimi-k2.5',
   aiAccuracyMode: 'auto',
   aiSpeedPreset: 'fast',
   aiPagesPerRequest: '3',
