@@ -1,5 +1,11 @@
 # Changelog
 
+## v26.62 — Migrasi endpoint CosmosIn
+
+- Gateway AI memakai `https://api.cosmosin.io/v1/chat/completions` sesuai panduan provider. Secret `COSMOS_API_KEY` dan autentikasi Bearer tetap dipakai di server.
+- Verifikasi katalog OCR memeriksa URL, metode POST, header autentikasi, serta payload gambar untuk seluruh model yang diizinkan.
+- Versi gateway diperbarui agar deployment dapat dikonfirmasi melalui `/api/health`.
+
 ## v26.61 — Label sekolah Belakang Padang masuk CN23
 
 - Nama sekolah yang menyebut Belakang Padang melengkapi hasil tujuan Batam yang belum memiliki kecamatan, tanpa mengganti alamat rinci atau kota lain. Perubahan nama penerima menghitung ulang tujuan.

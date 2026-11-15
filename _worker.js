@@ -1,5 +1,5 @@
-const APP_VERSION = '20261114-26.61-belakang-padang-labels';
-const COSMOS_ENDPOINT = 'https://api.cosmoshub.tech/v1/chat/completions';
+const APP_VERSION = '20261115-26.62-cosmosin-api';
+const COSMOS_ENDPOINT = 'https://api.cosmosin.io/v1/chat/completions';
 const FIREBASE_LOGIN_ENDPOINT = 'https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword';
 const FIREBASE_RESET_ENDPOINT = 'https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode';
 const MAX_REQUEST_BYTES = 28 * 1024 * 1024;

@@ -1,4 +1,4 @@
-# mile.posnew.com Secure Gateway v26.60
+# mile.posnew.com Secure Gateway v26.62
 
 Versi ini mempertahankan seluruh fungsi aplikasi persiapan data untuk Mile App pada v15, lalu menambahkan autentikasi Firebase yang diproses **di Cloudflare Pages Function (`_worker.js`)**, bukan melalui Firebase SDK di browser.
 
@@ -104,6 +104,8 @@ Pada mode Hemat data, gambar memakai referensi bertanda tangan yang hanya dapat 
 > Catatan penting: pengunjung yang belum login tidak bisa mengambil HTML/JS inti melalui website. Namun repository GitHub yang **public** tetap bisa dibaca siapa pun. Jadikan repository private bila kode sumber juga tidak ingin terlihat dari GitHub. Keamanan endpoint tidak bergantung pada kerahasiaan HTML.
 
 ## Secret Cloudflare yang wajib
+
+Gateway memakai base URL CosmosIn `https://api.cosmosin.io/v1`, dengan endpoint `POST /chat/completions` dan header `Authorization: Bearer <COSMOS_API_KEY>`, sesuai [panduan CosmosIn](https://cosmosin.io/docs/chat-completions). Key tetap disimpan sebagai Cloudflare Secret `COSMOS_API_KEY`; jangan mengisi secret dengan URL API. Perubahan endpoint tidak mengganti nilai key yang sudah terpasang.
 
 Buka Cloudflare Pages:
 
@@ -215,7 +217,7 @@ Hasil yang benar:
 {
   "ok": true,
   "service": "mile-posnew-secure-gateway",
-  "version": "20261028-26.60-cn23-sender-source",
+  "version": "20261115-26.62-cosmosin-api",
   "cosmosConfigured": true,
   "firebaseConfigured": true,
   "sessionConfigured": true,

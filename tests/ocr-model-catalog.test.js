@@ -15,8 +15,12 @@ require('node:test')('OCR catalog, compatible requests and image-only probe', { 
   const token = await worker.createSessionToken({ v: 1, uid: 'ocr-test', email: 'ikhsan@posnew.com', exp: Math.floor(Date.now() / 1000) + 600 }, secret);
   const originalFetch = globalThis.fetch;
   let upstreamCalls = 0;
-  globalThis.fetch = async (_url, options) => {
+  globalThis.fetch = async (url, options) => {
     upstreamCalls++;
+    assert.equal(url, 'https://api.cosmosin.io/v1/chat/completions');
+    assert.equal(options.method, 'POST');
+    assert.equal(options.headers.authorization, 'Bearer test-only-key');
+    assert.equal(options.headers['content-type'], 'application/json');
     const body = JSON.parse(options.body);
     assert.ok(catalog.includes(body.model));
     assert.equal(body.messages[0].content[0].image_url.url, imageUrl);
