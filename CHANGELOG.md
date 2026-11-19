@@ -1,5 +1,10 @@
 # Changelog
 
+## v26.65 — PKH untuk Pengadilan Negeri Batam
+
+- Template LNMAPN01294A selalu memakai PKH (Pos Reguler) dengan subservice 898845 untuk ekspor Excel Batam. Antrean CN23 memakai kode layanan PKH.
+- App, Beta, dan Review Kamera mengunci pilihan layanan. Batch kamera lama memakai PKH saat dimuat kembali.
+
 ## v26.64 — Default MiniMax dengan fallback DeepSeek
 
 - Default PDF, Beta, dan kamera memakai `minimax-m3.1-flash`, dengan fallback otomatis ke `deepseek-v4.1-flash`. Kedua runtime dan pemulihan sesi kamera lama memakai konfigurasi yang sama; Gemini tetap dapat dipilih manual.

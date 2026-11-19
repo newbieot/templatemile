@@ -1,4 +1,4 @@
-const APP_VERSION = '20261115-26.64-minimax-default';
+const APP_VERSION = '20261119-26.65-pn-batam-pkh';
 const COSMOS_ENDPOINT = 'https://api.cosmosin.io/v1/chat/completions';
 const FIREBASE_LOGIN_ENDPOINT = 'https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword';
 const FIREBASE_RESET_ENDPOINT = 'https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode';

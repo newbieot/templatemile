@@ -361,7 +361,7 @@ tr.has-active-editor td{border-bottom-color:#f7b8aa}
 
 /* Review “perlu dicek” dan aksi per baris */
 .service-code-hint{padding:.48rem .58rem;border:1px solid #dbe5ff;border-radius:9px;color:var(--navy-700);background:#f4f7ff}
-.service-code-hint strong{color:var(--navy-950)}
+.service-code-hint[hidden]{display:none}
 .summary-item--review strong{color:var(--muted)}
 .summary-item--review.has-review strong{color:#9a6700}
 .review-alert{display:flex;align-items:center;gap:.8rem;margin:0 18px 12px;padding:.72rem .78rem;border:1px solid #f2d27a;border-radius:12px;color:#6f4d00;background:#fff9e8}

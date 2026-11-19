@@ -2,70 +2,109 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { JSDOM } = require('jsdom');
 const xlsx = require('../assets/vendor/sheetjs/xlsx.full.min.js');
+const postcodes = require('../assets/data/postcodes-indonesia.json');
 
 (async () => {
   for (const file of ['app.html', 'beta.html', 'review.html']) {
-    for (const [today, defaultService] of [['2026-10-16T03:00:00Z', 'PKH'], ['2026-10-19T03:00:00Z', 'PE']]) {
-      const dom = new JSDOM(fs.readFileSync(file, 'utf8'), { url: 'https://fixture.test/app', runScripts: 'outside-only' });
-      const w = dom.window, d = w.document;
-      try {
-        const OriginalDate = w.Date;
-        w.Date = class extends OriginalDate {
-          constructor(...args) { super(...(args.length ? args : [today])); }
-        };
-        w.alert = message => { throw new Error(message); };
-        w.HTMLElement.prototype.scrollIntoView = () => {};
-        const downloads = [];
-        w.XLSX = { ...xlsx, writeFile(book) { downloads.push(xlsx.utils.sheet_to_json(book.Sheets[book.SheetNames[0]])); } };
-        for (const source of ['postcode-zones', 'app-core', 'events-v16']) w.eval(fs.readFileSync(`assets/js/${source}.js`, 'utf8'));
-        await new Promise(resolve => w.setTimeout(resolve, 10));
-        const change = (id, value) => {
-          d.getElementById(id).value = value;
-          d.getElementById(id).dispatchEvent(new w.Event('change', { bubbles: true }));
-        };
-        change('clientMode', 'KORPORAT');
-        change('corporateTemplate', 'PN_BATAM');
-        const tariffs = { PKH: '898845', PE: '897924' };
-        assert.equal(d.getElementById('serviceCode').value, defaultService, `${file}: existing calendar recommendation`);
-        assert.equal(d.getElementById('tariffCode').value, tariffs[defaultService], `${file}: default tariff follows the recommendation`);
-        assert.equal(d.getElementById('tariffCode').readOnly, true);
-        assert.equal(d.getElementById('serviceCode').disabled, false, 'Manual service changes remain available');
-        assert.match(d.querySelector('option[value="PN_BATAM"]').dataset.tariff, /PKH 898845.*PE 897924/);
+    const dom = new JSDOM(fs.readFileSync(file, 'utf8'), { url: 'https://fixture.test/app', runScripts: 'outside-only' });
+    const w = dom.window, d = w.document;
+    try {
+      const OriginalDate = w.Date;
+      w.Date = class extends OriginalDate {
+        constructor(...args) { super(...(args.length ? args : ['2026-10-19T03:00:00Z'])); }
+      };
+      w.alert = message => { throw new Error(message); };
+      w.showToast = (message, type) => { if (type === 'error') throw new Error(message); };
+      w.HTMLElement.prototype.scrollIntoView = () => {};
+      const downloads = [];
+      w.XLSX = { ...xlsx, writeFile(book) {
+        const sheet = book.SheetNames[0];
+        downloads.push({ sheet, rows: xlsx.utils.sheet_to_json(book.Sheets[sheet]) });
+      } };
+      const batch = {
+        form: { destinationMode: 'mixed', clientMode: 'KORPORAT', corporateTemplate: 'PN_BATAM',
+          customerId: 'LNMAPN01294A', serviceCode: 'PE', tariffCode: '897924', itemType: 'DOKUMEN' },
+        rows: [
+          { name: 'PENERIMA BATAM', address: 'BELIAN BATAM KOTA', noSurat: 'PN-REF-001', cw: '0.20' },
+          { name: 'PENERIMA JAKARTA', address: 'KARET TENGSIN TANAH ABANG JAKARTA PUSAT 10220', noSurat: 'PN-REF-002', cw: '0.20' }
+        ]
+      };
+      w.fetch = async url => ({
+        ok: true,
+        json: async () => url.includes('postcodes-indonesia') ? postcodes : { ok: true, batch: structuredClone(batch), batches: [] }
+      });
+      for (const source of ['postcode-zones', 'postcode-national', 'app-core', 'events-v16', 'camera-sync']) {
+        if (d.querySelector(`script[src*="/${source}.js?"]`)) w.eval(fs.readFileSync(`assets/js/${source}.js`, 'utf8'));
+      }
+      await new Promise(resolve => w.setTimeout(resolve, 10));
 
-        const core = w.__mileCore;
-        core.uploadedFilesManager.push({ id: 'pn-batam', name: 'Batch lama', rows: [
-          { name: 'PENERIMA', address: 'BELIAN BATAM KOTA', phone: '0', noSurat: 'PN-REF-001', cw: '0.20', p: 10, l: 10, t: 10 }
-        ] });
+      const change = (id, value) => {
+        d.getElementById(id).value = value;
+        d.getElementById(id).dispatchEvent(new w.Event('change', { bubbles: true }));
+      };
+      const service = d.getElementById('serviceCode');
+      const tariff = d.getElementById('tariffCode');
+      const express = service.querySelector('option[value="PE"]');
+      const hint = d.getElementById('serviceCodeHint');
+      const core = w.__mileCore;
+
+      change('clientMode', 'KORPORAT');
+      change('serviceCode', 'PE');
+      change('corporateTemplate', 'PN_BATAM');
+      assert.equal(service.value, 'PKH', `${file}: PKH is selected even on a Monday`);
+      assert.equal(service.disabled, true);
+      assert.equal(express.hidden, true);
+      assert.equal(express.disabled, true);
+      assert.equal(tariff.value, '898845');
+      assert.equal(tariff.readOnly, true);
+      assert.equal(hint.hidden, false);
+      assert.match(hint.textContent, /Pos Reguler/);
+      const template = d.querySelector('option[value="PN_BATAM"]');
+      assert.equal(template.dataset.service, 'PKH');
+      assert.equal(template.dataset.tariff, '898845');
+
+      if (w.MileCameraSync) {
+        await w.MileCameraSync.loadBatchToDesktop('CAM-PN-BATAM');
+      } else {
+        change('destinationMode', 'mixed');
+        core.uploadedFilesManager.push({ id: 'pn-batam', name: 'Batch lama', rows: structuredClone(batch.rows) });
+        change('serviceCode', batch.form.serviceCode);
+        tariff.value = batch.form.tariffCode;
         core.updateInterface();
-        for (const service of ['PKH', 'PE', 'PKH']) {
-          change('serviceCode', service);
-          assert.equal(d.getElementById('tariffCode').value, tariffs[service], `${file}: changing service updates the locked tariff`);
-          // Restoring an old camera batch may write the previous fixed tariff after its service.
-          d.getElementById('tariffCode').value = '897924';
-          core.updateInterface();
-          assert.equal(d.getElementById('tariffCode').value, tariffs[service], 'Old batch values are refreshed');
-          d.getElementById('tariffCode').value = 'STALE-TARIFF';
-          d.getElementById('customerId').value = 'STALE-CUSTOMER';
-          const before = downloads.length;
-          await w.downloadFinalExcel();
-          assert.equal(downloads.length, before + 1, `${file}: workbook is created`);
-          const exported = downloads.at(-1)[0];
-          assert.equal(exported.customer_code, 'LNMAPN01294A');
-          assert.equal(exported.service_code, service);
-          assert.equal(exported.connote_sub_service_code, tariffs[service], `${file}: exported tariff follows service despite stale inputs`);
-          assert.equal(exported.origin_data_customer_name, 'PN-REF-001');
-        }
+      }
+      assert.equal(service.value, 'PKH', 'A legacy PE selection is replaced');
+      assert.equal(tariff.value, '898845', 'The old tariff is replaced');
 
-        change('corporateTemplate', 'MENSA');
-        change('serviceCode', 'PE');
-        await w.downloadFinalExcel();
-        assert.equal(downloads.at(-1)[0].connote_sub_service_code, '914556', 'Other locked tariffs retain their existing behavior');
-        for (const script of ['postcode-zones', 'app-core']) {
-          const version = script === 'postcode-zones' ? '20261028-ocr-models-1' : '20261114-belakang-padang-labels';
-          assert.ok(d.querySelector(`script[src*="/${script}.js?"]`).src.endsWith(`v=${version}`));
-        }
-      } finally { w.close(); }
-    }
+      // Bypass change events so both exporters must enforce the preset themselves.
+      service.value = 'PE';
+      tariff.value = '897924';
+      d.getElementById('customerId').value = 'STALE-CUSTOMER';
+      await w.downloadFinalExcel();
+      assert.equal(downloads.length, 2, `${file}: mixed export creates both workbooks`);
+      const local = downloads[0].rows[0];
+      const cn23 = downloads[1].rows[0];
+      assert.equal(downloads[1].sheet, 'CN23_ANTREAN');
+      assert.equal(local.customer_code, 'LNMAPN01294A');
+      assert.equal(local.service_code, 'PKH');
+      assert.equal(local.connote_sub_service_code, '898845');
+      assert.equal(local.origin_data_customer_name, 'PN-REF-001');
+      assert.equal(cn23.customer_code, 'LNMAPN01294A');
+      assert.equal(cn23.service_code, 'PKH');
+      assert.equal(cn23.sender_name, 'PN-REF-002');
+
+      change('corporateTemplate', 'MENSA');
+      assert.equal(service.disabled, false);
+      assert.equal(express.hidden, false);
+      assert.equal(express.disabled, false);
+      assert.equal(hint.hidden, true);
+      change('serviceCode', 'PE');
+      await w.downloadLocalExcel();
+      assert.equal(downloads.length, 3);
+      assert.equal(downloads[2].rows[0].service_code, 'PE');
+      assert.equal(downloads[2].rows[0].connote_sub_service_code, '914556');
+
+      assert.ok(d.querySelector('script[src*="/app-core.js?"]').src.endsWith('v=20261119-pn-batam-pkh'));
+    } finally { w.close(); }
   }
-  console.log('PASS PN Batam: PKH/PE defaults, manual changes, old batches, locked customer/tariff Excel export, and cache versions on app/beta/review');
+  console.log('PASS PN Batam: PKH only, old batches, mixed Excel export, other corporate services, and cache versions on app/beta/review');
 })().catch(error => { console.error(error); process.exitCode = 1; });

@@ -24,7 +24,7 @@
   <meta name="twitter:title" content="mile.posnew.com | PosNew Hub">
   <meta name="twitter:description" content="Siapkan data bulk upload Mile App lebih cepat dari PDF, Excel, dan CSV.">
   <meta name="twitter:image" content="https://mile.posnew.com/og-cover.png">
-  <link rel="stylesheet" href="/assets/css/app.css?v=20261009-camera-update-1">
+  <link rel="stylesheet" href="/assets/css/app.css?v=20261119-pn-batam-pkh">
   <link rel="stylesheet" href="/assets/css/template-picker.css?v=20260927-26.02-customer-template-search">
   <link rel="stylesheet" href="/assets/css/app-auth-v16.css?v=20260908-16.23">
   <link rel="stylesheet" href="/assets/css/downloads.css?v=20261001-26.40">
@@ -133,7 +133,7 @@
               <div class="select-shell template-picker-host">
                 <select id="corporateTemplate">
                   <option value="MANUAL" data-name="Input manual / pelanggan baru" data-note="Isi data pelanggan sendiri">Input manual / pelanggan baru</option>
-                  <option value="PN_BATAM" data-name="Pengadilan Negeri Batam" data-customer-id="LNMAPN01294A" data-tariff="PKH 898845 / PE 897924" data-note="Nama pengirim dari No Surat/No Ref">Pengadilan Negeri Batam · LNMAPN01294A</option>
+                  <option value="PN_BATAM" data-name="Pengadilan Negeri Batam" data-customer-id="LNMAPN01294A" data-tariff="898845" data-service="PKH" data-note="Nama pengirim dari No Surat/No Ref">Pengadilan Negeri Batam · LNMAPN01294A</option>
                   <option value="MENSA" data-name="Mensa Bina Sukses Batam" data-customer-id="DAGMBS01294A" data-tariff="914556">Mensa Bina Sukses Batam · DAGMBS01294A</option>
                   <option value="TOYOTA" data-name="PT Toyota Astra Finance" data-customer-id="FINTOYOTA02294A">PT Toyota Astra Finance · FINTOYOTA02294A</option>
                   <option value="JACCS_MPM" data-name="PT JACCS MPM Finance Indonesia" data-customer-id="FINMPMJKT04120A" data-tariff="868523" data-service="PKH">PT JACCS MPM Finance Indonesia · FINMPMJKT04120A</option>
@@ -189,7 +189,7 @@
             <div class="form-group">
               <label for="serviceCode">Kode layanan</label>
               <div class="select-shell"><select id="serviceCode"><option value="PKH">PKH</option><option value="PE">PE</option></select></div>
-              <span class="field-hint service-code-hint" id="serviceCodeHint" hidden></span>
+              <span class="field-hint service-code-hint" id="serviceCodeHint" hidden>Pengadilan Negeri Batam menggunakan PKH (Pos Reguler).</span>
             </div>
             <div class="form-group" id="wrapTariffCode">
               <label for="tariffCode">Kode tarif <span>Opsional</span></label>
@@ -242,7 +242,7 @@
               <div class="ai-security-note">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.7 2.8 8.2 7 10 4.2-1.8 7-5.3 7-10V6l-7-3Z"/><path d="m9.2 12 1.8 1.8 3.8-4"/></svg>
                 <p>Cloudflare Pages Function menambahkan kredensial CosmosHub di server. Browser hanya mengirim isi permintaan AI dan tidak pernah menerima API key.</p>
-                <span class="ai-server-build" aria-label="Versi aplikasi">Secure Gateway · Beta v26.64</span>
+                <span class="ai-server-build" aria-label="Versi aplikasi">Secure Gateway · Beta v26.65</span>
               </div>
               <div class="form-grid form-grid--two ai-config-grid">
                 <div class="form-group">
@@ -554,7 +554,7 @@
   <script src="/assets/vendor/pdfjs/pdf.min.js?v=20260909-beta-r2.1" defer></script>
   <script src="/assets/js/postcode-zones.js?v=20261028-ocr-models-1" defer></script>
   <script src="/assets/js/postcode-national.js?v=20261114-belakang-padang-labels" defer></script>
-  <script src="/assets/js/app-core.js?v=20261114-belakang-padang-labels" defer></script>
+  <script src="/assets/js/app-core.js?v=20261119-pn-batam-pkh" defer></script>
   <script src="/assets/js/ai-pdf-beta-r2.js?v=20261115-minimax-default" defer></script>
   <script src="/assets/js/camera-store.js?v=20261006-camera-draft-expiry" defer></script>
   <script src="/assets/js/camera-import.js?v=20260926-16.44-review" defer></script>

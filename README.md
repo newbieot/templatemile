@@ -1,4 +1,4 @@
-# mile.posnew.com Secure Gateway v26.64
+# mile.posnew.com Secure Gateway v26.65
 
 Versi ini mempertahankan seluruh fungsi aplikasi persiapan data untuk Mile App pada v15, lalu menambahkan autentikasi Firebase yang diproses **di Cloudflare Pages Function (`_worker.js`)**, bukan melalui Firebase SDK di browser.
 
@@ -217,7 +217,7 @@ Hasil yang benar:
 {
   "ok": true,
   "service": "mile-posnew-secure-gateway",
-  "version": "20261115-26.64-minimax-default",
+  "version": "20261119-26.65-pn-batam-pkh",
   "cosmosConfigured": true,
   "firebaseConfigured": true,
   "sessionConfigured": true,

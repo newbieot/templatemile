@@ -201,7 +201,16 @@
         // bukan dari input tersembunyi. Ini mencegah kiriman invoice jatuh menjadi ritel
         // apabila field UI ter-reset/kosong sebelum ekspor.
         const corporateTemplatePresets = Object.freeze({
-            PN_BATAM: Object.freeze({ customerId: 'LNMAPN01294A', senderName: 'PENGADILAN NEGERI BATAM', tariffCode: '898845', tariffCodesByService: Object.freeze({ PKH: '898845', PE: '897924' }), lockTariff: true, defaultItemType: 'DOKUMEN', senderNameFromReference: true }),
+            PN_BATAM: Object.freeze({
+                customerId: 'LNMAPN01294A',
+                senderName: 'PENGADILAN NEGERI BATAM',
+                tariffCode: '898845',
+                lockTariff: true,
+                defaultServiceCode: 'PKH',
+                lockService: true,
+                defaultItemType: 'DOKUMEN',
+                senderNameFromReference: true
+            }),
             MENSA: Object.freeze({ customerId: 'DAGMBS01294A', senderName: 'MENSA BINA SUKSES BATAM', tariffCode: '914556', lockTariff: true, destinationZoneCode: '29100' }),
             TOYOTA: Object.freeze({ customerId: 'FINTOYOTA02294A', senderName: 'PT TOYOTA ASTRA FINANCE' }),
             JACCS_MPM: Object.freeze({ customerId: 'FINMPMJKT04120A', senderName: 'PT JACCS MPM FINANCE INDONESIA', tariffCode: '868523', lockTariff: true, defaultServiceCode: 'PKH' }),
@@ -232,19 +241,6 @@
 
         function getCorporateTemplatePreset(template) {
             return corporateTemplatePresets[template] || null;
-        }
-
-        function resolveCorporateTariffCode(preset, serviceCode) {
-            return preset.tariffCodesByService?.[String(serviceCode).toUpperCase()] || preset.tariffCode || '';
-        }
-
-        function syncCorporateTariffCode() {
-            if (document.getElementById('clientMode')?.value !== 'KORPORAT') return;
-            const preset = getCorporateTemplatePreset(document.getElementById('corporateTemplate')?.value);
-            const tariffInput = document.getElementById('tariffCode');
-            if (preset?.lockTariff && preset.tariffCodesByService && tariffInput) {
-                tariffInput.value = resolveCorporateTariffCode(preset, document.getElementById('serviceCode')?.value);
-            }
         }
 
         function resolveCorporateCustomerId(template, manualValue = '') {
@@ -278,105 +274,25 @@
         assertPresetCustomerIds();
 
 
-        // ================= ATURAN LAYANAN PN BATAM =================
-        // Kalender resmi 2026: libur nasional dan cuti bersama.
-        const pnBatamClosedDates2026 = Object.freeze({
-            "2026-01-01": "Tahun Baru 2026 Masehi",
-            "2026-01-16": "Isra Mikraj Nabi Muhammad SAW",
-            "2026-02-16": "Cuti Bersama Tahun Baru Imlek",
-            "2026-02-17": "Tahun Baru Imlek 2577 Kongzili",
-            "2026-03-18": "Cuti Bersama Hari Suci Nyepi",
-            "2026-03-19": "Hari Suci Nyepi",
-            "2026-03-20": "Cuti Bersama Idulfitri",
-            "2026-03-21": "Hari Raya Idulfitri 1447 H",
-            "2026-03-22": "Hari Raya Idulfitri 1447 H",
-            "2026-03-23": "Cuti Bersama Idulfitri",
-            "2026-03-24": "Cuti Bersama Idulfitri",
-            "2026-04-03": "Wafat Yesus Kristus",
-            "2026-04-05": "Kebangkitan Yesus Kristus (Paskah)",
-            "2026-05-01": "Hari Buruh Internasional",
-            "2026-05-14": "Kenaikan Yesus Kristus",
-            "2026-05-15": "Cuti Bersama Kenaikan Yesus Kristus",
-            "2026-05-27": "Hari Raya Iduladha 1447 H",
-            "2026-05-28": "Cuti Bersama Iduladha",
-            "2026-05-31": "Hari Raya Waisak 2570 BE",
-            "2026-06-01": "Hari Lahir Pancasila",
-            "2026-06-16": "1 Muharam 1448 H",
-            "2026-08-17": "Hari Proklamasi Kemerdekaan",
-            "2026-08-25": "Maulid Nabi Muhammad SAW",
-            "2026-12-24": "Cuti Bersama Kelahiran Yesus Kristus",
-            "2026-12-25": "Kelahiran Yesus Kristus"
-        });
-
-        function getBatamIsoDate(date = new Date()) {
-            const formatter = new Intl.DateTimeFormat('en-CA', {
-                timeZone: 'Asia/Jakarta',
-                year: 'numeric', month: '2-digit', day: '2-digit'
-            });
-            const parts = Object.fromEntries(formatter.formatToParts(date).map(part => [part.type, part.value]));
-            return `${parts.year}-${parts.month}-${parts.day}`;
-        }
-
-        function shiftIsoDate(isoDate, days) {
-            const [year, month, day] = isoDate.split('-').map(Number);
-            const date = new Date(Date.UTC(year, month - 1, day + days, 12));
-            return date.toISOString().slice(0, 10);
-        }
-
-        function getIsoDayOfWeek(isoDate) {
-            const [year, month, day] = isoDate.split('-').map(Number);
-            return new Date(Date.UTC(year, month - 1, day, 12)).getUTCDay();
-        }
-
-        function formatIndonesianDate(isoDate) {
-            const [year, month, day] = isoDate.split('-').map(Number);
-            return new Intl.DateTimeFormat('id-ID', {
-                timeZone: 'Asia/Jakarta', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
-            }).format(new Date(Date.UTC(year, month - 1, day, 5)));
-        }
-
-        function getPNBatamServiceRecommendation(date = new Date()) {
-            const isoDate = getBatamIsoDate(date);
-            const holidayName = pnBatamClosedDates2026[isoDate];
-            if (holidayName) {
-                return { code: 'PKH', isoDate, reason: `${formatIndonesianDate(isoDate)} merupakan ${holidayName}.` };
-            }
-
-            const tomorrowIso = shiftIsoDate(isoDate, 1);
-            const tomorrowHoliday = pnBatamClosedDates2026[tomorrowIso];
-            if (tomorrowHoliday) {
-                return { code: 'PKH', isoDate, reason: `H-1 ${tomorrowHoliday} (${formatIndonesianDate(tomorrowIso)}).` };
-            }
-
-            const dayOfWeek = getIsoDayOfWeek(isoDate);
-            if (dayOfWeek === 5) {
-                return { code: 'PKH', isoDate, reason: 'Hari Jumat menggunakan layanan PKH.' };
-            }
-            if (dayOfWeek === 0 || dayOfWeek === 6) {
-                return { code: 'PKH', isoDate, reason: 'Akhir pekan menggunakan layanan PKH.' };
-            }
-            return { code: 'PE', isoDate, reason: 'Hari Senin–Kamis normal menggunakan layanan PE.' };
-        }
-
-        function applyPNBatamServiceDefault() {
-            const template = document.getElementById('corporateTemplate')?.value;
+        function syncPNBatamService() {
             const mode = document.getElementById('clientMode')?.value;
-            const serviceSelect = document.getElementById('serviceCode');
+            const template = document.getElementById('corporateTemplate')?.value;
+            const isPNBatam = mode === 'KORPORAT' && template === 'PN_BATAM';
+            const expressOption = document.querySelector('#serviceCode option[value="PE"]');
             const hint = document.getElementById('serviceCodeHint');
-            if (!serviceSelect || !hint) return;
-
-            if (mode === 'KORPORAT' && template === 'PN_BATAM') {
-                const recommendation = getPNBatamServiceRecommendation();
-                serviceSelect.value = recommendation.code;
-                hint.hidden = false;
-                hint.innerHTML = `<strong>Otomatis: ${recommendation.code}</strong> · ${recommendation.reason} Tetap dapat diganti manual.`;
-            } else {
-                hint.hidden = true;
-                hint.textContent = '';
+            if (expressOption) {
+                expressOption.hidden = isPNBatam;
+                expressOption.disabled = isPNBatam;
             }
+            if (hint) hint.hidden = !isPNBatam;
+            if (!isPNBatam) return;
+
+            // Batch kamera lama dapat memulihkan nilai PE dan tarif lamanya.
+            const preset = corporateTemplatePresets.PN_BATAM;
+            document.getElementById('serviceCode').value = preset.defaultServiceCode;
+            document.getElementById('tariffCode').value = preset.tariffCode;
         }
 
-        window.getPNBatamServiceRecommendation = getPNBatamServiceRecommendation;
         window.__mileCore = {
             get uploadedFilesManager() { return uploadedFilesManager; },
             get currentFileName() { return currentFileName; },
@@ -517,7 +433,6 @@
                 cbInsurance.disabled = true;
             }
 
-            applyPNBatamServiceDefault();
             if (!isCn23Mode()) uploadedFilesManager = [];
             applyDestinationMode();
             updateInterface();
@@ -581,7 +496,6 @@
                 sNameInput.placeholder = 'Nama perusahaan atau pengirim';
             }
 
-            applyPNBatamServiceDefault();
             applyDestinationMode();
             // Perbarui tampilan dan data kode pos otomatis sesuai database dua tingkat.
             updateInterface();
@@ -1788,7 +1702,7 @@ Baris ini tidak akan ikut diekspor.`)) return false;
         }
 
         function updateInterface() {
-            syncCorporateTariffCode();
+            syncPNBatamService();
             applyDestinationMode();
             const cn23 = isCn23Mode();
             const mixed = getDestinationMode() === 'mixed';
@@ -2192,7 +2106,7 @@ Baris ini tidak akan ikut diekspor.`)) return false;
                     finalCustomerId = preset.customerId;
                     if (preset.defaultServiceCode && preset.lockService) serviceCode = preset.defaultServiceCode;
                     if (preset.publishTariff) finalTariffCode = '';
-                    else if (preset.lockTariff) finalTariffCode = resolveCorporateTariffCode(preset, serviceCode);
+                    else if (preset.lockTariff) finalTariffCode = preset.tariffCode;
                     if (preset.defaultItemType && preset.lockItemType) itemType = preset.defaultItemType;
                     baseSenderName = preset.senderName || '';
                 } else {
@@ -2368,7 +2282,7 @@ Baris ini tidak akan ikut diekspor.`)) return false;
                     alert('FATAL: Nama Pelanggan hasil ekspor tidak sesuai template. File dibatalkan.');
                     return;
                 }
-                if (preset?.lockTariff && finalExportRows.some(row => row.connote_sub_service_code !== resolveCorporateTariffCode(preset, row.service_code))) {
+                if (preset?.lockTariff && finalExportRows.some(row => row.connote_sub_service_code !== preset.tariffCode)) {
                     alert('FATAL: Kode Tarif hasil ekspor tidak sesuai template. File dibatalkan.');
                     return;
                 }
