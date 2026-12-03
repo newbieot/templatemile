@@ -1,5 +1,11 @@
 # Changelog
 
+## v26.67 — Helper 0.2.15: isolasi pilihan wilayah dari saran Nama Penerima
+
+- Mengikat pembacaan dropdown autocomplete ke `aria-owns` / `aria-controls` pada input maupun wrapper `.el-autocomplete` agar ekstensi hanya memilih hasil paling atas milik kolom Kelurahan / Kecamatan / Kota / Kode Pos (`#addressDetail`) dan tidak pernah mengklik saran buku alamat dari kolom Nama Penerima (`#namapenerima`).
+- Menutup otomatis popup saran `#namapenerima` setelah pengisian, menyaring saran kontak telepon pada pencarian wilayah, serta menjaga nilai nama, telepon, dan alamat penerima tetap sesuai Excel hingga submit.
+- Paket ZIP, allowlist unduhan publik, halaman `/unduhan`, dan panduan diperbarui ke 0.2.15 dengan regresi khusus saran `SAMSAT TANJUNGPINANG` pada `#namapenerima`.
+
 ## v26.66 — Helper 0.2.14: input Kelurahan + Kabupaten dan pilih paling atas
 
 - Kolom tujuan CN23 (`#addressDetail`) sekarang diisi gabungan Kelurahan dan Kabupaten/Kota dari Excel (contoh `TEBING KARIMUN`), lalu otomatis mengklik pilihan paling atas pada daftar Mile tanpa berhenti akibat banyak pilihan atau perbedaan kode pos.

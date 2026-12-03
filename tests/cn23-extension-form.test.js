@@ -261,3 +261,86 @@ test('destination falls back automatically when village + city returns no Mile o
     assert.equal(f.messages.some(m=>m.type==='FORM_ERROR'),false);
   } finally {f.close();}
 });
+
+test('destination ignores recipient name autocomplete suggestions (Element UI aria-owns and late contact popper) so recipient name never changes',async()=>{
+  for(const withAriaOwns of [true,false]) {
+    const f=fixture({corporate:true,payment:'INVOICE',postal:'29124',zone:'29100',regionLoadingMs:250,regionOptions:[
+      'BUKIT BESTARI TANJUNG AYUN SAKTI KOTA TANJUNG PINANG KODE POS : 29124'
+    ]});
+    let recipientSuggestionClicks=0;
+    try {
+      const nameInput=f.d.querySelector('#namapenerima');
+      const addrInput=f.d.querySelector('#addressDetail');
+      const nameBox=f.d.createElement('div');
+      nameBox.className='el-autocomplete-suggestion';
+      nameBox.hidden=true;
+      const nameList=f.d.createElement('ul');
+      nameBox.append(nameList);
+      f.d.body.prepend(nameBox);
+      if(withAriaOwns) {
+        const nameHost=f.d.createElement('div');nameHost.className='el-autocomplete';nameHost.setAttribute('role','combobox');nameHost.setAttribute('aria-owns','el-autocomplete-nama');
+        nameInput.replaceWith(nameHost);nameHost.append(nameInput);nameList.id='el-autocomplete-nama';
+        const addrHost=f.d.createElement('div');addrHost.className='el-autocomplete';addrHost.setAttribute('role','combobox');addrHost.setAttribute('aria-owns','el-autocomplete-wilayah');
+        addrInput.replaceWith(addrHost);addrHost.append(addrInput);
+        // Mirror real Element UI where #addressDetail owns its own suggestion popper separate from #service.
+        const addrOwnBox=f.d.createElement('div');addrOwnBox.className='el-autocomplete-suggestion';addrOwnBox.hidden=true;
+        const addrOwnList=f.d.createElement('ul');addrOwnList.id='el-autocomplete-wilayah';addrOwnBox.append(addrOwnList);
+        f.d.body.append(addrOwnBox);
+        addrInput.addEventListener('input',()=>{
+          addrOwnBox.hidden=false;addrOwnBox.classList.add('is-loading');
+          addrOwnList.innerHTML='<li><i class="el-icon-loading"></i></li>';
+          f.w.setTimeout(()=>{
+            addrOwnBox.classList.remove('is-loading');
+            addrOwnList.replaceChildren();
+            const item=f.d.createElement('li');
+            item.textContent='BUKIT BESTARI TANJUNG AYUN SAKTI KOTA TANJUNG PINANG KODE POS : 29124';
+            item.addEventListener('click',()=>{
+              addrInput.value=item.textContent;addrOwnBox.hidden=true;
+              f.d.querySelector('[placeholder="KODE POS"]').value='29124';
+              f.d.querySelector('[placeholder="KODE ZONA"]').value='29100';
+            });
+            addrOwnList.append(item);
+          },250);
+        });
+      }
+      nameInput.addEventListener('input',()=>{
+        // Simulate a slow recipient address-book suggestion arriving right as #addressDetail starts searching.
+        f.w.setTimeout(()=>{
+          nameList.replaceChildren();
+          const item=f.d.createElement('li');
+          item.innerHTML='<div>SAMSAT TANJUNGPINANG</div><div>08117040880</div>';
+          item.addEventListener('click',()=>{
+            recipientSuggestionClicks++;
+            nameInput.value='SAMSAT TANJUNGPINANG';
+            f.d.querySelector('#phonePenerima').value='08117040880';
+            f.d.querySelector('#alamatPenerima').value='ALAMAT SAMSAT SALAH';
+            f.d.querySelector('[placeholder="KODE POS"]').value='29111';
+            f.d.querySelector('[placeholder="KODE ZONA"]').value='29100';
+            nameBox.hidden=true;
+          });
+          nameList.append(item);
+          nameBox.hidden=false;
+        },40);
+      });
+      f.start({
+        recipient_name:'MTSN TANJUNGPINANG',
+        recipient_phone:'0',
+        recipient_address:'JL. RAJA ALI HAJI TANJUNG AYUN SAKTI TANJUNG PINANG',
+        recipient_village:'TANJUNG AYUN SAKTI',
+        recipient_district:'BUKIT BESTARI',
+        recipient_city:'TANJUNG PINANG',
+        recipient_province:'KEPULAUAN RIAU',
+        recipient_postcode:'29124',
+        recipient_region_scope:'VILLAGE'
+      });
+      await until(()=>f.submits===1);
+      assert.equal(recipientSuggestionClicks,0,'Must never click #namapenerima suggestion');
+      assert.equal(f.d.querySelector('#namapenerima').value,'MTSN TANJUNGPINANG');
+      assert.equal(f.d.querySelector('#phonePenerima').value,'0');
+      assert.equal(f.d.querySelector('#alamatPenerima').value,'JL. RAJA ALI HAJI TANJUNG AYUN SAKTI TANJUNG PINANG');
+      assert.match(f.d.querySelector('#addressDetail').value,/TANJUNG AYUN SAKTI/);
+      assert.equal(f.d.querySelector('[placeholder="KODE POS"]').value,'29124');
+      assert.equal(f.messages.some(m=>m.type==='FORM_ERROR'),false);
+    } finally {f.close();}
+  }
+});

@@ -86,12 +86,30 @@
   const byId = (id, value) => fill(one('#' + id), value);
   const byPlaceholder = (placeholder, value) => fill(one(`input[placeholder="${placeholder}"]`), value);
   const senderFields = {namapengirim:'sender_name',phonePengirim:'sender_phone',alamatPengirim:'sender_address'};
+  const recipientFields = {namapenerima:'recipient_name',phonePenerima:'recipient_phone',alamatPenerima:'recipient_address'};
+  function dismissAutocomplete(el) {
+    for (const type of ['keydown', 'keyup']) el.dispatchEvent(new KeyboardEvent(type, { key:'Escape', code:'Escape', keyCode:27, which:27, bubbles:true }));
+    el.blur();
+    document.body.dispatchEvent(new MouseEvent('mousedown', { bubbles:true }));
+    document.body.dispatchEvent(new MouseEvent('mouseup', { bubbles:true }));
+  }
   function applyExcelSender() {
     if (!current?.excelSender) return;
     for (const [id,key] of Object.entries(senderFields)) {
       const field=one('#'+id),value=current.excelSender[key];
       if (field.value !== value) { fill(field,'');fill(field,value); }
       if (field.value !== value) throw new Error('Data pengirim Excel belum terisi: '+id);
+    }
+  }
+  function applyExcelRecipient() {
+    if (!current?.excelRecipient) return;
+    for (const [id,value] of Object.entries(current.excelRecipient)) {
+      const field=one('#'+id);
+      if (field.value !== value) {
+        fill(field,value);
+        if (id === 'namapenerima') dismissAutocomplete(field);
+      }
+      if (field.value !== value) throw new Error('Data penerima Excel belum terisi: '+id);
     }
   }
   function exactButton(text, root = document) {
@@ -132,14 +150,67 @@
     if (containers.length !== 1) throw new Error('Menu belum dikenali: ' + label);
     return one('input', containers[0]);
   }
+  const emptySuggestion = /^(?:NO DATA|TIDAK ADA DATA|DATA TIDAK DITEMUKAN|LOADING|MEMUAT)$/;
+  function controlledSuggestionId(input) {
+    const host = input.closest('.el-autocomplete, [role="combobox"]');
+    return input.getAttribute('aria-controls') || input.getAttribute('aria-owns') ||
+      host?.getAttribute('aria-controls') || host?.getAttribute('aria-owns') || '';
+  }
+  function otherSuggestionBoxes(input) {
+    const ownId = controlledSuggestionId(input);
+    const ownHost = input.closest('.el-autocomplete, [role="combobox"]');
+    const boxes = new Set();
+    for (const el of all('[aria-controls], [aria-owns]')) {
+      if (el === input || el === ownHost) continue;
+      const id = el.getAttribute('aria-controls') || el.getAttribute('aria-owns');
+      if (!id || id === ownId) continue;
+      const target = document.getElementById(id);
+      const box = target?.closest('.el-autocomplete-suggestion') || target;
+      if (box) boxes.add(box);
+    }
+    return boxes;
+  }
+  function suggestionRoots(input, excludedBoxes = new Set()) {
+    const id = controlledSuggestionId(input);
+    if (id) {
+      const controlled = document.getElementById(id);
+      return controlled && visible(controlled) ? [controlled] : [];
+    }
+    const others = otherSuggestionBoxes(input);
+    return all('.el-autocomplete-suggestion').filter(box => visible(box) && !others.has(box) && !excludedBoxes.has(box));
+  }
+  function suggestionLoading(input, excludedBoxes = new Set()) {
+    return suggestionRoots(input, excludedBoxes).some(root => Boolean(root.closest('.el-autocomplete-suggestion')?.classList.contains('is-loading') || all('.el-icon-loading', root).some(visible)));
+  }
+  function optionText(el) {
+    const parts = [...el.childNodes].map(node => node.textContent).filter(Boolean);
+    return Q.norm(parts.length > 1 ? parts.join(' ') : el.textContent);
+  }
+  function looksLikeContactSuggestion(text) {
+    return /(?:^|[^0-9])(?:0|62)\d{7,14}(?:$|[^0-9])/.test(text) && !/\bKODE (?:POS|TUJUAN)\b/.test(text);
+  }
+  function suggestionOptions(input, { excludedBoxes = new Set(), regionOnly = false } = {}) {
+    const items = [];
+    for (const root of suggestionRoots(input, excludedBoxes)) {
+      const box = root.closest('.el-autocomplete-suggestion');
+      if (box?.classList.contains('is-loading')) continue;
+      for (const el of all('li', root)) {
+        if (!visible(el) || el.classList.contains('is-disabled') || el.querySelector('.el-icon-loading')) continue;
+        const text = optionText(el);
+        if (!text || emptySuggestion.test(text)) continue;
+        if (regionOnly && looksLikeContactSuggestion(text)) continue;
+        items.push(el);
+      }
+    }
+    return items;
+  }
   async function autocomplete(input, query, accept) {
     fill(input, query); input.focus();
-    const option = await wait(() => all('.el-autocomplete-suggestion li').filter(visible).find(el => accept(Q.norm(el.textContent))), 'hasil pencarian ' + query);
+    const option = await wait(() => suggestionOptions(input).find(el => accept(Q.norm(el.textContent))), 'hasil pencarian ' + query);
     option.click(); await sleep(250);
   }
   const cleanArea = value => String(value || '').split(/[\/;]/)[0].replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim();
   const cleanCity = value => cleanArea(value).replace(/^(?:KABUPATEN|KAB\.?|KOTA)\s+/i, '').trim();
-  const emptySuggestion = /^(?:NO DATA|TIDAK ADA DATA|DATA TIDAK DITEMUKAN|LOADING|MEMUAT)$/;
   function destinationQueries(row) {
     const village = cleanArea(row.recipient_village);
     const district = cleanArea(row.recipient_district);
@@ -167,29 +238,6 @@
     }
     return queries;
   }
-  function suggestionRoots(input) {
-    const controlled = input.getAttribute('aria-controls') || input.getAttribute('aria-owns');
-    const controlledList = controlled ? document.getElementById(controlled) : null;
-    if (controlledList && visible(controlledList)) return [controlledList];
-    return all('.el-autocomplete-suggestion').filter(visible);
-  }
-  function suggestionLoading(input) {
-    return suggestionRoots(input).some(root => Boolean(root.closest('.el-autocomplete-suggestion')?.classList.contains('is-loading') || all('.el-icon-loading', root).some(visible)));
-  }
-  function suggestionOptions(input) {
-    const items = [];
-    for (const root of suggestionRoots(input)) {
-      const box = root.closest('.el-autocomplete-suggestion');
-      if (box?.classList.contains('is-loading')) continue;
-      for (const el of all('li', root)) {
-        if (!visible(el) || el.classList.contains('is-disabled') || el.querySelector('.el-icon-loading')) continue;
-        const text = Q.norm(el.textContent);
-        if (!text || emptySuggestion.test(text)) continue;
-        items.push(el);
-      }
-    }
-    return items;
-  }
   function destinationLocked() {
     return /^\d{5}$/.test(one('input[placeholder="KODE POS"]').value.trim()) &&
       Boolean(one('input[placeholder="KODE ZONA"]').value.trim());
@@ -199,6 +247,9 @@
     const input = one('#addressDetail');
     const queries = destinationQueries(row);
     if (!queries.length) throw new Error('Wilayah tujuan kosong pada Excel.');
+    dismissAutocomplete(one('#namapenerima'));
+    const ownId = controlledSuggestionId(input);
+    const excludedBoxes = ownId ? new Set() : new Set(all('.el-autocomplete-suggestion').filter(visible));
     for (let index = 0; index < queries.length; index++) {
       const query = queries[index];
       const baseTimeout = queries.length === 1 ? 20000 : index === 0 ? 5000 : 3500;
@@ -209,13 +260,13 @@
       while (Date.now() - started < maxTimeout) {
         if (owner && (owner.cancelled || owner !== current) && !owner.submitted) throw new Error('Antrean dijeda atau direset.');
         if (destinationLocked() && input.value.trim()) { picked = true; break; }
-        const options = suggestionOptions(input);
+        const options = suggestionOptions(input, { excludedBoxes, regionOnly: true });
         if (options.length) {
           options[0].click();
           picked = true;
           break;
         }
-        if (Date.now() - started >= baseTimeout && !suggestionLoading(input)) break;
+        if (Date.now() - started >= baseTimeout && !suggestionLoading(input, excludedBoxes)) break;
         await sleep(150);
       }
       if (picked) {
@@ -223,7 +274,7 @@
         await wait(() => {
           if (destinationLocked() && Boolean(input.value.trim())) return true;
           if (Date.now() - lastClick >= 750) {
-            const retryOptions = suggestionOptions(input);
+            const retryOptions = suggestionOptions(input, { excludedBoxes, regionOnly: true });
             if (retryOptions.length) {
               lastClick = Date.now();
               retryOptions[0].click();
@@ -249,6 +300,7 @@
     if (!current || current.submitting || current.submitted || current.cancelled) return;
     if (button.disabled || !visible(button)) throw new Error('Tombol Selesai belum siap.');
     applyExcelSender();
+    applyExcelRecipient();
     current.submitting = true;
     await send('SUBMIT_INTENT'); // Durable status must precede the irreversible click.
     current.submitted = true; current.permitClick = true;
@@ -290,11 +342,16 @@
       current.excelSender=Object.fromEntries(Object.values(senderFields).map(key=>[key,String(row[key]??'')]));
       applyExcelSender();
     }
-    for (const [id, key] of Object.entries({ namapenerima:'recipient_name', phonePenerima:'recipient_phone', alamatPenerima:'recipient_address' })) {
-      const field=one('#'+id);
-      fill(field,Q.recipientLimits[key]?Q.recipientText(row[key],key,field.maxLength):row[key]);
+    current.excelRecipient = {};
+    for (const [id, key] of Object.entries(recipientFields)) {
+      const field = one('#' + id);
+      const value = Q.recipientLimits[key] ? Q.recipientText(row[key], key, field.maxLength) : String(row[key] ?? '');
+      current.excelRecipient[id] = value;
+      fill(field, value);
+      if (id === 'namapenerima') dismissAutocomplete(field);
     }
     await step(destination(row));
+    applyExcelRecipient();
     await step(autocomplete(one('#service'), row.service_code, text => text === Q.norm(row.service_code) || text.startsWith(Q.norm(row.service_code) + ' ')));
     await step(select(one('#COD'), ['NON-COD'])); await step(select(one('#Jenis_Barang'), ['Dokumen']));
     for (const [id, key] of Object.entries({ ref_no:'ref_no', instruksi_pengiriman:'shipping_instruction', koli_description:'description', koli_length:'length_cm', koli_width:'width_cm', koli_height:'height_cm' })) byId(id, row[key]);
@@ -315,6 +372,7 @@
     } else if (/INSURANCE|ASURANSI/i.test(all('.el-tag', pdriContainer).map(el => el.textContent).join(' '))) throw new Error('Asuransi sudah terpilih pada form tanpa asuransi. Buka form baru.');
     await step(wait(() => Number(one('#koli_weight').value) === Number(row.weight_kg) && Number(one('#harga_barang').value) === 20000, 'berat/nilai barang dari detail item'));
     applyExcelSender();
+    applyExcelRecipient();
     const calculate = exactButton('Proses Hitung PDRI'); if (!calculate) throw new Error('Proses Hitung PDRI belum aktif.'); calculate.click();
     await step(wait(() => exactButton('Ubah Data') && exactButton('Pembayaran'), 'hasil hitung PDRI', 45000));
     exactButton('Pembayaran').click();
