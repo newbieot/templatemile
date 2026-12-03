@@ -1,5 +1,11 @@
 # Changelog
 
+## v26.66 — Helper 0.2.14: input Kelurahan + Kabupaten dan pilih paling atas
+
+- Kolom tujuan CN23 (`#addressDetail`) sekarang diisi gabungan Kelurahan dan Kabupaten/Kota dari Excel (contoh `TEBING KARIMUN`), lalu otomatis mengklik pilihan paling atas pada daftar Mile tanpa berhenti akibat banyak pilihan atau perbedaan kode pos.
+- Menambahkan perlindungan terhadap indikator loading dropdown dan fallback pencarian otomatis (`Kecamatan + Kabupaten`, `Kelurahan`, `Kabupaten + Kode Pos`, `Kode Pos`, `Kecamatan`, `Kabupaten`) jika pencarian pertama tidak memunculkan hasil di Mile.
+- Paket ZIP, allowlist unduhan publik, halaman `/unduhan`, dan panduan diperbarui ke 0.2.14. Regresi mencakup `TEBING KARIMUN` dengan beberapa kode pos berbeda, `CITY POSTCODE` yang memiliki kelurahan, spinner loading, serta fallback otomatis saat pencarian pertama kosong.
+
 ## v26.65 — PKH untuk Pengadilan Negeri Batam
 
 - Template LNMAPN01294A selalu memakai PKH (Pos Reguler) dengan subservice 898845 untuk ekspor Excel Batam. Antrean CN23 memakai kode layanan PKH.

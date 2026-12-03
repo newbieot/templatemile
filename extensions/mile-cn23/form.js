@@ -75,12 +75,13 @@
       button.addEventListener('click', action.run, { once:true }); bar.append(button);
     }
   }
-  function fill(el, value) {
+  function fill(el, value, keepFocus = false) {
     if (el.disabled || el.readOnly) throw new Error('Kolom belum dapat diisi: ' + (el.id || el.placeholder));
     el.focus();
     const prototype = el.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
     Object.getOwnPropertyDescriptor(prototype, 'value').set.call(el, String(value ?? ''));
-    el.dispatchEvent(new Event('input', { bubbles:true })); el.dispatchEvent(new Event('change', { bubbles:true })); el.blur();
+    el.dispatchEvent(new Event('input', { bubbles:true })); el.dispatchEvent(new Event('change', { bubbles:true }));
+    if (!keepFocus) el.blur();
   }
   const byId = (id, value) => fill(one('#' + id), value);
   const byPlaceholder = (placeholder, value) => fill(one(`input[placeholder="${placeholder}"]`), value);
@@ -136,34 +137,104 @@
     const option = await wait(() => all('.el-autocomplete-suggestion li').filter(visible).find(el => accept(Q.norm(el.textContent))), 'hasil pencarian ' + query);
     option.click(); await sleep(250);
   }
-  function regionTextMatches(text, row) {
-    if (Q.norm(row.recipient_region_scope) === 'CITY POSTCODE') return text.includes(Q.norm(row.recipient_city));
-    return [row.recipient_city, row.recipient_district].every(value => text.includes(Q.norm(value))) &&
-      (!row.recipient_village || String(row.recipient_village).split(/[\/;]/).some(value => text.includes(Q.norm(value))));
+  const cleanArea = value => String(value || '').split(/[\/;]/)[0].replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim();
+  const cleanCity = value => cleanArea(value).replace(/^(?:KABUPATEN|KAB\.?|KOTA)\s+/i, '').trim();
+  const emptySuggestion = /^(?:NO DATA|TIDAK ADA DATA|DATA TIDAK DITEMUKAN|LOADING|MEMUAT)$/;
+  function destinationQueries(row) {
+    const village = cleanArea(row.recipient_village);
+    const district = cleanArea(row.recipient_district);
+    const city = cleanCity(row.recipient_city);
+    const postcode = String(row.recipient_postcode || '').trim();
+    const join = (...parts) => {
+      const unique = [];
+      for (const part of parts) {
+        if (part && !unique.some(item => Q.norm(item) === Q.norm(part))) unique.push(part);
+      }
+      return unique.join(' ').trim();
+    };
+    const raw = [
+      village && city ? join(village, city) : '',
+      district && city ? join(district, city) : '',
+      village,
+      city && postcode ? join(city, postcode) : '',
+      /^\d{5}$/.test(postcode) ? postcode : '',
+      district,
+      city
+    ];
+    const queries = [];
+    for (const item of raw) {
+      if (item && !queries.some(existing => Q.norm(existing) === Q.norm(item))) queries.push(item);
+    }
+    return queries;
+  }
+  function suggestionRoots(input) {
+    const controlled = input.getAttribute('aria-controls') || input.getAttribute('aria-owns');
+    const controlledList = controlled ? document.getElementById(controlled) : null;
+    if (controlledList && visible(controlledList)) return [controlledList];
+    return all('.el-autocomplete-suggestion').filter(visible);
+  }
+  function suggestionLoading(input) {
+    return suggestionRoots(input).some(root => Boolean(root.closest('.el-autocomplete-suggestion')?.classList.contains('is-loading') || all('.el-icon-loading', root).some(visible)));
+  }
+  function suggestionOptions(input) {
+    const items = [];
+    for (const root of suggestionRoots(input)) {
+      const box = root.closest('.el-autocomplete-suggestion');
+      if (box?.classList.contains('is-loading')) continue;
+      for (const el of all('li', root)) {
+        if (!visible(el) || el.classList.contains('is-disabled') || el.querySelector('.el-icon-loading')) continue;
+        const text = Q.norm(el.textContent);
+        if (!text || emptySuggestion.test(text)) continue;
+        items.push(el);
+      }
+    }
+    return items;
+  }
+  function destinationLocked() {
+    return /^\d{5}$/.test(one('input[placeholder="KODE POS"]').value.trim()) &&
+      Boolean(one('input[placeholder="KODE ZONA"]').value.trim());
   }
   async function destination(row) {
+    const owner = current;
     const input = one('#addressDetail');
-    const cityScope = Q.norm(row.recipient_region_scope) === 'CITY POSTCODE';
-    const query = cityScope ? `${row.recipient_city} ${row.recipient_postcode}` : `${row.recipient_district} ${row.recipient_village ? String(row.recipient_village).split(/[\/;]/)[0] : row.recipient_postcode}`;
-    fill(input, query); input.focus();
-    await wait(() => {
-      const postal = one('input[placeholder="KODE POS"]').value;
-      if (postal && regionTextMatches(Q.norm(input.value), row)) return true;
-      const candidates = all('.el-autocomplete-suggestion li').filter(visible).filter(el => regionTextMatches(Q.norm(el.textContent), row));
-      if (candidates.length === 1) { candidates[0].click(); return true; }
-      if (candidates.length > 1) {
-        const postalMatches = candidates.filter(el => Q.norm(el.textContent).split(' ').includes(String(row.recipient_postcode)));
-        if (postalMatches.length) { postalMatches[0].click(); return true; }
-        const milePostcodes = candidates.map(el => Q.norm(el.textContent).match(/\b\d{5}\b/g) || []);
-        if (milePostcodes.every(codes => codes.length === 1) && new Set(milePostcodes.flat()).size === 1) { candidates[0].click(); return true; }
-        throw new Error('Pilihan wilayah Mile masih memiliki beberapa kode pos berbeda.');
+    const queries = destinationQueries(row);
+    if (!queries.length) throw new Error('Wilayah tujuan kosong pada Excel.');
+    for (let index = 0; index < queries.length; index++) {
+      const query = queries[index];
+      const baseTimeout = queries.length === 1 ? 20000 : index === 0 ? 5000 : 3500;
+      const maxTimeout = queries.length === 1 ? 20000 : 12000;
+      fill(input, query, true);
+      let picked = false;
+      const started = Date.now();
+      while (Date.now() - started < maxTimeout) {
+        if (owner && (owner.cancelled || owner !== current) && !owner.submitted) throw new Error('Antrean dijeda atau direset.');
+        if (destinationLocked() && input.value.trim()) { picked = true; break; }
+        const options = suggestionOptions(input);
+        if (options.length) {
+          options[0].click();
+          picked = true;
+          break;
+        }
+        if (Date.now() - started >= baseTimeout && !suggestionLoading(input)) break;
+        await sleep(150);
       }
-      return false;
-    }, 'kelurahan/kecamatan/kota tujuan');
-    await wait(() => /^\d{5}$/.test(one('input[placeholder="KODE POS"]').value.trim()) &&
-      one('input[placeholder="KODE ZONA"]').value.trim(), 'kode pos dan kode zona Mile terkunci');
-    if (!regionTextMatches(Q.norm(input.value), row)) throw new Error('Wilayah tujuan Mile belum sesuai alamat kiriman.');
-    // Mile owns both locked fields. Database/Excel differences must not block a matched region.
+      if (picked) {
+        let lastClick = Date.now();
+        await wait(() => {
+          if (destinationLocked() && Boolean(input.value.trim())) return true;
+          if (Date.now() - lastClick >= 750) {
+            const retryOptions = suggestionOptions(input);
+            if (retryOptions.length) {
+              lastClick = Date.now();
+              retryOptions[0].click();
+            }
+          }
+          return false;
+        }, 'kode pos dan kode zona Mile terkunci', 10000, owner);
+        return;
+      }
+    }
+    throw new Error('Pilihan wilayah tujuan Mile tidak muncul untuk: ' + queries[0]);
   }
   function totalCost(dialog) {
     // Label is deliberately required: unrelated amounts must never become the cost limit.

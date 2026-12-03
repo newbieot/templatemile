@@ -189,3 +189,75 @@ test('Reset during an asynchronous fill cannot submit or poison the replacement 
     assert.equal(f.messages.some(m=>m.type==='FORM_ERROR'),false);
   } finally {f.close();}
 });
+
+test('destination types village + city (TEBING KARIMUN), selects top Mile option across differing postcodes, and continues',async()=>{
+  const f=fixture({corporate:true,payment:'INVOICE',postal:'29621',zone:'29664',regionOptions:[
+    'TEBING TEBING KAB. KARIMUN KODE POS : 29621 - KODE TUJUAN : 29664',
+    'TEBING TELUK UMA KAB. KARIMUN KODE POS : 29623 - KODE TUJUAN : 29664',
+    'TEBING KAPLING KAB. KARIMUN KODE POS : 29624 - KODE TUJUAN : 29664',
+    'TEBING PAMAK KAB. KARIMUN KODE POS : 29663 - KODE TUJUAN : 29664'
+  ]});
+  try {
+    f.start({
+      recipient_name:'KEPALA SEKOLAH-MAJELIS GURU MAN KARIMUN',
+      recipient_address:'JL. PAYA CINCIN SEI BATI PAMAK TEBING KARIMUN KEPRI',
+      recipient_village:'TEBING',
+      recipient_district:'TEBING',
+      recipient_city:'KARIMUN',
+      recipient_province:'KEPULAUAN RIAU',
+      recipient_postcode:'29663',
+      recipient_region_scope:'VILLAGE'
+    });
+    await until(()=>f.submits===1);
+    assert.deepEqual(f.regionQueries,['TEBING KARIMUN']);
+    assert.equal(f.d.querySelector('#addressDetail').value,'TEBING TEBING KAB. KARIMUN KODE POS : 29621 - KODE TUJUAN : 29664');
+    assert.equal(f.d.querySelector('[placeholder="KODE POS"]').value,'29621');
+    assert.equal(f.d.querySelector('[placeholder="KODE ZONA"]').value,'29664');
+    assert.equal(f.messages.some(m=>m.type==='FORM_ERROR'),false);
+  } finally {f.close();}
+});
+
+test('CITY POSTCODE row with village still queries village + city, waits for loading spinner, and picks top option',async()=>{
+  const f=fixture({corporate:true,payment:'INVOICE',postal:'29124',zone:'29100',regionLoadingMs:250,regionOptions:[
+    'BUKIT BESTARI TANJUNG AYUN SAKTI KOTA TANJUNG PINANG KODE POS : 29124',
+    'BUKIT BESTARI SEI JANG KOTA TANJUNG PINANG KODE POS : 29122'
+  ]});
+  try {
+    f.start({
+      recipient_village:'TANJUNG AYUN SAKTI',
+      recipient_district:'BUKIT BESTARI',
+      recipient_city:'TANJUNG PINANG',
+      recipient_province:'KEPULAUAN RIAU',
+      recipient_postcode:'29111',
+      recipient_region_scope:'CITY POSTCODE'
+    });
+    await until(()=>f.submits===1);
+    assert.deepEqual(f.regionQueries,['TANJUNG AYUN SAKTI TANJUNG PINANG']);
+    assert.match(f.d.querySelector('#addressDetail').value,/TANJUNG AYUN SAKTI/);
+    assert.equal(f.d.querySelector('[placeholder="KODE POS"]').value,'29124');
+    assert.equal(f.messages.some(m=>m.type==='FORM_ERROR'),false);
+  } finally {f.close();}
+});
+
+test('destination falls back automatically when village + city returns no Mile option so automation never stalls',async()=>{
+  const f=fixture({corporate:true,payment:'INVOICE',postal:'28983',zone:'28900',regionOptions:query=>{
+    if(query==='SUNGAI MANASIB')return ['BANGKO PUSAKO SUNGAI MANASIB KAB. ROKAN HILIR KODE POS : 28983'];
+    return [];
+  }});
+  try {
+    f.start({
+      recipient_village:'SUNGAI MANASIB',
+      recipient_district:'BANGKO PUSAKO',
+      recipient_city:'SIAK',
+      recipient_province:'RIAU',
+      recipient_postcode:'28763',
+      recipient_region_scope:'DISTRICT POSTCODE'
+    });
+    const started=Date.now();
+    while(Date.now()-started<15000){if(f.submits===1)break;await new Promise(resolve=>setTimeout(resolve,50));}
+    assert.equal(f.submits,1);
+    assert.deepEqual(f.regionQueries,['SUNGAI MANASIB SIAK','BANGKO PUSAKO SIAK','SUNGAI MANASIB']);
+    assert.match(f.d.querySelector('#addressDetail').value,/SUNGAI MANASIB KAB\. ROKAN HILIR/);
+    assert.equal(f.messages.some(m=>m.type==='FORM_ERROR'),false);
+  } finally {f.close();}
+});

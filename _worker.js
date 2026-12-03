@@ -1,4 +1,4 @@
-const APP_VERSION = '20261119-26.65-pn-batam-pkh';
+const APP_VERSION = '20261203-26.66-cn23-top-region';
 const COSMOS_ENDPOINT = 'https://api.cosmosin.io/v1/chat/completions';
 const FIREBASE_LOGIN_ENDPOINT = 'https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword';
 const FIREBASE_RESET_ENDPOINT = 'https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode';
@@ -65,6 +65,7 @@ const PUBLIC_ASSETS = new Set([
   '/downloads/Mile-CN23-Helper-0.2.11.zip',
   '/downloads/Mile-CN23-Helper-0.2.12.zip',
   '/downloads/Mile-CN23-Helper-0.2.13.zip',
+  '/downloads/Mile-CN23-Helper-0.2.14.zip',
   '/downloads/Mile-CN23-Helper-0.1.0.zip'
 ]);
 
