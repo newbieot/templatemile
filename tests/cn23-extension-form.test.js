@@ -344,3 +344,24 @@ test('destination ignores recipient name autocomplete suggestions (Element UI ar
     } finally {f.close();}
   }
 });
+
+test('service autocomplete selects PKH-POS REGULER even when Element UI aria-owns has no matching DOM id',async()=>{
+  const f=fixture({corporate:true,payment:'INVOICE',serviceOptions:[
+    'PE-POS NEXTDAY\nSLA : 1',
+    'PKH-POS REGULER\nSLA : 3',
+    'PPB_PKT-PPB PAKET\nSLA : 30'
+  ]});
+  try {
+    const serviceInput=f.d.querySelector('#service');
+    const host=f.d.createElement('div');
+    host.className='el-autocomplete';
+    host.setAttribute('role','combobox');
+    host.setAttribute('aria-owns','el-autocomplete-missing-service-id');
+    serviceInput.replaceWith(host);
+    host.append(serviceInput);
+    f.start({service_code:'PKH'});
+    await until(()=>f.submits===1);
+    assert.match(f.d.querySelector('#service').value,/PKH-POS REGULER/);
+    assert.equal(f.messages.some(m=>m.type==='FORM_ERROR'),false);
+  } finally {f.close();}
+});

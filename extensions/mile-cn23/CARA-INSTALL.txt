@@ -1,17 +1,17 @@
-MILE CN23 HELPER 0.2.15
+MILE CN23 HELPER 0.2.16
 
 KOMPATIBILITAS BROWSER
 Chrome 88 ke atas, termasuk Chrome 109.0.5414.120 pada Windows 7 32-bit.
 Paket yang sama dapat dipakai pada Chrome 32-bit dan 64-bit.
 
 MEMPERBARUI VERSI LAMA
-1. Saat tidak ada transaksi yang sedang diproses, ekstrak ZIP 0.2.15 ke folder
+1. Saat tidak ada transaksi yang sedang diproses, ekstrak ZIP 0.2.16 ke folder
    ekstensi lama dan timpa file lama, termasuk manifest.json.
 2. Buka chrome://extensions, klik Reload/Muat ulang pada Mile CN23 Helper.
-   Versi harus tertulis 0.2.15.
+   Versi harus tertulis 0.2.16.
 3. Buka form CN23 kosong dan muat ulang tab Mile:
    https://expos.mile.app/new-transaction-custom
-4. Antrean dari 0.2.5 sampai 0.2.14 tetap tersimpan. Bila berhenti karena selisih kode pos,
+4. Antrean dari 0.2.5 sampai 0.2.15 tetap tersimpan. Bila berhenti karena selisih kode pos,
    tekan Start untuk melanjutkan; baris selesai tidak diulang. Tidak perlu Reset.
    Cache 0.2.4 dan versi sebelumnya otomatis dibersihkan. Jika antrean kosong,
    upload Excel yang ingin diproses, lalu klik Start sekali.
@@ -93,8 +93,9 @@ fallback (Kecamatan + Kabupaten, Kelurahan, Kabupaten + Kode Pos, Kode Pos,
 Kecamatan, Kabupaten) hingga pilihan muncul, lalu mengunci kode pos dan kode
 zona dari Mile dan melanjutkan proses berikutnya.
 
-PENGUJIAN 0.2.15
-Isolasi dropdown wilayah terhadap saran buku alamat Nama Penerima (termasuk
+PENGUJIAN 0.2.16
+Pemilihan layanan PKH-POS REGULER (termasuk saat aria-owns tidak terpasang pada
+elemen popup), isolasi dropdown wilayah terhadap saran buku alamat Nama Penerima (termasuk
 saran terlambat seperti SAMSAT TANJUNGPINANG saat mengisi MTSN TANJUNGPINANG),
 penutupan popup nama penerima, penjagaan nama/telepon/alamat penerima sesuai
 Excel, pencarian Kelurahan + Kabupaten (contoh TEBING KARIMUN), pemilihan
@@ -114,7 +115,7 @@ Uji mencakup reload penuh, navigasi dalam dokumen yang sama, pesan siap
 yang terlewat, dan data kedua ketika form baru sudah terload. Form berikutnya
 ditunggu sampai semua kolom termasuk ref_no siap; salinan tersembunyi dari
 form lama diabaikan. Panel setelah navigasi, Reset, upload ulang, dan
-pembersihan cache lama diuji. Rilis 0.2.15 diuji memakai simulasi DOM/service worker untuk
+pembersihan cache lama diuji. Rilis 0.2.16 diuji memakai simulasi DOM/service worker untuk
 API Chrome 88/109 dan form uji lokal, termasuk berat 0,2/1,5/2 kg.
 Pengujian tidak membuat transaksi Mile produksi. Windows 7 tidak diuji langsung.
 Perbedaan beberapa kode pos dan kode zona diuji untuk ritel dan korporat.

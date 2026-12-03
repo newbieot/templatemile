@@ -172,10 +172,8 @@
   }
   function suggestionRoots(input, excludedBoxes = new Set()) {
     const id = controlledSuggestionId(input);
-    if (id) {
-      const controlled = document.getElementById(id);
-      return controlled && visible(controlled) ? [controlled] : [];
-    }
+    const controlled = id ? document.getElementById(id) : null;
+    if (controlled) return visible(controlled) ? [controlled] : [];
     const others = otherSuggestionBoxes(input);
     return all('.el-autocomplete-suggestion').filter(box => visible(box) && !others.has(box) && !excludedBoxes.has(box));
   }
@@ -206,7 +204,7 @@
   }
   async function autocomplete(input, query, accept) {
     fill(input, query); input.focus();
-    const option = await wait(() => suggestionOptions(input).find(el => accept(Q.norm(el.textContent))), 'hasil pencarian ' + query);
+    const option = await wait(() => all('.el-autocomplete-suggestion li').filter(visible).find(el => accept(Q.norm(el.textContent)) || accept(optionText(el))), 'hasil pencarian ' + query);
     option.click(); await sleep(250);
   }
   const cleanArea = value => String(value || '').split(/[\/;]/)[0].replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim();

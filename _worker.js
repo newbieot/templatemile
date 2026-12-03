@@ -1,4 +1,4 @@
-const APP_VERSION = '20261203-26.67-cn23-region-only-suggestion';
+const APP_VERSION = '20261203-26.68-cn23-service-autocomplete';
 const COSMOS_ENDPOINT = 'https://api.cosmosin.io/v1/chat/completions';
 const FIREBASE_LOGIN_ENDPOINT = 'https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword';
 const FIREBASE_RESET_ENDPOINT = 'https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode';
@@ -67,6 +67,7 @@ const PUBLIC_ASSETS = new Set([
   '/downloads/Mile-CN23-Helper-0.2.13.zip',
   '/downloads/Mile-CN23-Helper-0.2.14.zip',
   '/downloads/Mile-CN23-Helper-0.2.15.zip',
+  '/downloads/Mile-CN23-Helper-0.2.16.zip',
   '/downloads/Mile-CN23-Helper-0.1.0.zip'
 ]);
 

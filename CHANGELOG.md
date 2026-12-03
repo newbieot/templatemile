@@ -1,5 +1,9 @@
 # Changelog
 
+## v26.68 — Helper 0.2.16: perbaikan pemilihan Service PKH-POS REGULER
+
+- Mengembalikan pemilihan autocomplete layanan (`#service`), HS Code, dan Negara Asal agar selalu membaca daftar pilihan yang tampil (`PKH-POS REGULER / SLA : 3`) meskipun atribut `aria-owns` Element UI tidak memiliki elemen target `id` di DOM, sekaligus mempertahankan isolasi ketat dropdown wilayah tujuan dari saran Nama Penerima.
+
 ## v26.67 — Helper 0.2.15: isolasi pilihan wilayah dari saran Nama Penerima
 
 - Mengikat pembacaan dropdown autocomplete ke `aria-owns` / `aria-controls` pada input maupun wrapper `.el-autocomplete` agar ekstensi hanya memilih hasil paling atas milik kolom Kelurahan / Kecamatan / Kota / Kode Pos (`#addressDetail`) dan tidak pernah mengklik saran buku alamat dari kolom Nama Penerima (`#namapenerima`).
