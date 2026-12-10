@@ -240,7 +240,7 @@
       captureDurationSeconds: Number(details.captureDurationSeconds || 0),
       processingDurationSeconds,
       totalDurationSeconds: Number(details.totalDurationSeconds || 0),
-      model: details.model || document.getElementById('aiModel')?.value || 'minimax-m4',
+      model: details.model || document.getElementById('aiModel')?.value || 'deepseek-v4.1-flash',
       chunkSize: Number(details.chunkSize || 7),
       concurrency: Number(details.concurrency || 7),
       chunkTimings: normalizeChunkTimings(details.chunkTimings),

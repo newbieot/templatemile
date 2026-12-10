@@ -10,7 +10,7 @@ const cameraRuntime = fs.readFileSync(path.join(root, 'assets/js/camera.js'), 'u
 const reviewHtml = fs.readFileSync(path.join(root, 'review.html'), 'utf8');
 
 const values = {
-  aiModel: 'minimax-m4',
+  aiModel: 'deepseek-v4.1-flash',
   aiAccuracyMode: 'auto',
   aiSpeedPreset: 'fast',
   aiPagesPerRequest: '4',
@@ -100,14 +100,14 @@ for (const model of [
 }
 
 element('aiModel').value = 'model-tidak-diizinkan';
-assert.equal(ai.getConfig().model, 'minimax-m4');
+assert.equal(ai.getConfig().model, 'deepseek-v4.1-flash');
 assert.equal(ai.isAutoFallbackEligible({ model: 'glm-5.3-flash-mod', cameraDirect: true }, { status: 503 }), false);
 assert.equal(ai.isAutoFallbackEligible({ model: 'glm-5.3-flash-mod', cameraDirect: true }, { status: 400 }), false);
-assert.equal(ai.isAutoFallbackEligible({ model: 'minimax-m4', cameraDirect: true }, { status: 503 }), true);
-assert.equal(ai.isAutoFallbackEligible({ model: 'minimax-m4', cameraDirect: true }, { status: 400 }), true);
+assert.equal(ai.isAutoFallbackEligible({ model: 'deepseek-v4.1-flash', cameraDirect: true }, { status: 503 }), true);
+assert.equal(ai.isAutoFallbackEligible({ model: 'deepseek-v4.1-flash', cameraDirect: true }, { status: 400 }), true);
 assert.equal(ai.isAutoFallbackEligible({ model: 'mimo-v2.6-pro-mod', cameraDirect: true }, { status: 503 }), false);
 assert.equal(ai.isAutoFallbackEligible({ model: 'kimi-k2.5', cameraDirect: true }, { status: 408 }), false);
-assert.equal(ai.isAutoFallbackEligible({ model: 'deepseek-v4.1-flash', cameraDirect: true }, { status: 408 }), false);
+assert.equal(ai.isAutoFallbackEligible({ model: 'minimax-m4', cameraDirect: true }, { status: 408 }), false);
 assert.equal(ai.isAutoFallbackEligible({ model: 'gemini-3.8-flash', cameraDirect: true }, { status: 503 }), false);
 
 const sources = Array.from({ length: 49 }, (_, index) => ({
@@ -136,8 +136,8 @@ assert.match(source, /const AUDIT_AI_CONCURRENCY = 2/);
 assert.match(source, /const CAMERA_DIRECT_BATCH_RAW_BYTES = 20 \* 1024 \* 1024/);
 assert.match(source, /onError\(\{ error \}\)[\s\S]*?activeAiLimit = 1/);
 assert.match(source, /config\.cameraDirect && \[429, 520\]\.includes\(timing\.errorStatus\)/);
-assert.match(source, /const CAMERA_DEFAULT_MODEL = MINIMAX_MODEL/);
-assert.match(source, /CAMERA_FALLBACK_CHAIN = Object\.freeze\(\[MINIMAX_MODEL, DEEPSEEK_MODEL\]\)/);
+assert.match(source, /const CAMERA_DEFAULT_MODEL = DEEPSEEK_MODEL/);
+assert.match(source, /CAMERA_FALLBACK_CHAIN = Object\.freeze\(\[DEFAULT_MODEL, PRIMARY_FALLBACK_MODEL\]\)/);
 assert.match(source, /const CAMERA_REQUEST_TIMEOUT_MS = 165 \* 1000/);
 assert.match(source, /const CAMERA_MODEL_MAX_ATTEMPTS = 1/);
 assert.match(source, /input=\$\{directCameraInput \? 'jpeg' : 'pdf'\}/);
@@ -146,9 +146,9 @@ assert.match(source, /Foto asli siap · belum mengirim gambar/);
 assert.match(source, /directCameraInput \? null : await pdf\.getPage\(pageNumber\)/);
 assert.match(source, /chunkTimings: publicChunkTimings/);
 assert.doesNotMatch(cameraHtml, /id="(?:aiModelSelect|cameraAiModel)"|Model AI \(Vision\)/);
-assert.match(cameraRuntime, /const DEFAULT_AI_MODEL = 'minimax-m4'/);
+assert.match(cameraRuntime, /const DEFAULT_AI_MODEL = 'deepseek-v4\.1-flash'/);
 assert.match(cameraRuntime, /aiModel: DEFAULT_AI_MODEL/);
-assert.match(reviewHtml, /value="minimax-m4"[^>]* selected/);
+assert.match(reviewHtml, /value="deepseek-v4\.1-flash"[^>]* selected/);
 assert.match(reviewHtml, /id="aiPagesPerRequest"><option value="7" selected/);
 assert.match(reviewHtml, /id="aiConcurrency"><option value="7" selected/);
 for (const requiredProgressId of [
@@ -207,7 +207,7 @@ async function runQualityAssertions() {
 }
 
 async function runFallbackAssertions() {
-  const models = ['minimax-m4', 'deepseek-v4.1-flash'];
+  const models = ['deepseek-v4.1-flash', 'minimax-m4'];
   const requests = [];
   let responses = ['timeout', 'success', 'success'];
   let clockMs = 1000;
@@ -245,12 +245,12 @@ async function runFallbackAssertions() {
   const payload = await ai.callProxyWithRetry(config, body);
   assert.deepEqual(requests.map(request => request.model), models.slice(0, 2));
   assert.ok(requests.every(request => request.profile === 'camera'));
-  assert.equal(requests[0].timeout,165000,'MiniMax gets 150s server time plus 15s transport tolerance');
-  assert.equal(requests[1].timeout,165000,'DeepSeek gets its own 150s server time plus transport tolerance');
+  assert.equal(requests[0].timeout,165000,'DeepSeek gets 150s server time plus 15s transport tolerance');
+  assert.equal(requests[1].timeout,165000,'MiniMax gets its own 150s server time plus transport tolerance');
   assert.equal(payload._mileEffectiveModel, models[1]);
   assert.deepEqual(Array.from(payload._mileFallbackChain), models.slice(0, 2));
   await ai.callProxyWithRetry(config, body);
-  assert.equal(requests.at(-1).model, models[1], 'Queued groups skip timed-out MiniMax and use DeepSeek directly');
+  assert.equal(requests.at(-1).model, models[1], 'Queued groups skip timed-out DeepSeek and use MiniMax directly');
 
   responses = ['schema', 'success'];
   const freshConfig = { ...config, cameraModelState: { blocked: new Set(), errors: new Map() } };

@@ -5,13 +5,9 @@
   let cameraImportRunning = false;
   let aiProcessingActive = false;
   let sessionProfileSaveQueue = Promise.resolve();
-  const DEFAULT_CAMERA_MODEL = 'minimax-m4';
+  const DEFAULT_CAMERA_MODEL = 'deepseek-v4.1-flash';
   const CAMERA_CHUNK_SIZE = 7;
   const CAMERA_CONCURRENCY = 7;
-
-  function storedCameraModel(model) {
-    return DEFAULT_CAMERA_MODEL;
-  }
 
   function normalizeDestinationMode(value) {
     return value === 'cn23' || value === 'mixed' ? value : 'batam';
@@ -104,7 +100,7 @@
       captureDurationSeconds,
       processingDurationSeconds: Number(runMetrics?.durationSeconds || session?.durationSeconds || 0),
       totalDurationSeconds,
-      model: String(runMetrics?.model || storedCameraModel(session?.aiModel)),
+      model: String(runMetrics?.model || DEFAULT_CAMERA_MODEL),
       chunkSize: Number(runMetrics?.chunkSize || CAMERA_CHUNK_SIZE),
       concurrency: Number(runMetrics?.concurrency || CAMERA_CONCURRENCY),
       chunkTimings: Array.isArray(runMetrics?.chunkTimings) ? runMetrics.chunkTimings : [],
@@ -196,14 +192,14 @@
                 status: 'SUCCESS',
                 fileCount: 1,
                 pageCount: session.captureCount || mRows.length,
-                model: storedCameraModel(session.aiModel),
+                model: session.aiModel || 'AI',
                 chunkSize: CAMERA_CHUNK_SIZE,
                 concurrency: CAMERA_CONCURRENCY,
                 durationSeconds: session.durationSeconds || 0,
                 totalRows: mRows.length,
                 reviewCount: reviewCount,
                 outsideBatamCount: outOfTown,
-                message: 'Camera Direct · hingga 7 permintaan paralel × 7 gambar · audit maksimal 2 jalur · Gemini 3.8 120 detik → DeepSeek V4.1 Flash 150 detik · tanpa R2'
+                message: 'Camera Direct · hasil dari sesi streaming'
               }),
               credentials: 'same-origin'
             });
@@ -218,7 +214,7 @@
             session.durationSeconds,
             buildSyncDetails(session, {
               durationSeconds: session.durationSeconds,
-              model: session.aiModel,
+              model: session.aiModel || 'AI',
               chunkSize: CAMERA_CHUNK_SIZE,
               concurrency: CAMERA_CONCURRENCY,
               reviewCount,

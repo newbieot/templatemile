@@ -89,7 +89,7 @@ async function runAsyncAssertions() {
   assert.match(cameraHtml, /id="cameraPreviewFullscreenButton"/);
   assert.doesNotMatch(cameraHtml, /id="aiModelSelect"|Model AI \(Vision\)/);
   assert.doesNotMatch(cameraHtml, /id="cameraDevice"|<label for="cameraDevice">Kamera<\/label>/);
-  assert.match(cameraRuntime, /const DEFAULT_AI_MODEL = 'minimax-m4'/);
+  assert.match(cameraRuntime, /const DEFAULT_AI_MODEL = 'deepseek-v4\.1-flash'/);
   assert.match(cameraRuntime, /DEVICE_NAME_STORAGE_KEY = 'mile_camera_device_name'/);
   assert.match(cameraRuntime, /deviceNameSetup\.hidden = Boolean\(savedDeviceName\)/);
   assert.doesNotMatch(cameraRuntime, /enumerateDevices|populateCameras/);
@@ -342,11 +342,11 @@ async function runAsyncAssertions() {
   assert.match(appHtml, /Ambil Foto di HP/);
   assert.match(appHtml, /data-accept-pdf="true"/);
   assert.match(appHtml, /data-primary-source="hybrid"/);
-  assert.match(appHtml, /data-pdf-default-model="minimax-m4"/);
+  assert.match(appHtml, /data-pdf-default-model="deepseek-v4\.1-flash"/);
   assert.match(appHtml, /class="panel-card upload-card" id="uploadSource"/);
   assert.match(appHtml, /accept="\.pdf,\.xlsx,\.xls,\.csv"/);
   assert.match(appHtml, /PDF maksimal 80 MB \/ 300 halaman/);
-  assert.match(appHtml, /MiniMax M4 · Default/);
+  assert.match(appHtml, /DeepSeek V4\.1 Flash · Rp450\/1 jt token · Default/);
   assert.match(appHtml, /langsung tanpa R2/);
   assert.match(appHtml, /<script src="\/assets\/js\/ai-pdf-beta-r2\.js/);
   assert.doesNotMatch(appHtml, /<script src="\/assets\/vendor\/pdfjs\/pdf\.min\.js/);

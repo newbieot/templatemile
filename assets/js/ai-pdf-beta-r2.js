@@ -63,16 +63,16 @@
   const GEMINI_38_MODEL = 'gemini-3.8-flash';
   const MINIMAX_MODEL = 'minimax-m4';
   const DEEPSEEK_MODEL = 'deepseek-v4.1-flash';
-  const DEFAULT_MODEL = MINIMAX_MODEL;
-  const CAMERA_DEFAULT_MODEL = MINIMAX_MODEL;
+  const DEFAULT_MODEL = DEEPSEEK_MODEL;
+  const CAMERA_DEFAULT_MODEL = DEEPSEEK_MODEL;
   const CAMERA_BATCH_SIZE = 7;
   const CAMERA_AI_CONCURRENCY = 7;
   const CAMERA_DIRECT_IMAGE_MAX_BYTES = 4 * 1024 * 1024;
   // New captures are JPEG <= 120 KB. Older large captures are resized only
   // when needed so a seven-image batch still fits the gateway's JSON limit.
   const CAMERA_DIRECT_BATCH_RAW_BYTES = 20 * 1024 * 1024;
-  const PRIMARY_FALLBACK_MODEL = DEEPSEEK_MODEL;
-  const CAMERA_FALLBACK_CHAIN = Object.freeze([MINIMAX_MODEL, DEEPSEEK_MODEL]);
+  const PRIMARY_FALLBACK_MODEL = MINIMAX_MODEL;
+  const CAMERA_FALLBACK_CHAIN = Object.freeze([DEFAULT_MODEL, PRIMARY_FALLBACK_MODEL]);
   const OCR_FALLBACK_CHAIN = CAMERA_FALLBACK_CHAIN;
   const activeControllers = new Set();
   const geminiStructuredOutputUnsupported = new Set();

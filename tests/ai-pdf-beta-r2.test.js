@@ -73,7 +73,7 @@ const ai = sandbox.MileAI._test;
 sandbox.document.body = { dataset: { pdfDefaultModel: 'gemini-3.8-flash' } };
 assert.equal(ai.pageDefaultModel(), 'gemini-3.8-flash');
 sandbox.document.body = { dataset: { pdfDefaultModel: 'model-tidak-valid' } };
-assert.equal(ai.pageDefaultModel(), 'minimax-m4');
+assert.equal(ai.pageDefaultModel(), 'deepseek-v4.1-flash');
 delete sandbox.document.body;
 
 sandbox.navigator.onLine = false;
@@ -85,7 +85,7 @@ assert.match(aiRuntimeSource, /Math\.min\(15, Number\(\$\('aiPagesPerRequest'\)/
 assert.match(aiRuntimeSource, /Math\.min\(BETA_MAX_AI_CONCURRENCY, Number\(\$\('aiConcurrency'\)/);
 assert.match(aiRuntimeSource, /normal: \{\s*key: 'normal', label: 'Turbo langsung', maxPagesPerRequest: 15, maxConcurrency: BETA_MAX_AI_CONCURRENCY/);
 assert.match(aiRuntimeSource, /const STORAGE_KEY = 'mile-ai-config-beta-r2-v10'/);
-assert.match(aiRuntimeSource, /const DEFAULT_MODEL = MINIMAX_MODEL/);
+assert.match(aiRuntimeSource, /const DEFAULT_MODEL = DEEPSEEK_MODEL/);
 assert.match(aiRuntimeSource, /const FIRST_PASS_MAX_SIDE = 1150/);
 assert.match(aiRuntimeSource, /const FIRST_PASS_JPEG_QUALITY = 0\.72/);
 assert.match(aiRuntimeSource, /const BETA_PREPARE_CONCURRENCY = 2/);
@@ -100,9 +100,9 @@ assert.match(aiRuntimeSource, /const OCR_MODEL_MAX_ATTEMPTS = 2/);
 assert.match(aiRuntimeSource, /const OCR_RETRY_DELAY_MS = 500/);
 assert.match(aiRuntimeSource, /while \(inFlight\.size >= activeAiLimit\)/);
 assert.match(aiRuntimeSource, /activeAiLimit = workerCount/);
-assert.match(aiRuntimeSource, /const PRIMARY_FALLBACK_MODEL = DEEPSEEK_MODEL/);
+assert.match(aiRuntimeSource, /const PRIMARY_FALLBACK_MODEL = MINIMAX_MODEL/);
 assert.match(aiRuntimeSource, /const OCR_FALLBACK_CHAIN = CAMERA_FALLBACK_CHAIN/);
-assert.match(aiRuntimeSource, /Object\.freeze\(\[MINIMAX_MODEL, DEEPSEEK_MODEL\]\)/);
+assert.match(aiRuntimeSource, /Object\.freeze\(\[DEFAULT_MODEL, PRIMARY_FALLBACK_MODEL\]\)/);
 assert.doesNotMatch(aiRuntimeSource, /AUTO_FALLBACK_MODEL = 'qwen/);
 assert.doesNotMatch(aiRuntimeSource, /DEEPSEEK_R2_MODEL/);
 assert.match(aiRuntimeSource, /return publicUrl \? payload\.url : \(payload\.ref \|\| payload\.url\)/);
@@ -114,25 +114,25 @@ assert.match(aiRuntimeSource, /betaRemoteImagesAvailable = !config\.cameraDirect
 assert.match(aiRuntimeSource, /const audits = pendingAudits\.filter\(Boolean\)/);
 assert.match(aiRuntimeSource, /const runAudit = createTaskPool\(auditWorkerCount\)/);
 assert.match(aiRuntimeSource, /Promise\.all\(audits\.map\(audit => runAudit/);
-assert.match(betaHtmlSource, /Turbo langsung · MiniMax 15 halaman × 5 jalur · Default/);
-assert.match(betaHtmlSource, /Secure Gateway · Beta v26\.69/);
-assert.match(betaHtmlSource, /<option value="minimax-m4"[^>]* selected>MiniMax M4 · Default OCR<\/option>/);
-assert.match(betaHtmlSource, /<option value="deepseek-v4\.1-flash" data-price-idr="450">DeepSeek V4\.1 Flash · Rp450\/1 jt token · Fallback otomatis<\/option>/);
+assert.match(betaHtmlSource, /Turbo langsung · DeepSeek 15 halaman × 5 jalur · Default/);
+assert.match(betaHtmlSource, /Secure Gateway · Beta v26\.70/);
+assert.match(betaHtmlSource, /<option value="minimax-m4"[^>]*>MiniMax M4 · Fallback otomatis<\/option>/);
+assert.match(betaHtmlSource, /<option value="deepseek-v4\.1-flash" data-price-idr="450" selected>DeepSeek V4\.1 Flash · Rp450\/1 jt token · Default OCR<\/option>/);
 assert.doesNotMatch(betaHtmlSource, /value="gemini-3\.[1567]/);
 assert.match(betaHtmlSource, /<option value="15" selected>15 halaman · preset Turbo<\/option>/);
-assert.match(betaHtmlSource, /<option value="5" selected>5 jalur · default MiniMax<\/option>/);
+assert.match(betaHtmlSource, /<option value="5" selected>5 jalur · default DeepSeek<\/option>/);
 assert.match(aiRuntimeSource, /createBetaProbeBlob/);
 assert.match(workerSource, /const BETA_IMAGE_REFERENCE_PREFIX = 'mile-r2:'/);
 assert.match(workerSource, /'kimi-k2\.5'/);
 assert.match(workerSource, /async function hydrateBetaImageReferences/);
 assert.match(workerSource, /item\.imageUrl\.url = `data:\$\{contentType\};base64,/);
 assert.match(workerSource, /'x-mile-transport': 'cloudflare-r2-bridge'/);
-assert.equal(ai.isAutoFallbackEligible({ model: 'minimax-m4' }, { status: 404 }), true);
-assert.equal(ai.isAutoFallbackEligible({ model: 'minimax-m4' }, { status: 503 }), true);
-assert.equal(ai.isAutoFallbackEligible({ model: 'minimax-m4' }, { status: 503, details: { error: { source: 'r2-bridge' } } }), false);
-assert.equal(ai.isAutoFallbackEligible({ model: 'minimax-m4' }, { status: 401 }), false);
+assert.equal(ai.isAutoFallbackEligible({ model: 'deepseek-v4.1-flash' }, { status: 404 }), true);
+assert.equal(ai.isAutoFallbackEligible({ model: 'deepseek-v4.1-flash' }, { status: 503 }), true);
+assert.equal(ai.isAutoFallbackEligible({ model: 'deepseek-v4.1-flash' }, { status: 503, details: { error: { source: 'r2-bridge' } } }), false);
+assert.equal(ai.isAutoFallbackEligible({ model: 'deepseek-v4.1-flash' }, { status: 401 }), false);
 assert.equal(ai.isAutoFallbackEligible({ model: 'kimi-k2.5' }, { status: 503 }), false);
-assert.equal(ai.isAutoFallbackEligible({ model: 'deepseek-v4.1-flash' }, { status: 503 }), false);
+assert.equal(ai.isAutoFallbackEligible({ model: 'minimax-m4' }, { status: 503 }), false);
 assert.equal(ai.isAutoFallbackEligible({ model: 'gemini-3.8-flash' }, { status: 503 }), false);
 assert.equal(ai.isAutoFallbackEligible({ model: 'glm-5.3-flash-mod' }, { status: 503 }), false);
 assert.equal(ai.isAutoFallbackEligible({ model: 'qwen-3.7-flash' }, { status: 503 }), false);
@@ -371,22 +371,23 @@ async function runAsyncAssertions() {
     }
   };
 
-  const config = { model: 'minimax-m4', protocol: 'openai' };
+  const config = { model: 'deepseek-v4.1-flash', protocol: 'openai' };
   const body = ai.buildApiBody(config, 'uji fallback per kelompok', [], 1200);
   let fallbackEvents = 0;
   const firstPayload = await ai.callProxyWithRetry(config, body, 'kelompok pertama', {
     onFallback() { fallbackEvents++; }
   });
-  assert.equal(firstPayload._mileEffectiveModel, 'deepseek-v4.1-flash');
-  assert.deepEqual(Array.from(firstPayload._mileFallbackChain), ['minimax-m4', 'deepseek-v4.1-flash']);
+  assert.equal(firstPayload._mileEffectiveModel, 'minimax-m4');
+  assert.deepEqual(Array.from(firstPayload._mileFallbackChain), ['deepseek-v4.1-flash', 'minimax-m4']);
   assert.equal(fallbackEvents, 1);
 
   const secondPayload = await ai.callProxyWithRetry(config, body, 'kelompok kedua');
-  assert.equal(secondPayload._mileEffectiveModel, 'minimax-m4');
+  assert.equal(secondPayload._mileEffectiveModel, 'deepseek-v4.1-flash');
   assert.deepEqual(requestedModels, [
-    'minimax-m4', 'minimax-m4',
-    'deepseek-v4.1-flash', 'minimax-m4'
+    'deepseek-v4.1-flash', 'deepseek-v4.1-flash',
+    'minimax-m4', 'deepseek-v4.1-flash'
   ]);
+  assert.deepEqual(requestedResponseFormats, ['json_object', 'json_object', undefined, 'json_object']);
 
   responses.push(
     { status: 400, body: { error: { message: 'response_format json_schema is not supported' } } },
@@ -437,7 +438,7 @@ async function runAsyncAssertions() {
     assert.equal(ai.classifyOutsideBatam(address, false).outside, true, address);
   }
   assert.equal(ai.classifyOutsideBatam('SEMBULANG GALANG BATAM 29481', true).outside, false);
-  console.log('PASS ai-pdf-beta-r2: MiniMax → DeepSeek fallback, manual Gemini 15 × 3 and schema/reasoning compatibility');
+  console.log('PASS ai-pdf-beta-r2: DeepSeek → MiniMax fallback, manual Gemini 15 × 3 and schema/reasoning compatibility');
 }
 
 runAsyncAssertions().catch(error => {

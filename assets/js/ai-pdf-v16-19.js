@@ -45,9 +45,10 @@
     'gpt-5.6-terra', 'gpt-6-sol', 'gpt-6.1-sol',
     'gpt-5.6-sol', 'deepseek-v4.1-flash-uncensored', 'gpt-6-astra'
   ]);
-  const DEFAULT_MODEL = 'minimax-m4';
+  const DEEPSEEK_MODEL = 'deepseek-v4.1-flash';
+  const DEFAULT_MODEL = DEEPSEEK_MODEL;
   const GEMINI_38_MODEL = 'gemini-3.8-flash';
-  const PRIMARY_FALLBACK_MODEL = 'deepseek-v4.1-flash';
+  const PRIMARY_FALLBACK_MODEL = 'minimax-m4';
   const OCR_FALLBACK_CHAIN = Object.freeze([DEFAULT_MODEL, PRIMARY_FALLBACK_MODEL]);
   const activeControllers = new Set();
   let cancelled = false;
@@ -172,7 +173,7 @@
   }
 
   function loadNonSecretConfig() {
-    // Model selalu kembali ke default MiniMax M4 saat halaman dimuat.
+    // Model selalu kembali ke default saat halaman dimuat.
     // Pengguna tetap dapat mengganti model selama sesi berjalan.
     if ($('aiModel')) $('aiModel').value = DEFAULT_MODEL;
     try {
@@ -867,9 +868,9 @@ Aturan:
       delete adapted.max_tokens;
       adapted.reasoning_effort = 'low';
       adapted.response_format = { type: 'json_object' };
-    } else if (model === GEMINI_38_MODEL || model === PRIMARY_FALLBACK_MODEL) {
+    } else if (model === GEMINI_38_MODEL || model === DEEPSEEK_MODEL) {
       adapted.response_format = { type: 'json_object' };
-      if (model === PRIMARY_FALLBACK_MODEL) {
+      if (model === DEEPSEEK_MODEL) {
         adapted.temperature = 0;
         adapted.top_p = 0.1;
       }

@@ -3,32 +3,32 @@ setlocal
 cd /d "%~dp0"
 set "FAIL=0"
 
-echo Memeriksa mile.posnew.com Secure Gateway v26.69...
+echo Memeriksa mile.posnew.com Secure Gateway v26.70...
 echo.
 
-findstr /c:"20261210-26.69-minimax-m4" "_worker.js" >nul && echo [OK] Gateway v26.69 aktif || (echo [GAGAL] Worker bukan versi terbaru & set "FAIL=1")
+findstr /c:"20261210-26.70-deepseek-default" "_worker.js" >nul && echo [OK] Gateway v26.70 aktif || (echo [GAGAL] Worker bukan versi terbaru & set "FAIL=1")
 findstr /c:"https://api.cosmosin.io/v1/chat/completions" "_worker.js" >nul && echo [OK] Endpoint CosmosIn aktif || (echo [GAGAL] Endpoint CosmosIn belum diperbarui & set "FAIL=1")
 findstr /c:"const CAMERA_BATCH_SIZE = 7" "assets\js\ai-pdf-beta-r2.js" >nul && echo [OK] Kamera mengirim 7 gambar per permintaan || (echo [GAGAL] Ukuran request kamera tidak sesuai & set "FAIL=1")
 findstr /c:"const CAMERA_AI_CONCURRENCY = 7" "assets\js\ai-pdf-beta-r2.js" >nul && echo [OK] Kamera memakai maksimal 7 request paralel || (echo [GAGAL] Concurrency kamera tidak sesuai & set "FAIL=1")
 findstr /c:"const AUDIT_AI_CONCURRENCY = 2" "assets\js\ai-pdf-beta-r2.js" >nul && echo [OK] Audit memakai maksimal 2 request paralel || (echo [GAGAL] Concurrency audit tidak sesuai & set "FAIL=1")
-findstr /c:"const CAMERA_DEFAULT_MODEL = MINIMAX_MODEL" "assets\js\ai-pdf-beta-r2.js" >nul && echo [OK] MiniMax M4 menjadi default kamera || (echo [GAGAL] Default MiniMax tidak ditemukan & set "FAIL=1")
-findstr /c:"CAMERA_FALLBACK_CHAIN = Object.freeze([MINIMAX_MODEL, DEEPSEEK_MODEL])" "assets\js\ai-pdf-beta-r2.js" >nul && echo [OK] Fallback kamera MiniMax langsung ke DeepSeek aktif || (echo [GAGAL] Rantai fallback kamera tidak sesuai & set "FAIL=1")
+findstr /c:"const CAMERA_DEFAULT_MODEL = DEEPSEEK_MODEL" "assets\js\ai-pdf-beta-r2.js" >nul && echo [OK] DeepSeek V4.1 Flash menjadi default kamera || (echo [GAGAL] Default DeepSeek tidak ditemukan & set "FAIL=1")
+findstr /c:"CAMERA_FALLBACK_CHAIN = Object.freeze([DEFAULT_MODEL, PRIMARY_FALLBACK_MODEL])" "assets\js\ai-pdf-beta-r2.js" >nul && echo [OK] Fallback kamera DeepSeek ke MiniMax M4 aktif || (echo [GAGAL] Rantai fallback kamera tidak sesuai & set "FAIL=1")
 findstr /c:"v16.42 Secure Gateway" "index.html" >nul && echo [OK] Login v16.42 || (echo [GAGAL] Versi login tidak sesuai & set "FAIL=1")
-findstr /c:"v26.69" "app.html" >nul && echo [OK] Workspace v26.69 || (echo [GAGAL] Versi workspace tidak sesuai & set "FAIL=1")
-findstr /r /c:"MiniMax M4 .* Default" "app.html" >nul && echo [OK] MiniMax M4 menjadi default || (echo [GAGAL] Default MiniMax M4 tidak ditemukan & set "FAIL=1")
+findstr /c:"v26.70" "app.html" >nul && echo [OK] Workspace v26.70 || (echo [GAGAL] Versi workspace tidak sesuai & set "FAIL=1")
+findstr /r /c:"DeepSeek V4.1 Flash .* Default" "app.html" >nul && echo [OK] DeepSeek V4.1 Flash menjadi default || (echo [GAGAL] Default DeepSeek V4.1 Flash tidak ditemukan & set "FAIL=1")
 findstr /c:"gemini-3.8-flash" "assets\js\ai-pdf-beta-r2.js" >nul && echo [OK] Gemini 3.8 diizinkan browser || (echo [GAGAL] Allowlist Gemini 3.8 browser tidak ditemukan & set "FAIL=1")
 findstr /c:"gemini-3.8-flash" "_worker.js" >nul && echo [OK] Gemini 3.8 diizinkan gateway || (echo [GAGAL] Allowlist Gemini 3.8 gateway tidak ditemukan & set "FAIL=1")
 findstr /c:"deepseek-v4.1-flash" "assets\js\ai-pdf-beta-r2.js" >nul && echo [OK] DeepSeek V4.1 Flash diizinkan browser || (echo [GAGAL] DeepSeek V4.1 Flash browser tidak ditemukan & set "FAIL=1")
 findstr /c:"deepseek-v4.1-flash" "_worker.js" >nul && echo [OK] DeepSeek V4.1 Flash diizinkan gateway || (echo [GAGAL] DeepSeek V4.1 Flash gateway tidak ditemukan & set "FAIL=1")
-findstr /c:"OCR_FALLBACK_CHAIN = CAMERA_FALLBACK_CHAIN" "assets\js\ai-pdf-beta-r2.js" >nul && echo [OK] Fallback PDF MiniMax ke DeepSeek aktif || (echo [GAGAL] Rantai fallback MiniMax tidak ditemukan & set "FAIL=1")
+findstr /c:"OCR_FALLBACK_CHAIN = CAMERA_FALLBACK_CHAIN" "assets\js\ai-pdf-beta-r2.js" >nul && echo [OK] Fallback PDF DeepSeek ke MiniMax M4 aktif || (echo [GAGAL] Rantai fallback DeepSeek tidak ditemukan & set "FAIL=1")
 findstr /c:"delete adapted.temperature" "assets\js\ai-pdf-beta-r2.js" >nul && echo [OK] Payload Gemini bebas parameter sampling lama || (echo [GAGAL] Kompatibilitas payload Gemini tidak ditemukan & set "FAIL=1")
 findstr /c:"const GEMINI_REASONING_EFFORT = 'medium'" "assets\js\ai-pdf-beta-r2.js" >nul && echo [OK] Reasoning effort Gemini medium || (echo [GAGAL] Reasoning effort Gemini medium tidak ditemukan & set "FAIL=1")
 findstr /c:"type: 'json_schema'" "assets\js\ai-pdf-beta-r2.js" >nul && echo [OK] JSON schema Gemini aktif || (echo [GAGAL] JSON schema Gemini tidak ditemukan & set "FAIL=1")
 findstr /c:"onStructuredFallback" "assets\js\ai-pdf-beta-r2.js" >nul && echo [OK] Fallback kompatibilitas schema aktif || (echo [GAGAL] Fallback schema tidak ditemukan & set "FAIL=1")
 findstr /c:"MiniMax M3.1 Flash" "app.html" >nul && echo [OK] Model vision termurah tersedia || (echo [GAGAL] Model vision termurah tidak ditemukan & set "FAIL=1")
 
-findstr /c:"value=\"15\" selected" "app.html" >nul && echo [OK] Default MiniMax 15 halaman || (echo [GAGAL] Default MiniMax 15 halaman tidak ditemukan & set "FAIL=1")
-findstr /c:"value=\"5\" selected" "app.html" >nul && echo [OK] Default MiniMax 5 jalur || (echo [GAGAL] Default MiniMax 5 jalur tidak ditemukan & set "FAIL=1")
+findstr /c:"value=\"15\" selected" "app.html" >nul && echo [OK] Default DeepSeek 15 halaman || (echo [GAGAL] Default DeepSeek 15 halaman tidak ditemukan & set "FAIL=1")
+findstr /c:"value=\"5\" selected" "app.html" >nul && echo [OK] Default DeepSeek 5 jalur || (echo [GAGAL] Default DeepSeek 5 jalur tidak ditemukan & set "FAIL=1")
 findstr /c:"const GEMINI_MAX_PAGES_PER_REQUEST = 15" "assets\js\ai-pdf-beta-r2.js" >nul && echo [OK] Batas Gemini 15 halaman || (echo [GAGAL] Batas Gemini 15 halaman tidak ditemukan & set "FAIL=1")
 findstr /c:"const GEMINI_MAX_AI_CONCURRENCY = 3" "assets\js\ai-pdf-beta-r2.js" >nul && echo [OK] Batas Gemini 3 jalur || (echo [GAGAL] Batas Gemini 3 jalur tidak ditemukan & set "FAIL=1")
 findstr /c:"pagesPerRequest: 15, concurrency: 5" "assets\js\ai-pdf-beta-r2.js" >nul && echo [OK] Preset DeepSeek tetap 15 halaman x 5 jalur || (echo [GAGAL] Preset DeepSeek tidak sesuai & set "FAIL=1")

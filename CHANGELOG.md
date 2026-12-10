@@ -1,5 +1,9 @@
 # Changelog
 
+## v26.70 — Default DeepSeek V4.1 Flash untuk OCR
+
+- DeepSeek V4.1 Flash menjadi default untuk PDF, Beta, dan pemrosesan kamera, termasuk saat membuka kembali sesi lama. MiniMax M4 menjadi fallback otomatis.
+
 ## v26.69 — Default MiniMax M4 di seluruh alur OCR
 
 - MiniMax M4 menjadi default PDF, Beta, capture/review kamera, serta pemulihan sesi lama. Fallback otomatis tetap DeepSeek V4.1 Flash. M3.1 Flash tetap tersedia manual.

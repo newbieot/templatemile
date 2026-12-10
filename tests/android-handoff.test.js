@@ -18,7 +18,7 @@ async function run(options={}) {
   return {saved,fetched,state:sandbox.__mileNativeTransfer};
 }
 (async()=>{
-  const success=await run(); assert.equal(success.saved[0].images.length,7); assert.equal(success.saved[0].aiModel,'minimax-m4'); assert.equal(success.state.state,'done'); assert.equal(success.saved[0].images[0].blob.type,'image/jpeg'); assert.equal('url' in success.saved[0].images[0],false);
+  const success=await run(); assert.equal(success.saved[0].images.length,7); assert.equal(success.saved[0].aiModel,'deepseek-v4.1-flash'); assert.equal(success.state.state,'done'); assert.equal(success.saved[0].images[0].blob.type,'image/jpeg'); assert.equal('url' in success.saved[0].images[0],false);
   const badPhoto=await run({failed:true}); assert.equal(badPhoto.state.state,'error'); assert.equal(badPhoto.saved.length,0);
   const blur=await run({blur:true}); assert.equal(blur.state.state,'error'); assert.match(blur.state.message,/Foto 3 belum jelas/); assert.match(blur.state.message,/Gambar tidak buram/); assert.equal(blur.saved.length,0); assert.equal(blur.fetched.length,0);
   const tooLarge=await run({oversize:true}); assert.equal(tooLarge.state.state,'error'); assert.equal(tooLarge.saved.length,0);
@@ -32,5 +32,5 @@ async function run(options={}) {
   assert.equal(freshCapture.state.state,'done');
   assert.equal(freshCapture.saved[0].createdAt,draftStarted,'APK 0.1.6 can send a draft creation time older than its photos.');
   assert.ok(Date.now()-Date.parse(freshCapture.saved[0].images[0].timestamp)<10000,'The photo was just captured.');
-  console.log('PASS Android handoff: 7 photos, original JPEG, MiniMax default, failed image, storage failure, untrusted origin');
+  console.log('PASS Android handoff: 7 photos, original JPEG, DeepSeek default, failed image, storage failure, untrusted origin');
 })().catch(e=>{console.error(e);process.exitCode=1;});
