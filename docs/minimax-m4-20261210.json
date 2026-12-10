@@ -1,0 +1,33 @@
+{
+  "source": "https://cosmosin.io/models/minimax-m4",
+  "retrievedAt": "2026-12-10T09:09:57.973Z",
+  "sourceSha256": "97a0836b1749b703b1397e067eebb62925c0f09702206767ab85fb6958e75095",
+  "id": "minimax-m4",
+  "inputModalities": [
+    "text",
+    "image"
+  ],
+  "outputModalities": [
+    "text"
+  ],
+  "contextTokens": 1000000,
+  "maxOutputTokens": 262144,
+  "pricing": {
+    "currency": "USD",
+    "unit": "million_tokens",
+    "input": 0.087,
+    "cachedInput": 0.022,
+    "output": 0.26
+  },
+  "supportedParameters": [
+    "max_tokens",
+    "reasoning_effort",
+    "tools",
+    "tool_choice",
+    "stream"
+  ],
+  "unsupportedParameters": [
+    "temperature",
+    "response_format"
+  ]
+}

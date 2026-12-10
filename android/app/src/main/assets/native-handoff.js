@@ -42,7 +42,7 @@
       images,
       inputFormat: 'direct-image',
       deviceName: manifest.deviceName,
-      aiModel: 'minimax-m3.1-flash',
+      aiModel: 'minimax-m4',
       captureDurationSeconds: Math.max(0, (Date.now() - Date.parse(manifest.startedAt)) / 1000)
     });
     sessionStorage.setItem('mile_camera_active', '1');

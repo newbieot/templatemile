@@ -1,5 +1,11 @@
 # Changelog
 
+## v26.69 — Default MiniMax M4 di seluruh alur OCR
+
+- MiniMax M4 menjadi default PDF, Beta, capture/review kamera, serta pemulihan sesi lama. Fallback otomatis tetap DeepSeek V4.1 Flash. M3.1 Flash tetap tersedia manual.
+- Menambahkan `minimax-m4` ke allowlist server dan kedua runtime, sesuai spesifikasi vision CosmosIn. Request gambar memakai instruksi JSON tanpa `temperature`, `response_format`, atau reasoning khusus.
+- Harga M4 memakai tarif USD input/cache/output terpisah; pilihan lama tetap mengikuti snapshot harga November. Sumber spesifikasi dan harga disimpan pada `docs/minimax-m4-20261210.*`. URL aset diperbarui agar default lama tidak tertahan cache.
+
 ## v26.68 — Helper 0.2.16: perbaikan pemilihan Service PKH-POS REGULER
 
 - Mengembalikan pemilihan autocomplete layanan (`#service`), HS Code, dan Negara Asal agar selalu membaca daftar pilihan yang tampil (`PKH-POS REGULER / SLA : 3`) meskipun atribut `aria-owns` Element UI tidak memiliki elemen target `id` di DOM, sekaligus mempertahankan isolasi ketat dropdown wilayah tujuan dari saran Nama Penerima.

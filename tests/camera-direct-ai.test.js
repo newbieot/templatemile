@@ -10,7 +10,7 @@ const cameraRuntime = fs.readFileSync(path.join(root, 'assets/js/camera.js'), 'u
 const reviewHtml = fs.readFileSync(path.join(root, 'review.html'), 'utf8');
 
 const values = {
-  aiModel: 'minimax-m3.1-flash',
+  aiModel: 'minimax-m4',
   aiAccuracyMode: 'auto',
   aiSpeedPreset: 'fast',
   aiPagesPerRequest: '4',
@@ -82,7 +82,7 @@ assert.equal(normalizedCameraImages[0].blob, directJpeg);
 assert.equal(normalizedCameraImages[0].name, '001.jpg');
 
 for (const model of [
-  'minimax-m3.1-flash',
+  'minimax-m4',
   'deepseek-v4.1-flash',
   'kimi-k2.5',
   'gemini-3.8-flash',
@@ -100,11 +100,11 @@ for (const model of [
 }
 
 element('aiModel').value = 'model-tidak-diizinkan';
-assert.equal(ai.getConfig().model, 'minimax-m3.1-flash');
+assert.equal(ai.getConfig().model, 'minimax-m4');
 assert.equal(ai.isAutoFallbackEligible({ model: 'glm-5.3-flash-mod', cameraDirect: true }, { status: 503 }), false);
 assert.equal(ai.isAutoFallbackEligible({ model: 'glm-5.3-flash-mod', cameraDirect: true }, { status: 400 }), false);
-assert.equal(ai.isAutoFallbackEligible({ model: 'minimax-m3.1-flash', cameraDirect: true }, { status: 503 }), true);
-assert.equal(ai.isAutoFallbackEligible({ model: 'minimax-m3.1-flash', cameraDirect: true }, { status: 400 }), true);
+assert.equal(ai.isAutoFallbackEligible({ model: 'minimax-m4', cameraDirect: true }, { status: 503 }), true);
+assert.equal(ai.isAutoFallbackEligible({ model: 'minimax-m4', cameraDirect: true }, { status: 400 }), true);
 assert.equal(ai.isAutoFallbackEligible({ model: 'mimo-v2.6-pro-mod', cameraDirect: true }, { status: 503 }), false);
 assert.equal(ai.isAutoFallbackEligible({ model: 'kimi-k2.5', cameraDirect: true }, { status: 408 }), false);
 assert.equal(ai.isAutoFallbackEligible({ model: 'deepseek-v4.1-flash', cameraDirect: true }, { status: 408 }), false);
@@ -146,9 +146,9 @@ assert.match(source, /Foto asli siap · belum mengirim gambar/);
 assert.match(source, /directCameraInput \? null : await pdf\.getPage\(pageNumber\)/);
 assert.match(source, /chunkTimings: publicChunkTimings/);
 assert.doesNotMatch(cameraHtml, /id="(?:aiModelSelect|cameraAiModel)"|Model AI \(Vision\)/);
-assert.match(cameraRuntime, /const DEFAULT_AI_MODEL = 'minimax-m3\.1-flash'/);
+assert.match(cameraRuntime, /const DEFAULT_AI_MODEL = 'minimax-m4'/);
 assert.match(cameraRuntime, /aiModel: DEFAULT_AI_MODEL/);
-assert.match(reviewHtml, /value="minimax-m3\.1-flash"[^>]* selected/);
+assert.match(reviewHtml, /value="minimax-m4"[^>]* selected/);
 assert.match(reviewHtml, /id="aiPagesPerRequest"><option value="7" selected/);
 assert.match(reviewHtml, /id="aiConcurrency"><option value="7" selected/);
 for (const requiredProgressId of [
@@ -207,7 +207,7 @@ async function runQualityAssertions() {
 }
 
 async function runFallbackAssertions() {
-  const models = ['minimax-m3.1-flash', 'deepseek-v4.1-flash'];
+  const models = ['minimax-m4', 'deepseek-v4.1-flash'];
   const requests = [];
   let responses = ['timeout', 'success', 'success'];
   let clockMs = 1000;

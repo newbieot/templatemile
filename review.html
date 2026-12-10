@@ -203,7 +203,11 @@
         <summary><span id="aiConfigStatus"></span></summary>
         <div class="ai-config-body">
           <select id="aiModel">
-                    <option value="minimax-m3.1-flash" data-price-idr="300" selected>MiniMax M3.1 Flash · Rp300/1 jt token · Default OCR</option>
+                    <optgroup label="Default OCR">
+                      <option value="minimax-m4" data-input-usd-per-million="0.087" data-cached-input-usd-per-million="0.022" data-output-usd-per-million="0.26" selected>MiniMax M4 · Default OCR</option>
+                    </optgroup>
+                    <optgroup label="Pilihan lain · harga snapshot 15 Nov 2026">
+                    <option value="minimax-m3.1-flash" data-price-idr="300">MiniMax M3.1 Flash · Rp300/1 jt token</option>
                     <option value="kimi-k2.5" data-price-idr="350">Kimi K2.5 · Rp350/1 jt token</option>
                     <option value="mimo-v2.6-pro" data-price-idr="350">MiMo V2.6 Pro · Rp350/1 jt token</option>
                     <option value="mimo-v2.6-pro-mod" data-price-idr="350">MiMo V2.6 Pro Mod · Rp350/1 jt token</option>
@@ -233,6 +237,7 @@
                     <option value="gpt-5.6-sol" data-price-idr="1300">GPT 5.6 Sol · Rp1.300/1 jt token</option>
                     <option value="deepseek-v4.1-flash-uncensored" data-price-idr="2000">DeepSeek V4.1 Flash Uncensored · Rp2.000/1 jt token</option>
                     <option value="gpt-6-astra" data-price-idr="2500">GPT 6 Astra · Rp2.500/1 jt token</option>
+                    </optgroup>
                   </select>
           <select id="aiAccuracyMode"><option value="auto" selected></option></select>
           <select id="aiNetworkMode"><option value="normal" selected></option></select>
@@ -442,10 +447,10 @@
   <script src="/assets/js/postcode-zones.js?v=20261028-ocr-models-1" defer></script>
   <script src="/assets/js/postcode-national.js?v=20261114-belakang-padang-labels" defer></script>
   <script src="/assets/js/app-core.js?v=20261119-pn-batam-pkh" defer></script>
-  <script src="/assets/js/ai-pdf-beta-r2.js?v=20261115-minimax-default" defer></script>
+  <script src="/assets/js/ai-pdf-beta-r2.js?v=20261210-minimax-m4" defer></script>
   <script src="/assets/js/camera-store.js?v=20261006-camera-draft-expiry" defer></script>
-  <script src="/assets/js/camera-sync.js?v=20261115-minimax-default" defer></script>
-  <script src="/assets/js/camera-import-v2.js?v=20261115-minimax-default" defer></script>
+  <script src="/assets/js/camera-sync.js?v=20261210-minimax-m4" defer></script>
+  <script src="/assets/js/camera-import-v2.js?v=20261210-minimax-m4" defer></script>
   <script src="/assets/js/ui.js?v=20261009-camera-update-1" defer></script>
   <script src="/assets/js/template-picker.js?v=20260927-26.02-customer-template-search" defer></script>
   <script src="/assets/js/events-v16.js?v=20261016-pn-batam-subservice-1" defer></script>

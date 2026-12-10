@@ -240,7 +240,7 @@
       captureDurationSeconds: Number(details.captureDurationSeconds || 0),
       processingDurationSeconds,
       totalDurationSeconds: Number(details.totalDurationSeconds || 0),
-      model: details.model || document.getElementById('aiModel')?.value || 'minimax-m3.1-flash',
+      model: details.model || document.getElementById('aiModel')?.value || 'minimax-m4',
       chunkSize: Number(details.chunkSize || 7),
       concurrency: Number(details.concurrency || 7),
       chunkTimings: normalizeChunkTimings(details.chunkTimings),

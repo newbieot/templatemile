@@ -5,7 +5,7 @@
   let cameraImportRunning = false;
   let aiProcessingActive = false;
   let sessionProfileSaveQueue = Promise.resolve();
-  const DEFAULT_CAMERA_MODEL = 'minimax-m3.1-flash';
+  const DEFAULT_CAMERA_MODEL = 'minimax-m4';
   const CAMERA_CHUNK_SIZE = 7;
   const CAMERA_CONCURRENCY = 7;
 

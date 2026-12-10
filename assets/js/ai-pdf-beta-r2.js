@@ -48,6 +48,7 @@
   const COSMOS_BASE_URL = 'https://api.cosmosin.io/v1';
   const COSMOS_ENDPOINT = `${COSMOS_BASE_URL}/chat/completions`;
   const COSMOS_MODELS = new Set([
+    'minimax-m4',
     'minimax-m3.1-flash', 'kimi-k2.5', 'mimo-v2.6-pro',
     'mimo-v2.6-pro-mod', 'minimax-m3', 'step-5-preview',
     'glm-5.3-flash', 'glm-5.3-flash-mod', 'glm-5v-turbo',
@@ -60,7 +61,7 @@
     'gpt-5.6-sol', 'deepseek-v4.1-flash-uncensored', 'gpt-6-astra'
   ]);
   const GEMINI_38_MODEL = 'gemini-3.8-flash';
-  const MINIMAX_MODEL = 'minimax-m3.1-flash';
+  const MINIMAX_MODEL = 'minimax-m4';
   const DEEPSEEK_MODEL = 'deepseek-v4.1-flash';
   const DEFAULT_MODEL = MINIMAX_MODEL;
   const CAMERA_DEFAULT_MODEL = MINIMAX_MODEL;
@@ -537,7 +538,7 @@
   }
 
   function shortModelLabel(model) {
-    if (model === MINIMAX_MODEL) return 'MiniMax M3.1 Flash';
+    if (model === MINIMAX_MODEL) return 'MiniMax M4';
     if (model === GEMINI_38_MODEL) return 'Gemini 3.8';
     if (model === DEEPSEEK_MODEL) return 'DeepSeek V4.1 Flash';
     if (model === 'claude-haiku-5.5') return 'Claude Haiku 5.5';

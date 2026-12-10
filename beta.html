@@ -242,13 +242,17 @@
               <div class="ai-security-note">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.7 2.8 8.2 7 10 4.2-1.8 7-5.3 7-10V6l-7-3Z"/><path d="m9.2 12 1.8 1.8 3.8-4"/></svg>
                 <p>Cloudflare Pages Function menambahkan kredensial CosmosHub di server. Browser hanya mengirim isi permintaan AI dan tidak pernah menerima API key.</p>
-                <span class="ai-server-build" aria-label="Versi aplikasi">Secure Gateway · Beta v26.68</span>
+                <span class="ai-server-build" aria-label="Versi aplikasi">Secure Gateway · Beta v26.69</span>
               </div>
               <div class="form-grid form-grid--two ai-config-grid">
                 <div class="form-group">
                   <label for="aiModel">Model AI</label>
                   <div class="select-shell"><select id="aiModel" aria-describedby="aiModelHint">
-                    <option value="minimax-m3.1-flash" data-price-idr="300" selected>MiniMax M3.1 Flash · Rp300/1 jt token · Default OCR</option>
+                    <optgroup label="Default OCR">
+                      <option value="minimax-m4" data-input-usd-per-million="0.087" data-cached-input-usd-per-million="0.022" data-output-usd-per-million="0.26" selected>MiniMax M4 · Default OCR</option>
+                    </optgroup>
+                    <optgroup label="Pilihan lain · harga snapshot 15 Nov 2026">
+                    <option value="minimax-m3.1-flash" data-price-idr="300">MiniMax M3.1 Flash · Rp300/1 jt token</option>
                     <option value="kimi-k2.5" data-price-idr="350">Kimi K2.5 · Rp350/1 jt token</option>
                     <option value="mimo-v2.6-pro" data-price-idr="350">MiMo V2.6 Pro · Rp350/1 jt token</option>
                     <option value="mimo-v2.6-pro-mod" data-price-idr="350">MiMo V2.6 Pro Mod · Rp350/1 jt token</option>
@@ -278,8 +282,9 @@
                     <option value="gpt-5.6-sol" data-price-idr="1300">GPT 5.6 Sol · Rp1.300/1 jt token</option>
                     <option value="deepseek-v4.1-flash-uncensored" data-price-idr="2000">DeepSeek V4.1 Flash Uncensored · Rp2.000/1 jt token</option>
                     <option value="gpt-6-astra" data-price-idr="2500">GPT 6 Astra · Rp2.500/1 jt token</option>
+                    </optgroup>
                   </select></div>
-                  <span class="field-hint" id="aiModelHint">Model vision diurutkan dari harga termurah per 1 juta token (input + output), sesuai katalog CosmosIn 15 November 2026. Harga dapat berubah. Default OCR: MiniMax M3.1 Flash melalui jalur langsung tanpa R2; fallback otomatis DeepSeek V4.1 Flash. Batas server Gemini 120 detik dan model lain 150 detik per permintaan.</span>
+                  <span class="field-hint" id="aiModelHint">MiniMax M4 per 1 juta token: US$0,087 input, US$0,022 cache, US$0,26 output. Pilihan lain mengikuti urutan harga snapshot 15 November 2026. Harga dapat berubah. Default OCR: MiniMax M4 melalui jalur langsung tanpa R2; fallback otomatis DeepSeek V4.1 Flash. Batas server Gemini 120 detik dan model lain 150 detik per permintaan.</span>
                 </div>
                 <div class="form-group full-width">
                   <label for="aiAccuracyMode">Mode ekstraksi</label>
@@ -555,7 +560,7 @@
   <script src="/assets/js/postcode-zones.js?v=20261028-ocr-models-1" defer></script>
   <script src="/assets/js/postcode-national.js?v=20261114-belakang-padang-labels" defer></script>
   <script src="/assets/js/app-core.js?v=20261119-pn-batam-pkh" defer></script>
-  <script src="/assets/js/ai-pdf-beta-r2.js?v=20261115-minimax-default" defer></script>
+  <script src="/assets/js/ai-pdf-beta-r2.js?v=20261210-minimax-m4" defer></script>
   <script src="/assets/js/camera-store.js?v=20261006-camera-draft-expiry" defer></script>
   <script src="/assets/js/camera-import.js?v=20260926-16.44-review" defer></script>
   <script src="/assets/js/ui.js?v=20261009-camera-update-1" defer></script>

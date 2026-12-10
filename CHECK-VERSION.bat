@@ -3,19 +3,19 @@ setlocal
 cd /d "%~dp0"
 set "FAIL=0"
 
-echo Memeriksa mile.posnew.com Secure Gateway v26.68...
+echo Memeriksa mile.posnew.com Secure Gateway v26.69...
 echo.
 
-findstr /c:"20261203-26.68-cn23-service-autocomplete" "_worker.js" >nul && echo [OK] Gateway v26.68 aktif || (echo [GAGAL] Worker bukan versi terbaru & set "FAIL=1")
+findstr /c:"20261210-26.69-minimax-m4" "_worker.js" >nul && echo [OK] Gateway v26.69 aktif || (echo [GAGAL] Worker bukan versi terbaru & set "FAIL=1")
 findstr /c:"https://api.cosmosin.io/v1/chat/completions" "_worker.js" >nul && echo [OK] Endpoint CosmosIn aktif || (echo [GAGAL] Endpoint CosmosIn belum diperbarui & set "FAIL=1")
 findstr /c:"const CAMERA_BATCH_SIZE = 7" "assets\js\ai-pdf-beta-r2.js" >nul && echo [OK] Kamera mengirim 7 gambar per permintaan || (echo [GAGAL] Ukuran request kamera tidak sesuai & set "FAIL=1")
 findstr /c:"const CAMERA_AI_CONCURRENCY = 7" "assets\js\ai-pdf-beta-r2.js" >nul && echo [OK] Kamera memakai maksimal 7 request paralel || (echo [GAGAL] Concurrency kamera tidak sesuai & set "FAIL=1")
 findstr /c:"const AUDIT_AI_CONCURRENCY = 2" "assets\js\ai-pdf-beta-r2.js" >nul && echo [OK] Audit memakai maksimal 2 request paralel || (echo [GAGAL] Concurrency audit tidak sesuai & set "FAIL=1")
-findstr /c:"const CAMERA_DEFAULT_MODEL = MINIMAX_MODEL" "assets\js\ai-pdf-beta-r2.js" >nul && echo [OK] MiniMax M3.1 Flash menjadi default kamera || (echo [GAGAL] Default MiniMax tidak ditemukan & set "FAIL=1")
+findstr /c:"const CAMERA_DEFAULT_MODEL = MINIMAX_MODEL" "assets\js\ai-pdf-beta-r2.js" >nul && echo [OK] MiniMax M4 menjadi default kamera || (echo [GAGAL] Default MiniMax tidak ditemukan & set "FAIL=1")
 findstr /c:"CAMERA_FALLBACK_CHAIN = Object.freeze([MINIMAX_MODEL, DEEPSEEK_MODEL])" "assets\js\ai-pdf-beta-r2.js" >nul && echo [OK] Fallback kamera MiniMax langsung ke DeepSeek aktif || (echo [GAGAL] Rantai fallback kamera tidak sesuai & set "FAIL=1")
 findstr /c:"v16.42 Secure Gateway" "index.html" >nul && echo [OK] Login v16.42 || (echo [GAGAL] Versi login tidak sesuai & set "FAIL=1")
-findstr /c:"v26.68" "app.html" >nul && echo [OK] Workspace v26.68 || (echo [GAGAL] Versi workspace tidak sesuai & set "FAIL=1")
-findstr /r /c:"MiniMax M3.1 Flash .* Default" "app.html" >nul && echo [OK] MiniMax M3.1 Flash menjadi default || (echo [GAGAL] Default MiniMax M3.1 Flash tidak ditemukan & set "FAIL=1")
+findstr /c:"v26.69" "app.html" >nul && echo [OK] Workspace v26.69 || (echo [GAGAL] Versi workspace tidak sesuai & set "FAIL=1")
+findstr /r /c:"MiniMax M4 .* Default" "app.html" >nul && echo [OK] MiniMax M4 menjadi default || (echo [GAGAL] Default MiniMax M4 tidak ditemukan & set "FAIL=1")
 findstr /c:"gemini-3.8-flash" "assets\js\ai-pdf-beta-r2.js" >nul && echo [OK] Gemini 3.8 diizinkan browser || (echo [GAGAL] Allowlist Gemini 3.8 browser tidak ditemukan & set "FAIL=1")
 findstr /c:"gemini-3.8-flash" "_worker.js" >nul && echo [OK] Gemini 3.8 diizinkan gateway || (echo [GAGAL] Allowlist Gemini 3.8 gateway tidak ditemukan & set "FAIL=1")
 findstr /c:"deepseek-v4.1-flash" "assets\js\ai-pdf-beta-r2.js" >nul && echo [OK] DeepSeek V4.1 Flash diizinkan browser || (echo [GAGAL] DeepSeek V4.1 Flash browser tidak ditemukan & set "FAIL=1")

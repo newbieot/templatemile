@@ -5,7 +5,7 @@ const source = await fs.readFile(new URL('../_worker.js', import.meta.url), 'utf
 const worker = await import(`data:text/javascript;base64,${Buffer.from(`${source}\nexport { createSessionToken, aiUpstreamTimeoutMs };`).toString('base64')}`);
 const secret = 'camera-timeout-test-secret-1234567890';
 const token = await worker.createSessionToken({ v: 1, email: 'ikhsan@posnew.com', uid: 'timeout-test', exp: Math.floor(Date.now() / 1000) + 600 }, secret);
-const models = ['gemini-3.8-flash', 'minimax-m3.1-flash', 'deepseek-v4.1-flash', 'mimo-v2.6-pro-mod', 'kimi-k2.5', 'glm-5.3-flash-mod'];
+const models = ['gemini-3.8-flash', 'minimax-m4', 'minimax-m3.1-flash', 'deepseek-v4.1-flash', 'mimo-v2.6-pro-mod', 'kimi-k2.5', 'glm-5.3-flash-mod'];
 assert.equal(worker.aiUpstreamTimeoutMs(models[0], 'document'), 120000);
 assert.equal(worker.aiUpstreamTimeoutMs(models[3], 'document'), 150000);
 

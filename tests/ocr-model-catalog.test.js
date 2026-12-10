@@ -5,8 +5,9 @@ const { JSDOM } = require('jsdom');
 const snapshot = JSON.parse(fs.readFileSync('docs/cosmosin-models-20261115.json', 'utf8'));
 const visionModels = snapshot.models.filter(model => model.vision && model.priceUnit === 'million_tokens')
   .sort((a, b) => a.priceIdr - b.priceIdr || a.id.localeCompare(b.id));
-const catalog = visionModels.map(model => model.id);
-const defaultModel = 'minimax-m3.1-flash';
+const m4 = JSON.parse(fs.readFileSync('docs/minimax-m4-20261210.json', 'utf8'));
+const defaultModel = m4.id;
+const catalog = [defaultModel, ...visionModels.map(model => model.id)];
 const removed = [...new Set([...snapshot.models.filter(model => !catalog.includes(model.id)).map(model => model.id),
   'claude-haiku-5.5', 'claude-sonnet-5', 'claude-opus-4.8', 'claude-fable-5.1', 'claude-opus-5', 'claude-opus-5.5', 'claude-sonnet-5.5', 'qwen-3.8-flash',
   'gemini-3.7-flash', 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-3.1-pro',
@@ -14,9 +15,13 @@ const removed = [...new Set([...snapshot.models.filter(model => !catalog.include
 const imageUrl = 'data:image/jpeg;base64,/9j/2Q==';
 
 require('node:test')('OCR catalog, compatible requests and image-only probe', { timeout: 15000 }, async () => {
-  assert.equal(catalog.length, 30);
+  assert.equal(catalog.length, 31);
   assert.equal(new Set(catalog).size, catalog.length);
-  assert.equal(catalog[0], 'minimax-m3.1-flash');
+  assert.equal(defaultModel, 'minimax-m4');
+  assert.ok(m4.inputModalities.includes('image'));
+  assert.deepEqual(m4.outputModalities, ['text']);
+  assert.equal(catalog[0], defaultModel);
+  assert.equal(visionModels[0].id, 'minimax-m3.1-flash');
   assert.equal(visionModels[0].priceIdr, 300);
   for (const file of ['assets/js/ai-pdf-beta-r2.js', 'assets/js/ai-pdf-v16-19.js']) {
     const runtime = fs.readFileSync(file, 'utf8');
@@ -62,19 +67,25 @@ require('node:test')('OCR catalog, compatible requests and image-only probe', { 
       w.alert = () => {};
       w.Response = Response;
       w.Headers = Headers;
-      d.getElementById('aiModel').value = 'gemini-3.8-flash';
-      w.sessionStorage.setItem('mile-ai-config-beta-r2-v10', JSON.stringify({ model: 'gemini-3.8-flash' }));
+      d.getElementById('aiModel').value = 'minimax-m3.1-flash';
+      w.sessionStorage.setItem('mile-ai-config-beta-r2-v10', JSON.stringify({ model: 'minimax-m3.1-flash' }));
       w.eval(fs.readFileSync('assets/js/ai-pdf-beta-r2.js', 'utf8'));
       await new Promise(resolve => w.setTimeout(resolve, 10));
       const ai = w.MileAI._test;
       const options = [...d.querySelectorAll('#aiModel option')];
       assert.deepEqual(options.map(option => option.value), catalog, page);
-      assert.deepEqual(options.map(option => Number(option.dataset.priceIdr)), visionModels.map(model => model.priceIdr), page);
-      for (const [index, option] of options.entries()) {
+      assert.equal(options[0].value, defaultModel);
+      assert.equal(options[0].hasAttribute('data-price-idr'), false, 'M4 uses separate USD rates, not a combined IDR price');
+      assert.equal(Number(options[0].dataset.inputUsdPerMillion), m4.pricing.input);
+      assert.equal(Number(options[0].dataset.cachedInputUsdPerMillion), m4.pricing.cachedInput);
+      assert.equal(Number(options[0].dataset.outputUsdPerMillion), m4.pricing.output);
+      const pricedOptions = options.slice(1);
+      assert.deepEqual(pricedOptions.map(option => Number(option.dataset.priceIdr)), visionModels.map(model => model.priceIdr), page);
+      for (const [index, option] of pricedOptions.entries()) {
         assert.ok(option.textContent.includes(`Rp${visionModels[index].priceIdr.toLocaleString('id-ID')}/1 jt token`));
-        if (index) assert.ok(Number(option.dataset.priceIdr) >= Number(options[index - 1].dataset.priceIdr));
+        if (index) assert.ok(Number(option.dataset.priceIdr) >= Number(pricedOptions[index - 1].dataset.priceIdr));
       }
-      assert.match(d.querySelector('script[src*="ai-pdf-beta-r2.js"]').src, /\?v=20261115-minimax-default$/);
+      assert.match(d.querySelector('script[src*="ai-pdf-beta-r2.js"]').src, /\?v=20261210-minimax-m4$/);
       assert.equal(ai.getConfig().model, defaultModel);
       assert.equal(ai.getConfig().concurrency, page === 'review.html' ? 7 : 5);
       for (const model of catalog) {
@@ -98,7 +109,7 @@ require('node:test')('OCR catalog, compatible requests and image-only probe', { 
       }
       for (const model of removed) {
         d.getElementById('aiModel').value = model;
-        assert.equal(ai.getConfig().model, defaultModel, 'Stale page/camera models return to MiniMax M3.1 Flash');
+        assert.equal(ai.getConfig().model, defaultModel, 'Stale page/camera models return to MiniMax M4');
       }
       const probe = ai.createOcrProbe();
       assert.match(probe.code, /^[A-HJ-NP-Z2-9]{6}$/);
@@ -124,7 +135,7 @@ require('node:test')('OCR catalog, compatible requests and image-only probe', { 
           w.setTimeout(() => { this.status = 200; this.responseText = JSON.stringify({ choices: [{ message: { content: JSON.stringify({ code: reply === 'correct' ? paintedCode : 'MILE38' }) } }] }); this.onload(); }, 0);
         }
       };
-      d.getElementById('aiModel').value = 'gemini-3.8-flash';
+      d.getElementById('aiModel').value = defaultModel;
       d.getElementById('aiNetworkMode').value = 'normal';
       reply = 'text-only';
       await w.MileAI.testConnection();
@@ -140,5 +151,5 @@ require('node:test')('OCR catalog, compatible requests and image-only probe', { 
       assert.equal('max_tokens' in request, false);
     } finally { w.close(); }
   }
-  console.log('PASS OCR catalog: 30 models sorted by official IDR price, page/runtime/gateway parity, text/image-generation/retired model rejection, preserved images and image-only probe');
+  console.log('PASS OCR catalog: M4 default and separate USD rates, 30 sorted manual choices, stale defaults reset, page/runtime/gateway parity, compatible image requests and image-only probe');
 });

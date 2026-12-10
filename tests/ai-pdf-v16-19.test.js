@@ -67,11 +67,11 @@ const ai = sandbox.MileAI._test;
 sandbox.navigator.onLine = false;
 assert.equal(ai.resolveNetworkProfile('normal').key, 'normal');
 assert.doesNotMatch(aiRuntimeSource, /while \(navigator\.onLine === false\)/);
-assert.match(aiRuntimeSource, /const DEFAULT_MODEL = 'minimax-m3\.1-flash'/);
+assert.match(aiRuntimeSource, /const DEFAULT_MODEL = 'minimax-m4'/);
 assert.match(aiRuntimeSource, /const PRIMARY_FALLBACK_MODEL = 'deepseek-v4\.1-flash'/);
 assert.match(aiRuntimeSource, /Object\.freeze\(\[DEFAULT_MODEL, PRIMARY_FALLBACK_MODEL\]\)/);
 assert.doesNotMatch(aiRuntimeSource, /AUTO_FALLBACK_MODEL = 'qwen/);
-assert.match(appHtmlSource, /<option value="minimax-m3\.1-flash" data-price-idr="300" selected>MiniMax M3\.1 Flash · Rp300\/1 jt token · Default OCR<\/option>/);
+assert.match(appHtmlSource, /<option value="minimax-m4"[^>]* selected>MiniMax M4 · Default OCR<\/option>/);
 assert.match(appHtmlSource, /<option value="deepseek-v4\.1-flash" data-price-idr="450">DeepSeek V4\.1 Flash · Rp450\/1 jt token · Fallback otomatis<\/option>/);
 assert.doesNotMatch(appHtmlSource, /value="gemini-3\.[1567]/);
 sandbox.navigator.onLine = true;
@@ -222,10 +222,10 @@ const gemini38RepairBody = ai.buildJsonRepairBody(
 assert.equal('temperature' in gemini38RepairBody, false);
 assert.equal('top_p' in gemini38RepairBody, false);
 
-assert.equal(ai.isAutoFallbackEligible({ model: 'minimax-m3.1-flash' }, { status: 429 }), true);
-assert.equal(ai.isAutoFallbackEligible({ model: 'minimax-m3.1-flash' }, { status: 503 }), true);
-assert.equal(ai.isAutoFallbackEligible({ model: 'minimax-m3.1-flash' }, { status: 404 }), true);
-assert.equal(ai.isAutoFallbackEligible({ model: 'minimax-m3.1-flash' }, { status: 401 }), false);
+assert.equal(ai.isAutoFallbackEligible({ model: 'minimax-m4' }, { status: 429 }), true);
+assert.equal(ai.isAutoFallbackEligible({ model: 'minimax-m4' }, { status: 503 }), true);
+assert.equal(ai.isAutoFallbackEligible({ model: 'minimax-m4' }, { status: 404 }), true);
+assert.equal(ai.isAutoFallbackEligible({ model: 'minimax-m4' }, { status: 401 }), false);
 assert.equal(ai.isAutoFallbackEligible({ model: 'kimi-k2.5' }, { status: 503 }), false);
 assert.equal(ai.isAutoFallbackEligible({ model: 'deepseek-v4.1-flash' }, { status: 503 }), false);
 assert.equal(ai.isAutoFallbackEligible({ model: 'gemini-3.8-flash' }, { status: 503 }), false);
@@ -268,20 +268,20 @@ async function runFallbackAssertions() {
     }
   };
 
-  const config = { model: 'minimax-m3.1-flash', protocol: 'openai' };
+  const config = { model: 'minimax-m4', protocol: 'openai' };
   const body = ai.buildApiBody(config, 'uji fallback utama', [], 1200);
   let fallbackEvents = 0;
   const firstPayload = await ai.callProxyWithRetry(config, body, 'kelompok pertama', {
     onFallback() { fallbackEvents++; }
   });
   assert.equal(firstPayload._mileEffectiveModel, 'deepseek-v4.1-flash');
-  assert.deepEqual(Array.from(firstPayload._mileFallbackChain), ['minimax-m3.1-flash', 'deepseek-v4.1-flash']);
+  assert.deepEqual(Array.from(firstPayload._mileFallbackChain), ['minimax-m4', 'deepseek-v4.1-flash']);
   assert.equal(fallbackEvents, 1);
 
   const secondPayload = await ai.callProxyWithRetry(config, body, 'kelompok kedua');
   assert.equal(secondPayload._mileEffectiveModel, 'deepseek-v4.1-flash');
   assert.deepEqual(requestedModels, [
-    'minimax-m3.1-flash', 'deepseek-v4.1-flash', 'deepseek-v4.1-flash'
+    'minimax-m4', 'deepseek-v4.1-flash', 'deepseek-v4.1-flash'
   ]);
 
   for (const address of ['BELAKANG PADANG KOTA BATAM 29491', 'BELAKANGPADANG BATAM', '29492']) {
