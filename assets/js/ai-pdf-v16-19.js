@@ -34,6 +34,7 @@
   const COSMOS_ENDPOINT = `${COSMOS_BASE_URL}/chat/completions`;
   const COSMOS_MODELS = new Set([
     'minimax-m4',
+    'deepseek-v4.1-flash-abliterated',
     'minimax-m3.1-flash', 'kimi-k2.5', 'mimo-v2.6-pro',
     'mimo-v2.6-pro-mod', 'minimax-m3', 'step-5-preview',
     'glm-5.3-flash', 'glm-5.3-flash-mod', 'glm-5v-turbo',
@@ -48,7 +49,7 @@
   const DEEPSEEK_MODEL = 'deepseek-v4.1-flash';
   const DEFAULT_MODEL = DEEPSEEK_MODEL;
   const GEMINI_38_MODEL = 'gemini-3.8-flash';
-  const PRIMARY_FALLBACK_MODEL = 'minimax-m4';
+  const PRIMARY_FALLBACK_MODEL = 'deepseek-v4.1-flash-abliterated';
   const OCR_FALLBACK_CHAIN = Object.freeze([DEFAULT_MODEL, PRIMARY_FALLBACK_MODEL]);
   const activeControllers = new Set();
   let cancelled = false;
@@ -868,12 +869,12 @@ Aturan:
       delete adapted.max_tokens;
       adapted.reasoning_effort = 'low';
       adapted.response_format = { type: 'json_object' };
-    } else if (model === GEMINI_38_MODEL || model === DEEPSEEK_MODEL) {
+    } else if (model === GEMINI_38_MODEL) {
       adapted.response_format = { type: 'json_object' };
-      if (model === DEEPSEEK_MODEL) {
-        adapted.temperature = 0;
-        adapted.top_p = 0.1;
-      }
+    } else if (model === DEEPSEEK_MODEL || model === PRIMARY_FALLBACK_MODEL) {
+      adapted.response_format = { type: 'json_object' };
+      adapted.temperature = 0;
+      adapted.top_p = 0.1;
     } else {
       delete adapted.response_format;
     }

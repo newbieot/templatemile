@@ -337,6 +337,7 @@
     const labels = {
       'gemini-3.8-flash': 'Gemini 3.8 Flash',
       'deepseek-v4.1-flash': 'DeepSeek V4.1 Flash',
+      'deepseek-v4.1-flash-abliterated': 'DeepSeek V4.1 Flash Abliterated',
       'claude-haiku-5.5': 'Claude Haiku 5.5',
       'claude-sonnet-5': 'Claude Sonnet 5',
       'claude-opus-4.8': 'Claude Opus 4.8',

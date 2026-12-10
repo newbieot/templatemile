@@ -3,24 +3,25 @@ setlocal
 cd /d "%~dp0"
 set "FAIL=0"
 
-echo Memeriksa mile.posnew.com Secure Gateway v26.70...
+echo Memeriksa mile.posnew.com Secure Gateway v26.71...
 echo.
 
-findstr /c:"20261210-26.70-deepseek-default" "_worker.js" >nul && echo [OK] Gateway v26.70 aktif || (echo [GAGAL] Worker bukan versi terbaru & set "FAIL=1")
+findstr /c:"20261210-26.71-deepseek-fallback" "_worker.js" >nul && echo [OK] Gateway v26.71 aktif || (echo [GAGAL] Worker bukan versi terbaru & set "FAIL=1")
 findstr /c:"https://api.cosmosin.io/v1/chat/completions" "_worker.js" >nul && echo [OK] Endpoint CosmosIn aktif || (echo [GAGAL] Endpoint CosmosIn belum diperbarui & set "FAIL=1")
 findstr /c:"const CAMERA_BATCH_SIZE = 7" "assets\js\ai-pdf-beta-r2.js" >nul && echo [OK] Kamera mengirim 7 gambar per permintaan || (echo [GAGAL] Ukuran request kamera tidak sesuai & set "FAIL=1")
 findstr /c:"const CAMERA_AI_CONCURRENCY = 7" "assets\js\ai-pdf-beta-r2.js" >nul && echo [OK] Kamera memakai maksimal 7 request paralel || (echo [GAGAL] Concurrency kamera tidak sesuai & set "FAIL=1")
 findstr /c:"const AUDIT_AI_CONCURRENCY = 2" "assets\js\ai-pdf-beta-r2.js" >nul && echo [OK] Audit memakai maksimal 2 request paralel || (echo [GAGAL] Concurrency audit tidak sesuai & set "FAIL=1")
 findstr /c:"const CAMERA_DEFAULT_MODEL = DEEPSEEK_MODEL" "assets\js\ai-pdf-beta-r2.js" >nul && echo [OK] DeepSeek V4.1 Flash menjadi default kamera || (echo [GAGAL] Default DeepSeek tidak ditemukan & set "FAIL=1")
-findstr /c:"CAMERA_FALLBACK_CHAIN = Object.freeze([DEFAULT_MODEL, PRIMARY_FALLBACK_MODEL])" "assets\js\ai-pdf-beta-r2.js" >nul && echo [OK] Fallback kamera DeepSeek ke MiniMax M4 aktif || (echo [GAGAL] Rantai fallback kamera tidak sesuai & set "FAIL=1")
+findstr /c:"CAMERA_FALLBACK_CHAIN = Object.freeze([DEFAULT_MODEL, PRIMARY_FALLBACK_MODEL])" "assets\js\ai-pdf-beta-r2.js" >nul && echo [OK] Rantai fallback kamera aktif || (echo [GAGAL] Rantai fallback kamera tidak sesuai & set "FAIL=1")
 findstr /c:"v16.42 Secure Gateway" "index.html" >nul && echo [OK] Login v16.42 || (echo [GAGAL] Versi login tidak sesuai & set "FAIL=1")
-findstr /c:"v26.70" "app.html" >nul && echo [OK] Workspace v26.70 || (echo [GAGAL] Versi workspace tidak sesuai & set "FAIL=1")
+findstr /c:"v26.71" "app.html" >nul && echo [OK] Workspace v26.71 || (echo [GAGAL] Versi workspace tidak sesuai & set "FAIL=1")
 findstr /r /c:"DeepSeek V4.1 Flash .* Default" "app.html" >nul && echo [OK] DeepSeek V4.1 Flash menjadi default || (echo [GAGAL] Default DeepSeek V4.1 Flash tidak ditemukan & set "FAIL=1")
 findstr /c:"gemini-3.8-flash" "assets\js\ai-pdf-beta-r2.js" >nul && echo [OK] Gemini 3.8 diizinkan browser || (echo [GAGAL] Allowlist Gemini 3.8 browser tidak ditemukan & set "FAIL=1")
 findstr /c:"gemini-3.8-flash" "_worker.js" >nul && echo [OK] Gemini 3.8 diizinkan gateway || (echo [GAGAL] Allowlist Gemini 3.8 gateway tidak ditemukan & set "FAIL=1")
 findstr /c:"deepseek-v4.1-flash" "assets\js\ai-pdf-beta-r2.js" >nul && echo [OK] DeepSeek V4.1 Flash diizinkan browser || (echo [GAGAL] DeepSeek V4.1 Flash browser tidak ditemukan & set "FAIL=1")
 findstr /c:"deepseek-v4.1-flash" "_worker.js" >nul && echo [OK] DeepSeek V4.1 Flash diizinkan gateway || (echo [GAGAL] DeepSeek V4.1 Flash gateway tidak ditemukan & set "FAIL=1")
-findstr /c:"OCR_FALLBACK_CHAIN = CAMERA_FALLBACK_CHAIN" "assets\js\ai-pdf-beta-r2.js" >nul && echo [OK] Fallback PDF DeepSeek ke MiniMax M4 aktif || (echo [GAGAL] Rantai fallback DeepSeek tidak ditemukan & set "FAIL=1")
+findstr /c:"PRIMARY_FALLBACK_MODEL = 'deepseek-v4.1-flash-abliterated'" "assets\js\ai-pdf-beta-r2.js" >nul && echo [OK] DeepSeek V4.1 Flash Abliterated menjadi fallback || (echo [GAGAL] Model fallback tidak ditemukan & set "FAIL=1")
+findstr /c:"OCR_FALLBACK_CHAIN = CAMERA_FALLBACK_CHAIN" "assets\js\ai-pdf-beta-r2.js" >nul && echo [OK] Rantai fallback PDF aktif || (echo [GAGAL] Rantai fallback DeepSeek tidak ditemukan & set "FAIL=1")
 findstr /c:"delete adapted.temperature" "assets\js\ai-pdf-beta-r2.js" >nul && echo [OK] Payload Gemini bebas parameter sampling lama || (echo [GAGAL] Kompatibilitas payload Gemini tidak ditemukan & set "FAIL=1")
 findstr /c:"const GEMINI_REASONING_EFFORT = 'medium'" "assets\js\ai-pdf-beta-r2.js" >nul && echo [OK] Reasoning effort Gemini medium || (echo [GAGAL] Reasoning effort Gemini medium tidak ditemukan & set "FAIL=1")
 findstr /c:"type: 'json_schema'" "assets\js\ai-pdf-beta-r2.js" >nul && echo [OK] JSON schema Gemini aktif || (echo [GAGAL] JSON schema Gemini tidak ditemukan & set "FAIL=1")

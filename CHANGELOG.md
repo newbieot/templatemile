@@ -1,5 +1,9 @@
 # Changelog
 
+## v26.71 — Fallback DeepSeek V4.1 Flash Abliterated
+
+- OCR PDF, Beta, dan kamera memakai DeepSeek V4.1 Flash sebagai default dan DeepSeek V4.1 Flash Abliterated sebagai satu-satunya fallback otomatis.
+
 ## v26.70 — Default DeepSeek V4.1 Flash untuk OCR
 
 - DeepSeek V4.1 Flash menjadi default untuk PDF, Beta, dan pemrosesan kamera, termasuk saat membuka kembali sesi lama. MiniMax M4 menjadi fallback otomatis.

@@ -107,7 +107,7 @@ assert.equal(ai.isAutoFallbackEligible({ model: 'deepseek-v4.1-flash', cameraDir
 assert.equal(ai.isAutoFallbackEligible({ model: 'deepseek-v4.1-flash', cameraDirect: true }, { status: 400 }), true);
 assert.equal(ai.isAutoFallbackEligible({ model: 'mimo-v2.6-pro-mod', cameraDirect: true }, { status: 503 }), false);
 assert.equal(ai.isAutoFallbackEligible({ model: 'kimi-k2.5', cameraDirect: true }, { status: 408 }), false);
-assert.equal(ai.isAutoFallbackEligible({ model: 'minimax-m4', cameraDirect: true }, { status: 408 }), false);
+assert.equal(ai.isAutoFallbackEligible({ model: 'deepseek-v4.1-flash-abliterated', cameraDirect: true }, { status: 408 }), false);
 assert.equal(ai.isAutoFallbackEligible({ model: 'gemini-3.8-flash', cameraDirect: true }, { status: 503 }), false);
 
 const sources = Array.from({ length: 49 }, (_, index) => ({
@@ -207,7 +207,7 @@ async function runQualityAssertions() {
 }
 
 async function runFallbackAssertions() {
-  const models = ['deepseek-v4.1-flash', 'minimax-m4'];
+  const models = ['deepseek-v4.1-flash', 'deepseek-v4.1-flash-abliterated'];
   const requests = [];
   let responses = ['timeout', 'success', 'success'];
   let clockMs = 1000;
@@ -246,11 +246,11 @@ async function runFallbackAssertions() {
   assert.deepEqual(requests.map(request => request.model), models.slice(0, 2));
   assert.ok(requests.every(request => request.profile === 'camera'));
   assert.equal(requests[0].timeout,165000,'DeepSeek gets 150s server time plus 15s transport tolerance');
-  assert.equal(requests[1].timeout,165000,'MiniMax gets its own 150s server time plus transport tolerance');
+  assert.equal(requests[1].timeout,165000,'DeepSeek Abliterated gets its own 150s server time plus transport tolerance');
   assert.equal(payload._mileEffectiveModel, models[1]);
   assert.deepEqual(Array.from(payload._mileFallbackChain), models.slice(0, 2));
   await ai.callProxyWithRetry(config, body);
-  assert.equal(requests.at(-1).model, models[1], 'Queued groups skip timed-out DeepSeek and use MiniMax directly');
+  assert.equal(requests.at(-1).model, models[1], 'Queued groups skip timed-out DeepSeek and use DeepSeek Abliterated directly');
 
   responses = ['schema', 'success'];
   const freshConfig = { ...config, cameraModelState: { blocked: new Set(), errors: new Map() } };

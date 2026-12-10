@@ -68,10 +68,10 @@ sandbox.navigator.onLine = false;
 assert.equal(ai.resolveNetworkProfile('normal').key, 'normal');
 assert.doesNotMatch(aiRuntimeSource, /while \(navigator\.onLine === false\)/);
 assert.match(aiRuntimeSource, /const DEFAULT_MODEL = DEEPSEEK_MODEL/);
-assert.match(aiRuntimeSource, /const PRIMARY_FALLBACK_MODEL = 'minimax-m4'/);
+assert.match(aiRuntimeSource, /const PRIMARY_FALLBACK_MODEL = 'deepseek-v4\.1-flash-abliterated'/);
 assert.match(aiRuntimeSource, /Object\.freeze\(\[DEFAULT_MODEL, PRIMARY_FALLBACK_MODEL\]\)/);
 assert.doesNotMatch(aiRuntimeSource, /AUTO_FALLBACK_MODEL = 'qwen/);
-assert.match(appHtmlSource, /<option value="minimax-m4"[^>]*>MiniMax M4 · Fallback otomatis<\/option>/);
+assert.match(appHtmlSource, /<option value="deepseek-v4\.1-flash-abliterated"[^>]*>DeepSeek V4\.1 Flash Abliterated · Fallback otomatis<\/option>/);
 assert.match(appHtmlSource, /<option value="deepseek-v4\.1-flash" data-price-idr="450" selected>DeepSeek V4\.1 Flash · Rp450\/1 jt token · Default OCR<\/option>/);
 assert.doesNotMatch(appHtmlSource, /value="gemini-3\.[1567]/);
 sandbox.navigator.onLine = true;
@@ -227,7 +227,7 @@ assert.equal(ai.isAutoFallbackEligible({ model: 'deepseek-v4.1-flash' }, { statu
 assert.equal(ai.isAutoFallbackEligible({ model: 'deepseek-v4.1-flash' }, { status: 404 }), true);
 assert.equal(ai.isAutoFallbackEligible({ model: 'deepseek-v4.1-flash' }, { status: 401 }), false);
 assert.equal(ai.isAutoFallbackEligible({ model: 'kimi-k2.5' }, { status: 503 }), false);
-assert.equal(ai.isAutoFallbackEligible({ model: 'minimax-m4' }, { status: 503 }), false);
+assert.equal(ai.isAutoFallbackEligible({ model: 'deepseek-v4.1-flash-abliterated' }, { status: 503 }), false);
 assert.equal(ai.isAutoFallbackEligible({ model: 'gemini-3.8-flash' }, { status: 503 }), false);
 assert.equal(ai.isAutoFallbackEligible({ model: 'glm-5.3-flash-mod' }, { status: 503 }), false);
 assert.equal(ai.isAutoFallbackEligible({ model: 'qwen-3.7-flash' }, { status: 503 }), false);
@@ -254,13 +254,9 @@ async function runFallbackAssertions() {
     send(rawBody) {
       const request = JSON.parse(rawBody);
       requestedModels.push(request.body.model);
-      if (request.body.model === 'minimax-m4') {
-        assert.equal(request.body.response_format, undefined);
-        assert.equal(request.body.temperature, undefined);
-        assert.equal(request.body.top_p, undefined);
-      } else {
-        assert.equal(request.body.response_format?.type, 'json_object');
-      }
+      assert.equal(request.body.response_format?.type, 'json_object');
+      assert.equal(request.body.temperature, 0);
+      assert.equal(request.body.top_p, 0.1);
       const response = responses.shift();
       setTimeout(() => {
         this.upload.onloadstart?.();
@@ -281,21 +277,21 @@ async function runFallbackAssertions() {
   const firstPayload = await ai.callProxyWithRetry(config, body, 'kelompok pertama', {
     onFallback() { fallbackEvents++; }
   });
-  assert.equal(firstPayload._mileEffectiveModel, 'minimax-m4');
-  assert.deepEqual(Array.from(firstPayload._mileFallbackChain), ['deepseek-v4.1-flash', 'minimax-m4']);
+  assert.equal(firstPayload._mileEffectiveModel, 'deepseek-v4.1-flash-abliterated');
+  assert.deepEqual(Array.from(firstPayload._mileFallbackChain), ['deepseek-v4.1-flash', 'deepseek-v4.1-flash-abliterated']);
   assert.equal(fallbackEvents, 1);
 
   const secondPayload = await ai.callProxyWithRetry(config, body, 'kelompok kedua');
-  assert.equal(secondPayload._mileEffectiveModel, 'minimax-m4');
+  assert.equal(secondPayload._mileEffectiveModel, 'deepseek-v4.1-flash-abliterated');
   assert.deepEqual(requestedModels, [
-    'deepseek-v4.1-flash', 'minimax-m4', 'minimax-m4'
+    'deepseek-v4.1-flash', 'deepseek-v4.1-flash-abliterated', 'deepseek-v4.1-flash-abliterated'
   ]);
 
   for (const address of ['BELAKANG PADANG KOTA BATAM 29491', 'BELAKANGPADANG BATAM', '29492']) {
     assert.equal(ai.classifyOutsideBatam(address, false).outside, true, address);
   }
   assert.equal(ai.classifyOutsideBatam('SEMBULANG GALANG BATAM 29481', true).outside, false);
-  console.log('PASS ai-pdf-v16-19: extraction, manual vision compatibility, DeepSeek → MiniMax M4 fallback');
+  console.log('PASS ai-pdf-v16-19: extraction, manual vision compatibility, DeepSeek → DeepSeek Abliterated fallback');
 }
 
 runFallbackAssertions().catch(error => {
