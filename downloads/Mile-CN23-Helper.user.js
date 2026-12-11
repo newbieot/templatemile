@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Mile CN23 Helper
 // @namespace    https://mile.posnew.com/
-// @version      0.2.17
+// @version      0.2.18
 // @description  Upload Excel dokumen luar Batam dan proses antrean CN23 otomatis (Firefox / Violentmonkey).
 // @author       mile.posnew.com
 // @match        https://expos.mile.app/*
@@ -16,8 +16,8 @@
 
 (() => {
   'use strict';
-  if (document.documentElement.dataset.mileCn23UserscriptLoaded === '0.2.17') return;
-  document.documentElement.dataset.mileCn23UserscriptLoaded = '0.2.17';
+  if (document.documentElement.dataset.mileCn23UserscriptLoaded === '0.2.18') return;
+  document.documentElement.dataset.mileCn23UserscriptLoaded = '0.2.18';
 
   const EXTENSION_ID = 'mile-cn23-userscript';
   const TAB_ID = 1;
@@ -286,7 +286,7 @@
     if (!state.active.submittedAt) state.active=null;
     return true;
   }
-  const VERSION='0.2.17';
+  const VERSION='0.2.18';
   const api={VERSION,FORM_URL,defaults,required,norm,recipientLimits,recipientText,validateRows,recoverInterrupted};
   root.MileCN23=api;
   if (typeof module !== 'undefined') module.exports=api;
@@ -668,7 +668,12 @@ chrome.runtime.onStartup.addListener(()=>{void chrome.alarms.create('cn23-watch'
     const prototype = el.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
     Object.getOwnPropertyDescriptor(prototype, 'value').set.call(el, String(value ?? ''));
     el.dispatchEvent(new Event('input', { bubbles:true })); el.dispatchEvent(new Event('change', { bubbles:true }));
-    if (!keepFocus) el.blur();
+    if (!keepFocus) {
+      try { if (typeof el.setSelectionRange === 'function') el.setSelectionRange(0, 0); } catch (_) {}
+      el.scrollLeft = 0;
+      el.blur();
+      el.scrollLeft = 0;
+    }
   }
   const byId = (id, value) => fill(one('#' + id), value);
   const byPlaceholder = (placeholder, value) => fill(one(`input[placeholder="${placeholder}"]`), value);

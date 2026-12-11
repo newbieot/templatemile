@@ -81,7 +81,12 @@
     const prototype = el.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
     Object.getOwnPropertyDescriptor(prototype, 'value').set.call(el, String(value ?? ''));
     el.dispatchEvent(new Event('input', { bubbles:true })); el.dispatchEvent(new Event('change', { bubbles:true }));
-    if (!keepFocus) el.blur();
+    if (!keepFocus) {
+      try { if (typeof el.setSelectionRange === 'function') el.setSelectionRange(0, 0); } catch (_) {}
+      el.scrollLeft = 0;
+      el.blur();
+      el.scrollLeft = 0;
+    }
   }
   const byId = (id, value) => fill(one('#' + id), value);
   const byPlaceholder = (placeholder, value) => fill(one(`input[placeholder="${placeholder}"]`), value);

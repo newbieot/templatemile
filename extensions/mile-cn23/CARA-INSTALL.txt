@@ -1,14 +1,14 @@
-MILE CN23 HELPER 0.2.17
+MILE CN23 HELPER 0.2.18
 
 KOMPATIBILITAS BROWSER
 Chrome 88 ke atas, termasuk Chrome 109.0.5414.120 pada Windows 7 32-bit.
 Paket yang sama dapat dipakai pada Chrome 32-bit dan 64-bit.
 
 MEMPERBARUI VERSI LAMA
-1. Saat tidak ada transaksi yang sedang diproses, ekstrak ZIP 0.2.17 ke folder
+1. Saat tidak ada transaksi yang sedang diproses, ekstrak ZIP 0.2.18 ke folder
    ekstensi lama dan timpa file lama, termasuk manifest.json.
 2. Buka chrome://extensions, klik Reload/Muat ulang pada Mile CN23 Helper.
-   Versi harus tertulis 0.2.17.
+   Versi harus tertulis 0.2.18.
 3. Buka form CN23 kosong dan muat ulang tab Mile:
    https://expos.mile.app/new-transaction-custom
 4. Antrean dari 0.2.5 sampai 0.2.16 tetap tersimpan. Bila berhenti karena selisih kode pos,
@@ -102,9 +102,9 @@ VERSI FIREFOX (VIOLENTMONKEY USERSCRIPT)
 Tersedia juga versi userscript untuk Firefox + Violentmonkey di:
 https://mile.posnew.com/downloads/Mile-CN23-Helper.user.js
 (pasang ekstensi Violentmonkey di Firefox, buka tautan di atas, lalu klik
-Confirm installation; tombol CN23 · 0.2.17 tampil di kanan atas halaman Mile).
+Confirm installation; tombol CN23 · 0.2.18 tampil di kanan atas halaman Mile).
 
-PENGUJIAN 0.2.17
+PENGUJIAN 0.2.18
 Peringkat wilayah berjenjang (batas kelurahan tepat PEMATANG DUKU vs TIMUR,
 tie-break kode pos LANGKAI SIAK 28671 vs 28623, fallback satu kecamatan dan ejaan
 rapat TANJUNGBATU BARAT via KUNDUR KARIMUN, pemekaran kecamatan TUAH MADANI ->
@@ -126,7 +126,7 @@ Uji mencakup reload penuh, navigasi dalam dokumen yang sama, pesan siap
 yang terlewat, dan data kedua ketika form baru sudah terload. Form berikutnya
 ditunggu sampai semua kolom termasuk ref_no siap; salinan tersembunyi dari
 form lama diabaikan. Panel setelah navigasi, Reset, upload ulang, dan
-pembersihan cache lama diuji. Rilis 0.2.17 diuji memakai simulasi DOM/service worker untuk
+pembersihan cache lama diuji. Rilis 0.2.18 diuji memakai simulasi DOM/service worker untuk
 API Chrome 88/109 dan form uji lokal, termasuk berat 0,2/1,5/2 kg.
 Pengujian tidak membuat transaksi Mile produksi. Windows 7 tidak diuji langsung.
 Perbedaan beberapa kode pos dan kode zona diuji untuk ritel dan korporat.

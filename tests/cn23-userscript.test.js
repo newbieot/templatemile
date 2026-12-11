@@ -260,6 +260,11 @@ test('Violentmonkey userscript runs without window.chrome, imports workbook, fil
     await until(() => submits === 1, 15000);
     assert.match(d.querySelector('#addressDetail').value, /KUNDUR TANJUNGBATU BARAT KAB\. KARIMUN/);
     assert.equal(d.querySelector('#namapenerima').value, 'MTSN KARIMUN');
+    assert.equal(d.querySelector('#namapengirim').value, 'PENGIRIM TEST');
+    assert.equal(d.querySelector('#namapengirim').selectionStart, 0);
+    assert.equal(d.querySelector('#namapengirim').scrollLeft, 0);
+    assert.equal(d.querySelector('#namapenerima').selectionStart, 0);
+    assert.equal(d.querySelector('#namapenerima').scrollLeft, 0);
 
     // Simulate Mile SPA navigating to /transaction-list after Selesai
     w.history.pushState({}, '', '/transaction-list');

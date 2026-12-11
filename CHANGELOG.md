@@ -1,5 +1,9 @@
 # Changelog
 
+## v26.75 — Helper 0.2.18: reset posisi scroll/kursor input di Firefox
+
+- Mereset `setSelectionRange(0, 0)` dan `scrollLeft = 0` saat `fill()` selesai mengisi kolom di `extensions/mile-cn23/form.js` agar di Firefox/Violentmonkey awal teks (seperti huruf `S` pada `SUROYO CENTRE INDONESIA` dan `K` pada `KEPALA MTSN 1 BENGKALIS`) tidak tergeser keluar sisi kiri kotak input setelah `blur()`.
+
 ## v26.74 — Helper 0.2.17: akurasi wilayah satu kecamatan & Userscript Firefox (Violentmonkey)
 
 - Memperbarui **Mile CN23 Helper 0.2.17** dengan peringkat wilayah berjenjang pada kolom `#addressDetail`: prioritas cocok persis Kelurahan + Kecamatan + Kota/Kab (termasuk batas nama kelurahan tepat, ejaan rapat seperti `TANJUNGBATU BARAT`, dan tie-break kode pos Excel), fallback otomatis ke **1 kecamatan yang sama** (`Kecamatan + Kota/Kab` atau kecamatan induk pemekaran seperti `TUAH MADANI → TAMPAN PEKANBARU`) bila kelurahan belum ada di daftar Mile, penolakan opsi beda kota/kabupaten, isolasi popper `.el-autocomplete-suggestion.alamat`, serta deteksi otomatis 1 hasil yang langsung dikunci Mile.
