@@ -50,6 +50,7 @@
   const COSMOS_MODELS = new Set([
     'minimax-m4',
     'deepseek-v4.1-flash-abliterated',
+    'deepseek-v4.1-flash:fenrir',
     'minimax-m3.1-flash', 'kimi-k2.5', 'mimo-v2.6-pro',
     'mimo-v2.6-pro-mod', 'minimax-m3', 'step-5-preview',
     'glm-5.3-flash', 'glm-5.3-flash-mod', 'glm-5v-turbo',
@@ -72,7 +73,7 @@
   // New captures are JPEG <= 120 KB. Older large captures are resized only
   // when needed so a seven-image batch still fits the gateway's JSON limit.
   const CAMERA_DIRECT_BATCH_RAW_BYTES = 20 * 1024 * 1024;
-  const PRIMARY_FALLBACK_MODEL = 'deepseek-v4.1-flash-abliterated';
+  const PRIMARY_FALLBACK_MODEL = 'deepseek-v4.1-flash:fenrir';
   const CAMERA_FALLBACK_CHAIN = Object.freeze([DEFAULT_MODEL, PRIMARY_FALLBACK_MODEL]);
   const OCR_FALLBACK_CHAIN = CAMERA_FALLBACK_CHAIN;
   const activeControllers = new Set();
@@ -168,7 +169,7 @@
       delete adapted.top_p;
       adapted.reasoning_effort = 'low';
       adapted.response_format = { type: 'json_object' };
-    } else if (model === DEEPSEEK_MODEL || model === PRIMARY_FALLBACK_MODEL) {
+    } else if (model === DEEPSEEK_MODEL || model === PRIMARY_FALLBACK_MODEL || model === 'deepseek-v4.1-flash-abliterated') {
       adapted.response_format = { type: 'json_object' };
       adapted.temperature ??= 0;
       adapted.top_p ??= 0.1;
@@ -542,7 +543,8 @@
     if (model === MINIMAX_MODEL) return 'MiniMax M4';
     if (model === GEMINI_38_MODEL) return 'Gemini 3.8';
     if (model === DEEPSEEK_MODEL) return 'DeepSeek V4.1 Flash';
-    if (model === PRIMARY_FALLBACK_MODEL) return 'DeepSeek V4.1 Flash Abliterated';
+    if (model === PRIMARY_FALLBACK_MODEL) return 'DeepSeek V4.1 Flash Fenrir';
+    if (model === 'deepseek-v4.1-flash-abliterated') return 'DeepSeek V4.1 Flash Abliterated';
     if (model === 'claude-haiku-5.5') return 'Claude Haiku 5.5';
     if (model === 'claude-sonnet-5') return 'Claude Sonnet 5';
     if (model === 'claude-opus-4.8') return 'Claude Opus 4.8';

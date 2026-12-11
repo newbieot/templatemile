@@ -246,15 +246,16 @@
               <div class="ai-security-note">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.7 2.8 8.2 7 10 4.2-1.8 7-5.3 7-10V6l-7-3Z"/><path d="m9.2 12 1.8 1.8 3.8-4"/></svg>
                 <p>Cloudflare Pages Function menambahkan kredensial CosmosHub di server. Browser hanya mengirim isi permintaan AI dan tidak pernah menerima API key.</p>
-                <span class="ai-server-build" aria-label="Versi aplikasi">Secure Gateway · v26.71</span>
+                <span class="ai-server-build" aria-label="Versi aplikasi">Secure Gateway · v26.72</span>
               </div>
               <div class="form-grid form-grid--two ai-config-grid">
                 <div class="form-group">
                   <label for="aiModel">Model AI</label>
                   <div class="select-shell"><select id="aiModel">
-                    <optgroup label="Tarif USD · snapshot 10 Des 2026">
+                    <optgroup label="Tarif USD">
                       <option value="minimax-m4" data-input-usd-per-million="0.087" data-cached-input-usd-per-million="0.022" data-output-usd-per-million="0.26">MiniMax M4</option>
-                      <option value="deepseek-v4.1-flash-abliterated" data-input-usd-per-million="0.21" data-cached-input-usd-per-million="0.03" data-output-usd-per-million="0.76">DeepSeek V4.1 Flash Abliterated · Fallback otomatis</option>
+                      <option value="deepseek-v4.1-flash-abliterated" data-input-usd-per-million="0.21" data-cached-input-usd-per-million="0.03" data-output-usd-per-million="0.76">DeepSeek V4.1 Flash Abliterated</option>
+                      <option value="deepseek-v4.1-flash:fenrir" data-input-usd-per-million="0.15" data-cached-input-usd-per-million="0.003" data-output-usd-per-million="0.60">DeepSeek V4.1 Flash Fenrir · Fallback otomatis</option>
                     </optgroup>
                     <optgroup label="Tarif Rupiah · snapshot 15 Nov 2026">
                     <option value="minimax-m3.1-flash" data-price-idr="300">MiniMax M3.1 Flash · Rp300/1 jt token</option>
@@ -289,7 +290,7 @@
                     <option value="gpt-6-astra" data-price-idr="2500">GPT 6 Astra · Rp2.500/1 jt token</option>
                     </optgroup>
                   </select></div>
-                  <span class="field-hint">Default OCR memakai DeepSeek V4.1 Flash melalui jalur langsung tanpa R2. Fallback otomatis memakai DeepSeek V4.1 Flash Abliterated. Tarif USD per 1 juta token untuk input/cache/output adalah 0,21/0,03/0,76 untuk Abliterated dan 0,087/0,022/0,26 untuk MiniMax M4. Batas server Gemini 120 detik dan model lain 150 detik per permintaan.</span>
+                  <span class="field-hint">Default OCR memakai DeepSeek V4.1 Flash melalui jalur langsung tanpa R2. Fallback otomatis memakai DeepSeek V4.1 Flash Fenrir. Tarif USD per 1 juta token untuk input/cache/output adalah 0,15/0,003/0,60 untuk Fenrir, 0,21/0,03/0,76 untuk Abliterated, dan 0,087/0,022/0,26 untuk MiniMax M4. Batas server Gemini 120 detik dan model lain 150 detik per permintaan.</span>
                 </div>
                 <div class="form-group full-width">
                   <label for="aiAccuracyMode">Mode ekstraksi</label>
@@ -579,9 +580,9 @@
   <script src="/assets/js/postcode-zones.js?v=20261028-ocr-models-1" defer></script>
   <script src="/assets/js/postcode-national.js?v=20261114-belakang-padang-labels" defer></script>
   <script src="/assets/js/app-core.js?v=20261119-pn-batam-pkh" defer></script>
-  <script src="/assets/js/ai-pdf-beta-r2.js?v=20261210-deepseek-fallback" defer></script>
+  <script src="/assets/js/ai-pdf-beta-r2.js?v=20261211-fenrir-fallback" defer></script>
   <script src="/assets/js/camera-store.js?v=20261006-camera-draft-expiry" defer></script>
-  <script src="/assets/js/camera-sync.js?v=20261210-deepseek-fallback" defer></script>
+  <script src="/assets/js/camera-sync.js?v=20261211-fenrir-fallback" defer></script>
   <script src="/assets/js/ui.js?v=20261009-camera-update-1" defer></script>
   <script src="/assets/js/template-picker.js?v=20260927-26.02-customer-template-search" defer></script>
   <script src="/assets/js/events-v16.js?v=20261016-pn-batam-subservice-1" defer></script>

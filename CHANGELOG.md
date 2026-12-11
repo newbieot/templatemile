@@ -1,5 +1,9 @@
 # Changelog
 
+## v26.72 — Fallback DeepSeek V4.1 Flash Fenrir
+
+- PDF, Beta, dan kamera memakai rute CosmosIn `deepseek-v4.1-flash:fenrir` sebagai satu-satunya fallback otomatis setelah `deepseek-v4.1-flash`.
+
 ## v26.71 — Fallback DeepSeek V4.1 Flash Abliterated
 
 - OCR PDF, Beta, dan kamera memakai DeepSeek V4.1 Flash sebagai default dan DeepSeek V4.1 Flash Abliterated sebagai satu-satunya fallback otomatis.

@@ -68,10 +68,10 @@ sandbox.navigator.onLine = false;
 assert.equal(ai.resolveNetworkProfile('normal').key, 'normal');
 assert.doesNotMatch(aiRuntimeSource, /while \(navigator\.onLine === false\)/);
 assert.match(aiRuntimeSource, /const DEFAULT_MODEL = DEEPSEEK_MODEL/);
-assert.match(aiRuntimeSource, /const PRIMARY_FALLBACK_MODEL = 'deepseek-v4\.1-flash-abliterated'/);
+assert.match(aiRuntimeSource, /const PRIMARY_FALLBACK_MODEL = 'deepseek-v4\.1-flash:fenrir'/);
 assert.match(aiRuntimeSource, /Object\.freeze\(\[DEFAULT_MODEL, PRIMARY_FALLBACK_MODEL\]\)/);
 assert.doesNotMatch(aiRuntimeSource, /AUTO_FALLBACK_MODEL = 'qwen/);
-assert.match(appHtmlSource, /<option value="deepseek-v4\.1-flash-abliterated"[^>]*>DeepSeek V4\.1 Flash Abliterated · Fallback otomatis<\/option>/);
+assert.match(appHtmlSource, /<option value="deepseek-v4\.1-flash:fenrir"[^>]*>DeepSeek V4\.1 Flash Fenrir · Fallback otomatis<\/option>/);
 assert.match(appHtmlSource, /<option value="deepseek-v4\.1-flash" data-price-idr="450" selected>DeepSeek V4\.1 Flash · Rp450\/1 jt token · Default OCR<\/option>/);
 assert.doesNotMatch(appHtmlSource, /value="gemini-3\.[1567]/);
 sandbox.navigator.onLine = true;
@@ -227,7 +227,7 @@ assert.equal(ai.isAutoFallbackEligible({ model: 'deepseek-v4.1-flash' }, { statu
 assert.equal(ai.isAutoFallbackEligible({ model: 'deepseek-v4.1-flash' }, { status: 404 }), true);
 assert.equal(ai.isAutoFallbackEligible({ model: 'deepseek-v4.1-flash' }, { status: 401 }), false);
 assert.equal(ai.isAutoFallbackEligible({ model: 'kimi-k2.5' }, { status: 503 }), false);
-assert.equal(ai.isAutoFallbackEligible({ model: 'deepseek-v4.1-flash-abliterated' }, { status: 503 }), false);
+assert.equal(ai.isAutoFallbackEligible({ model: 'deepseek-v4.1-flash:fenrir' }, { status: 503 }), false);
 assert.equal(ai.isAutoFallbackEligible({ model: 'gemini-3.8-flash' }, { status: 503 }), false);
 assert.equal(ai.isAutoFallbackEligible({ model: 'glm-5.3-flash-mod' }, { status: 503 }), false);
 assert.equal(ai.isAutoFallbackEligible({ model: 'qwen-3.7-flash' }, { status: 503 }), false);
@@ -277,21 +277,21 @@ async function runFallbackAssertions() {
   const firstPayload = await ai.callProxyWithRetry(config, body, 'kelompok pertama', {
     onFallback() { fallbackEvents++; }
   });
-  assert.equal(firstPayload._mileEffectiveModel, 'deepseek-v4.1-flash-abliterated');
-  assert.deepEqual(Array.from(firstPayload._mileFallbackChain), ['deepseek-v4.1-flash', 'deepseek-v4.1-flash-abliterated']);
+  assert.equal(firstPayload._mileEffectiveModel, 'deepseek-v4.1-flash:fenrir');
+  assert.deepEqual(Array.from(firstPayload._mileFallbackChain), ['deepseek-v4.1-flash', 'deepseek-v4.1-flash:fenrir']);
   assert.equal(fallbackEvents, 1);
 
   const secondPayload = await ai.callProxyWithRetry(config, body, 'kelompok kedua');
-  assert.equal(secondPayload._mileEffectiveModel, 'deepseek-v4.1-flash-abliterated');
+  assert.equal(secondPayload._mileEffectiveModel, 'deepseek-v4.1-flash:fenrir');
   assert.deepEqual(requestedModels, [
-    'deepseek-v4.1-flash', 'deepseek-v4.1-flash-abliterated', 'deepseek-v4.1-flash-abliterated'
+    'deepseek-v4.1-flash', 'deepseek-v4.1-flash:fenrir', 'deepseek-v4.1-flash:fenrir'
   ]);
 
   for (const address of ['BELAKANG PADANG KOTA BATAM 29491', 'BELAKANGPADANG BATAM', '29492']) {
     assert.equal(ai.classifyOutsideBatam(address, false).outside, true, address);
   }
   assert.equal(ai.classifyOutsideBatam('SEMBULANG GALANG BATAM 29481', true).outside, false);
-  console.log('PASS ai-pdf-v16-19: extraction, manual vision compatibility, DeepSeek → DeepSeek Abliterated fallback');
+  console.log('PASS ai-pdf-v16-19: extraction, manual vision compatibility, DeepSeek → DeepSeek Fenrir fallback');
 }
 
 runFallbackAssertions().catch(error => {

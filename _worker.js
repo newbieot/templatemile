@@ -1,4 +1,4 @@
-const APP_VERSION = '20261210-26.71-deepseek-fallback';
+const APP_VERSION = '20261211-26.72-fenrir-fallback';
 const COSMOS_ENDPOINT = 'https://api.cosmosin.io/v1/chat/completions';
 const FIREBASE_LOGIN_ENDPOINT = 'https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword';
 const FIREBASE_RESET_ENDPOINT = 'https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode';
@@ -30,6 +30,7 @@ const DEFAULT_ALLOWED_EMAILS = ['ikhsan@posnew.com'];
 const ALLOWED_MODELS = new Set([
   'minimax-m4',
   'deepseek-v4.1-flash-abliterated',
+  'deepseek-v4.1-flash:fenrir',
   'minimax-m3.1-flash', 'kimi-k2.5', 'mimo-v2.6-pro',
   'mimo-v2.6-pro-mod', 'minimax-m3', 'step-5-preview',
   'glm-5.3-flash', 'glm-5.3-flash-mod', 'glm-5v-turbo',

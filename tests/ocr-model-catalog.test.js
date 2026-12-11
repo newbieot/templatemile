@@ -7,8 +7,9 @@ const visionModels = snapshot.models.filter(model => model.vision && model.price
   .sort((a, b) => a.priceIdr - b.priceIdr || a.id.localeCompare(b.id));
 const m4 = JSON.parse(fs.readFileSync('docs/minimax-m4-20261210.json', 'utf8'));
 const defaultModel = 'deepseek-v4.1-flash';
-const fallbackModel = 'deepseek-v4.1-flash-abliterated';
-const catalog = [m4.id, fallbackModel, ...visionModels.map(model => model.id)];
+const abliteratedModel = 'deepseek-v4.1-flash-abliterated';
+const fallbackModel = 'deepseek-v4.1-flash:fenrir';
+const catalog = [m4.id, abliteratedModel, fallbackModel, ...visionModels.map(model => model.id)];
 const removed = [...new Set([...snapshot.models.filter(model => !catalog.includes(model.id)).map(model => model.id),
   'claude-haiku-5.5', 'claude-sonnet-5', 'claude-opus-4.8', 'claude-fable-5.1', 'claude-opus-5', 'claude-opus-5.5', 'claude-sonnet-5.5', 'qwen-3.8-flash',
   'gemini-3.7-flash', 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-3.1-pro',
@@ -16,7 +17,7 @@ const removed = [...new Set([...snapshot.models.filter(model => !catalog.include
 const imageUrl = 'data:image/jpeg;base64,/9j/2Q==';
 
 require('node:test')('OCR catalog, compatible requests and image-only probe', { timeout: 15000 }, async () => {
-  assert.equal(catalog.length, 32);
+  assert.equal(catalog.length, 33);
   assert.equal(new Set(catalog).size, catalog.length);
   assert.ok(m4.inputModalities.includes('image'));
   assert.deepEqual(m4.outputModalities, ['text']);
@@ -34,27 +35,26 @@ require('node:test')('OCR catalog, compatible requests and image-only probe', { 
   const secret = 'ocr-catalog-test-secret-123456789012345';
   const token = await worker.createSessionToken({ v: 1, uid: 'ocr-test', email: 'ikhsan@posnew.com', exp: Math.floor(Date.now() / 1000) + 600 }, secret);
   const originalFetch = globalThis.fetch;
-  let upstreamCalls = 0;
+  const upstreamModels = [];
   globalThis.fetch = async (url, options) => {
-    upstreamCalls++;
     assert.equal(url, 'https://api.cosmosin.io/v1/chat/completions');
     assert.equal(options.method, 'POST');
     assert.equal(options.headers.authorization, 'Bearer test-only-key');
     assert.equal(options.headers['content-type'], 'application/json');
     const body = JSON.parse(options.body);
-    assert.ok(catalog.includes(body.model));
+    upstreamModels.push(body.model);
     assert.equal(body.messages[0].content[0].image_url.url, imageUrl);
     return new Response(JSON.stringify({ choices: [{ message: { content: '{"rows":[]}' } }] }), { headers: { 'content-type': 'application/json' } });
   };
   try {
     for (const model of [...catalog, ...removed]) {
-      const before = upstreamCalls;
+      const before = upstreamModels.length;
       const response = await worker.default.fetch(new Request('https://mile.posnew.com/api/ai-proxy', {
         method: 'POST', headers: { cookie: `__Host-mile_session=${token}`, origin: 'https://mile.posnew.com', 'content-type': 'application/json' },
         body: JSON.stringify({ requestProfile: 'camera', body: { model, messages: [{ role: 'user', content: [{ type: 'image_url', image_url: { url: imageUrl } }] }] } })
       }), { MILE_SESSION_SECRET: secret, COSMOS_API_KEY: 'test-only-key' });
       assert.equal(response.status, catalog.includes(model) ? 200 : 400, model);
-      assert.equal(upstreamCalls - before, catalog.includes(model) ? 1 : 0, 'Removed models cannot reach the provider');
+      assert.deepEqual(upstreamModels.slice(before), catalog.includes(model) ? [model] : [], model);
     }
   } finally { globalThis.fetch = originalFetch; }
 
@@ -87,7 +87,7 @@ require('node:test')('OCR catalog, compatible requests and image-only probe', { 
         assert.ok(option.textContent.includes(`Rp${visionModels[index].priceIdr.toLocaleString('id-ID')}/1 jt token`));
         if (index) assert.ok(Number(option.dataset.priceIdr) >= Number(pricedOptions[index - 1].dataset.priceIdr));
       }
-      assert.match(d.querySelector('script[src*="ai-pdf-beta-r2.js"]').src, /\?v=20261210-deepseek-fallback$/);
+      assert.match(d.querySelector('script[src*="ai-pdf-beta-r2.js"]').src, /\?v=20261211-fenrir-fallback$/);
       assert.equal(ai.getConfig().model, defaultModel);
       assert.equal(ai.getConfig().concurrency, page === 'review.html' ? 7 : 5);
       for (const model of catalog) {
@@ -100,7 +100,7 @@ require('node:test')('OCR catalog, compatible requests and image-only probe', { 
           assert.equal(body.reasoning_effort, 'low');
           assert.ok(body.max_completion_tokens >= 4096);
           for (const key of ['max_tokens', 'temperature', 'top_p']) assert.equal(key in body, false, `${model}: ${key}`);
-        } else if (model === defaultModel || model === fallbackModel) {
+        } else if (model === defaultModel || model === fallbackModel || model === abliteratedModel) {
           assert.equal(body.response_format.type, 'json_object');
           assert.equal('reasoning_effort' in body, false);
           assert.equal(body.temperature, 0);
