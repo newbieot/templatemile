@@ -1,4 +1,4 @@
-const APP_VERSION = '20261211-26.73-cn23-deepseek-region';
+const APP_VERSION = '20261211-26.74-cn23-district-userscript';
 const COSMOS_ENDPOINT = 'https://api.cosmosin.io/v1/chat/completions';
 const FIREBASE_LOGIN_ENDPOINT = 'https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword';
 const FIREBASE_RESET_ENDPOINT = 'https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode';
@@ -71,6 +71,9 @@ const PUBLIC_ASSETS = new Set([
   '/downloads/Mile-CN23-Helper-0.2.14.zip',
   '/downloads/Mile-CN23-Helper-0.2.15.zip',
   '/downloads/Mile-CN23-Helper-0.2.16.zip',
+  '/downloads/Mile-CN23-Helper-0.2.17.zip',
+  '/downloads/Mile-CN23-Helper.user.js',
+  '/downloads/xlsx.full.min.js',
   '/downloads/Mile-CN23-Helper-0.1.0.zip'
 ]);
 
@@ -1261,6 +1264,10 @@ async function assetResponse(request, env, path, cacheControl = 'no-store, max-a
   if (/^\/downloads\/Mile-CN23-Helper-0\.(?:1\.0|2\.\d+)\.zip$/.test(path) && response.ok) {
     headers.set('content-type', 'application/zip');
     headers.set('content-disposition', `attachment; filename="${path.split('/').pop()}"`);
+  }
+  if ((path === '/downloads/Mile-CN23-Helper.user.js' || path === '/downloads/xlsx.full.min.js') && response.ok) {
+    headers.set('content-type', 'text/javascript; charset=utf-8');
+    headers.set('cross-origin-resource-policy', 'cross-origin');
   }
   if (path === '/camera' || path === '/camera.html') {
     headers.set('permissions-policy', 'camera=(self), microphone=(), geolocation=(), payment=(), usb=(), accelerometer=(self), gyroscope=(self)');

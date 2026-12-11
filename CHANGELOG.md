@@ -1,5 +1,10 @@
 # Changelog
 
+## v26.74 — Helper 0.2.17: akurasi wilayah satu kecamatan & Userscript Firefox (Violentmonkey)
+
+- Memperbarui **Mile CN23 Helper 0.2.17** dengan peringkat wilayah berjenjang pada kolom `#addressDetail`: prioritas cocok persis Kelurahan + Kecamatan + Kota/Kab (termasuk batas nama kelurahan tepat, ejaan rapat seperti `TANJUNGBATU BARAT`, dan tie-break kode pos Excel), fallback otomatis ke **1 kecamatan yang sama** (`Kecamatan + Kota/Kab` atau kecamatan induk pemekaran seperti `TUAH MADANI → TAMPAN PEKANBARU`) bila kelurahan belum ada di daftar Mile, penolakan opsi beda kota/kabupaten, isolasi popper `.el-autocomplete-suggestion.alamat`, serta deteksi otomatis 1 hasil yang langsung dikunci Mile.
+- Menyediakan **Userscript Firefox / Violentmonkey** (`/downloads/Mile-CN23-Helper.user.js` + `/downloads/xlsx.full.min.js`) dengan tombol melayang `CN23 · 0.2.17` dan logika antrean/form yang identik dengan ekstensi Chrome, ditautkan langsung di `/unduhan`.
+
 ## v26.73 — Akurasi wilayah luar kota CN23 lengkap + verifikasi AI DeepSeek
 
 - Ekspor **CN23 gabungan.xlsx** untuk tujuan luar Kota Batam mewajibkan `recipient_village`, `recipient_district`, `recipient_city`, `recipient_province`, dan `recipient_postcode` terisi lengkap tanpa kolom kosong.

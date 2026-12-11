@@ -38,12 +38,13 @@
         <a class="download-guide-link" href="#panduan-kamera">Lihat cara instalasi dan capture →</a>
       </article>
       <article class="download-card" aria-labelledby="extension-title">
-        <span class="download-platform">Chrome di komputer</span>
+        <span class="download-platform">Chrome &amp; Firefox di komputer</span>
         <h2 id="extension-title">Mile CN23 Helper</h2>
-        <p>Upload Excel, tekan Start sekali. Nama penerima otomatis dibatasi 30 karakter dan alamat 80 karakter khusus CN23. Pembayaran dan perpindahan ke kiriman berikutnya berjalan otomatis.</p>
-        <p class="download-version">Versi 0.2.16 · Chrome 88 ke atas · 32-bit dan 64-bit</p>
-        <a class="download-button download-button--blue" href="/downloads/Mile-CN23-Helper-0.2.16.zip" download>Unduh ZIP Ekstensi Chrome <span aria-hidden="true">↓</span></a>
-        <a class="download-guide-link" href="#panduan-ekstensi">Lihat cara instalasi dan penggunaan →</a>
+        <p>Upload Excel, tekan Start sekali. Pencocokan wilayah tujuan berjenjang (akurat kelurahan/kecamatan atau tetap di 1 kecamatan yang sama). Pembayaran dan perpindahan ke kiriman berikutnya berjalan otomatis.</p>
+        <p class="download-version">Versi 0.2.17 · Chrome 88 ke atas (32-bit dan 64-bit) · Firefox via Violentmonkey</p>
+        <a class="download-button download-button--blue" href="/downloads/Mile-CN23-Helper-0.2.17.zip" download>Unduh ZIP Ekstensi Chrome <span aria-hidden="true">↓</span></a>
+        <a class="download-button" href="/downloads/Mile-CN23-Helper.user.js">Pasang Userscript Firefox (Violentmonkey) <span aria-hidden="true">→</span></a>
+        <a class="download-guide-link" href="#panduan-ekstensi">Lihat cara instalasi Chrome &amp; Firefox →</a>
       </article>
     </div>
 
@@ -87,7 +88,15 @@
           <li>Buka Chrome, ketik <code>chrome://extensions</code> di bilah alamat, lalu tekan Enter.</li>
           <li>Aktifkan <strong>Developer mode / Mode developer</strong>, pilih <strong>Load unpacked / Muat yang belum dikemas</strong>, lalu pilih folder hasil ekstrak.</li>
           <li>Dari ikon puzzle Chrome, pin <strong>Mile CN23 Helper</strong> agar mudah dibuka.</li>
-          <li>Login Mile pada Chrome yang sama, buka <a href="https://expos.mile.app/new-transaction-custom" target="_blank" rel="noopener">Transaksi CN23</a>, lalu muat ulang tabnya. Pastikan versi ekstensi <strong>0.2.16</strong>.</li>
+          <li>Login Mile pada Chrome yang sama, buka <a href="https://expos.mile.app/new-transaction-custom" target="_blank" rel="noopener">Transaksi CN23</a>, lalu muat ulang tabnya. Pastikan versi ekstensi <strong>0.2.17</strong>.</li>
+        </ol>
+      </details>
+      <details open>
+        <summary>Instalasi di Firefox (Violentmonkey Userscript)</summary>
+        <ol>
+          <li>Pasang add-on <strong>Violentmonkey</strong> di Firefox dari Firefox Add-ons.</li>
+          <li>Klik tombol <strong>Pasang Userscript Firefox (Violentmonkey)</strong> di atas (<code>/downloads/Mile-CN23-Helper.user.js</code>), lalu klik <strong>Confirm installation</strong> pada tab Violentmonkey.</li>
+          <li>Login Mile di Firefox, buka <a href="https://expos.mile.app/new-transaction-custom" target="_blank" rel="noopener">Transaksi CN23</a>, lalu klik tombol melayang <strong>CN23 · 0.2.17</strong> di sudut kanan atas untuk membuka panel Upload Excel &amp; Start.</li>
         </ol>
       </details>
       <details open>
@@ -103,7 +112,7 @@
         <p>Pesan hijau selesai otomatis hilang setelah <strong>5 detik</strong> dan dapat ditutup dengan <strong>×</strong>. Status selesai tetap tersedia di panel ekstensi.</p>
         <p>Saat upload Excel dan menekan Start, pilih <strong>Ikuti Excel</strong> untuk mengganti nama, nomor telepon, dan alamat pengirim korporat dari Excel, atau <strong>Ikuti Mile</strong> untuk memakai data pelanggan Mile. <strong>Batal</strong> membatalkan langkah tersebut. Pengirim ritel selalu mengikuti Excel.</p>
         <p><strong>Belakang Padang memakai CN23</strong> meskipun kota tujuan tertulis Batam. Galang tetap memakai Excel lokal Batam. Setelah memperbarui ekstensi, Excel Belakang Padang yang sebelumnya ditolak dapat langsung di-upload kembali.</p>
-        <p class="download-note"><strong>Pencarian wilayah tujuan otomatis:</strong> Ekstensi hanya memilih hasil paling atas pada daftar milik kolom <strong>Kelurahan / Kecamatan / Kota / Kode Pos</strong> (input Kelurahan + Kabupaten/Kota, contoh <code>TEBING KARIMUN</code>) dan tidak pernah mengklik saran buku alamat pada kolom <strong>Nama Penerima</strong>. Bila pencarian pertama kosong, ekstensi memakai fallback otomatis agar proses tidak terhenti. <strong>Kode pos dan kode zona mengikuti Mile.</strong> Tab cetak tidak dibaca atau ditunggu; pencetakan dapat dilakukan sendiri dari Daftar Transaksi Mile.</p>
+        <p class="download-note"><strong>Pencarian wilayah tujuan akurat &amp; satu kecamatan:</strong> Pada kolom <strong>Kelurahan / Kecamatan / Kota / Kode Pos</strong>, helper menilai daftar khusus kolom wilayah secara berjenjang: (1) cocok persis Kelurahan + Kecamatan + Kota/Kab (termasuk ejaan rapat seperti <code>TANJUNGBATU BARAT</code>, batas nama kelurahan tepat, dan tie-break kode pos Excel), (2) jika kelurahan belum ada di daftar Mile, otomatis fallback ke <strong>Kecamatan + Kota/Kab</strong> atau kecamatan induk pemekaran (mis. <code>TUAH MADANI → TAMPAN PEKANBARU</code>) agar tetap dalam 1 kecamatan yang relevan, (3) opsi beda kota/kabupaten ditolak dan saran buku alamat pada <strong>Nama Penerima</strong> tidak pernah diklik. Nama penerima otomatis dibatasi 30 karakter dan alamat 80 karakter khusus CN23. <strong>Kode pos dan kode zona mengikuti Mile.</strong> Tab cetak tidak dibaca atau ditunggu; pencetakan dapat dilakukan sendiri dari Daftar Transaksi Mile.</p>
       </details>
     </section>
 
@@ -114,7 +123,7 @@
         <summary>Memperbarui ekstensi lama</summary>
         <ol>
           <li>Saat antrean sudah berhenti, unduh ZIP terbaru dan timpa file di <strong>folder ekstensi lama</strong>.</li>
-          <li>Buka <code>chrome://extensions</code>, klik <strong>Reload / Muat ulang</strong>. Pastikan versi <strong>0.2.16</strong> dan hanya satu Mile CN23 Helper yang aktif.</li>
+          <li>Buka <code>chrome://extensions</code>, klik <strong>Reload / Muat ulang</strong>. Pastikan versi <strong>0.2.17</strong> dan hanya satu Mile CN23 Helper yang aktif.</li>
           <li>Buka form CN23, lalu muat ulang tab Mile agar script terbaru digunakan.</li>
           <li>Jika versi 0.2.5 berhenti karena perbedaan kode pos, tekan <strong>Start</strong> untuk melanjutkan. Kemajuan tetap tersimpan; baris yang sudah selesai tidak diulang. Tidak perlu Reset atau upload ulang.</li>
         </ol>

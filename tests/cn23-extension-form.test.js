@@ -365,3 +365,156 @@ test('service autocomplete selects PKH-POS REGULER even when Element UI aria-own
     assert.equal(f.messages.some(m=>m.type==='FORM_ERROR'),false);
   } finally {f.close();}
 });
+
+test('destination picks exact village boundary and Excel postcode tie-breaker over index 0',async()=>{
+  // Case 1: PEMATANG DUKU TIMUR at index 0, exact PEMATANG DUKU at index 1
+  const f1=fixture({corporate:true,payment:'INVOICE',postal:'28751',zone:'28700',regionOptions:()=>[
+    'BENGKALIS PEMATANG DUKU TIMUR KAB. BENGKALIS KODE POS : 28751 - KODE TUJUAN : 28700',
+    'BENGKALIS PEMATANG DUKU KAB. BENGKALIS KODE POS : 28751 - KODE TUJUAN : 28700'
+  ]});
+  try {
+    f1.start({
+      recipient_village:'PEMATANG DUKU',
+      recipient_district:'BENGKALIS',
+      recipient_city:'BENGKALIS',
+      recipient_province:'RIAU',
+      recipient_postcode:'28751'
+    });
+    await until(()=>f1.submits===1);
+    assert.equal(f1.d.querySelector('#addressDetail').value,'BENGKALIS PEMATANG DUKU KAB. BENGKALIS KODE POS : 28751 - KODE TUJUAN : 28700');
+  } finally {f1.close();}
+
+  // Case 2: LANGKAI SIAK has two entries with different postcodes; matching Excel postcode 28671 wins
+  const f2=fixture({corporate:true,payment:'INVOICE',postal:'28671',zone:'28600',regionOptions:()=>[
+    'SIAK LANGKAI KAB. SIAK KODE POS : 28623 - KODE TUJUAN : 28600',
+    'SIAK LANGKAI KAB. SIAK KODE POS : 28671 - KODE TUJUAN : 28600'
+  ]});
+  try {
+    f2.start({
+      recipient_village:'LANGKAI',
+      recipient_district:'SIAK',
+      recipient_city:'SIAK',
+      recipient_province:'RIAU',
+      recipient_postcode:'28671'
+    });
+    await until(()=>f2.submits===1);
+    assert.equal(f2.d.querySelector('#addressDetail').value,'SIAK LANGKAI KAB. SIAK KODE POS : 28671 - KODE TUJUAN : 28600');
+  } finally {f2.close();}
+});
+
+test('destination falls back to same kecamatan and matches compact village spelling (TANJUNGBATU BARAT)',async()=>{
+  const f=fixture({corporate:true,payment:'INVOICE',postal:'29662',zone:'29664',regionOptions:query=>{
+    if(query==='KUNDUR KARIMUN')return [
+      'KUNDUR TANJUNG BATU KOTA KAB. KARIMUN KODE POS : 29662 - KODE TUJUAN : 29664',
+      'KUNDUR TANJUNGBATU BARAT KAB. KARIMUN KODE POS : 29662 - KODE TUJUAN : 29664',
+      'KUNDUR LUBUK KAB. KARIMUN KODE POS : 29662 - KODE TUJUAN : 29664'
+    ];
+    return [];
+  }});
+  try {
+    f.start({
+      recipient_village:'TANJUNG BATU BARAT',
+      recipient_district:'KUNDUR',
+      recipient_city:'KARIMUN',
+      recipient_province:'KEPULAUAN RIAU',
+      recipient_postcode:'29662'
+    });
+    const started=Date.now();
+    while(Date.now()-started<12000){if(f.submits===1)break;await new Promise(resolve=>setTimeout(resolve,50));}
+    assert.equal(f.submits,1);
+    assert.deepEqual(f.regionQueries,['TANJUNG BATU BARAT KARIMUN','KUNDUR KARIMUN']);
+    assert.match(f.d.querySelector('#addressDetail').value,/KUNDUR TANJUNGBATU BARAT KAB\. KARIMUN/);
+    assert.equal(f.messages.some(m=>m.type==='FORM_ERROR'),false);
+  } finally {f.close();}
+});
+
+test('destination stays inside same kecamatan when exact village is missing and rejects wrong-city index 0',async()=>{
+  const f=fixture({corporate:true,payment:'INVOICE',postal:'29124',zone:'29100',regionOptions:query=>{
+    if(query==='DESA BARU TANJUNG PINANG')return [
+      'TANJUNG PINANG BARAT DESA BARU KAB. LAIN KODE POS : 99999 - KODE TUJUAN : 99900'
+    ];
+    if(query==='BUKIT BESTARI TANJUNG PINANG')return [
+      'TANJUNG PINANG TIMUR PINANG KENCANA KOTA TANJUNG PINANG KODE POS : 29125 - KODE TUJUAN : 29100',
+      'BUKIT BESTARI TANJUNG AYUN SAKTI KOTA TANJUNG PINANG KODE POS : 29124 - KODE TUJUAN : 29100'
+    ];
+    return [];
+  }});
+  try {
+    f.start({
+      recipient_village:'DESA BARU',
+      recipient_district:'BUKIT BESTARI',
+      recipient_city:'TANJUNG PINANG',
+      recipient_province:'KEPULAUAN RIAU',
+      recipient_postcode:'29124'
+    });
+    const started=Date.now();
+    while(Date.now()-started<12000){if(f.submits===1)break;await new Promise(resolve=>setTimeout(resolve,50));}
+    assert.equal(f.submits,1);
+    assert.match(f.d.querySelector('#addressDetail').value,/BUKIT BESTARI TANJUNG AYUN SAKTI/);
+    assert.equal(f.messages.some(m=>m.type==='FORM_ERROR'),false);
+  } finally {f.close();}
+});
+
+test('destination maps post-2020 split kecamatan (TUAH MADANI -> TAMPAN PEKANBARU) to same parent district',async()=>{
+  const f=fixture({corporate:true,payment:'INVOICE',postal:'28295',zone:'28200',regionOptions:query=>{
+    if(query==='TAMPAN PEKANBARU')return [
+      'TAMPAN SIMPANG BARU KOTA PEKANBARU KODE POS : 28293 - KODE TUJUAN : 28200',
+      'TAMPAN SIDOMULYO BARAT KOTA PEKANBARU KODE POS : 28294 - KODE TUJUAN : 28200',
+      'KEC. TAMPAN Kel. Tuah Karya KOTA PEKANBARU KODE POS : 28295 - KODE TUJUAN : 28200'
+    ];
+    return [];
+  }});
+  try {
+    f.start({
+      recipient_village:'TUAH MADANI',
+      recipient_district:'TUAH MADANI',
+      recipient_city:'PEKANBARU',
+      recipient_province:'RIAU',
+      recipient_postcode:'28298'
+    });
+    const started=Date.now();
+    while(Date.now()-started<12000){if(f.submits===1)break;await new Promise(resolve=>setTimeout(resolve,50));}
+    assert.equal(f.submits,1);
+    assert.deepEqual(f.regionQueries,['TUAH MADANI PEKANBARU','TAMPAN PEKANBARU']);
+    assert.match(f.d.querySelector('#addressDetail').value,/Tuah Karya KOTA PEKANBARU/);
+    assert.equal(f.messages.some(m=>m.type==='FORM_ERROR'),false);
+  } finally {f.close();}
+});
+
+test('destination handles Mile 1-result auto-select and scopes .el-autocomplete-suggestion.alamat',async()=>{
+  const f=fixture({corporate:true,payment:'INVOICE',postal:'28284',zone:'28200',regionOptions:()=>[]});
+  try {
+    const addrInput=f.d.querySelector('#addressDetail');
+    addrInput.setAttribute('aria-controls','id');
+    // Unrelated visible non-alamat popup must be ignored when .alamat popper exists
+    const alamatBox=f.d.createElement('div');
+    alamatBox.className='el-autocomplete-suggestion el-popper alamat';
+    alamatBox.hidden=true;
+    f.d.body.append(alamatBox);
+    const otherBox=f.d.createElement('div');
+    otherBox.className='el-autocomplete-suggestion';
+    otherBox.innerHTML='<ul><li>WRONG OPTION KAB. LAIN KODE POS : 99999</li></ul>';
+    f.d.body.append(otherBox);
+    addrInput.addEventListener('input',()=>{
+      if(addrInput.value==='SIMPANG TIGA PEKANBARU') {
+        f.w.setTimeout(()=>{
+          // Simulate Mile 1-result auto-select: no <li> rendered, value replaced & codes locked.
+          addrInput.value='KOTA PEKANBARU, BUKIT RAYA, SIMPANG TIGA';
+          f.d.querySelector('[placeholder="KODE POS"]').value='28284';
+          f.d.querySelector('[placeholder="KODE ZONA"]').value='28200';
+        },180);
+      }
+    });
+    f.start({
+      recipient_village:'SIMPANG TIGA',
+      recipient_district:'BUKIT RAYA',
+      recipient_city:'PEKANBARU',
+      recipient_province:'RIAU',
+      recipient_postcode:'28284'
+    });
+    await until(()=>f.submits===1);
+    assert.equal(f.d.querySelector('#addressDetail').value,'KOTA PEKANBARU, BUKIT RAYA, SIMPANG TIGA');
+    assert.equal(f.d.querySelector('[placeholder="KODE POS"]').value,'28284');
+    assert.equal(f.messages.some(m=>m.type==='FORM_ERROR'),false);
+  } finally {f.close();}
+});

@@ -86,7 +86,7 @@
       get('file').value='';
       if(!/\.xlsx$/i.test(file.name)||file.size>10*1024*1024)throw new Error('Gunakan Excel Antrean CN23 .xlsx, maksimal 10 MB.');
       const buffer=await file.arrayBuffer();const workbook=XLSX.read(buffer,{type:'array',cellFormula:true});
-      if(workbook.SheetNames.length!==1||workbook.SheetNames[0]!=='CN23_ANTREAN')throw new Error('Pilih Antrean CN23, bukan Excel lokal Batam.');
+      if(!workbook.SheetNames.includes('CN23_ANTREAN'))throw new Error('Pilih Antrean CN23, bukan Excel lokal Batam.');
       const sheet=workbook.Sheets.CN23_ANTREAN;
       if(Object.values(sheet).some(cell=>cell?.f))throw new Error('Gunakan hasil ekspor tanpa formula.');
       const rows=XLSX.utils.sheet_to_json(sheet,{defval:'',raw:true});MileCN23.validateRows(rows);

@@ -171,8 +171,18 @@
     return boxes;
   }
   function suggestionRoots(input, excludedBoxes = new Set()) {
+    if (input.id === 'addressDetail') {
+      const alamatBoxes = all('.el-autocomplete-suggestion.alamat');
+      if (alamatBoxes.length) return alamatBoxes.filter(visible);
+      const activeDesc = input.getAttribute('aria-activedescendant') || '';
+      const activeListId = activeDesc.replace(/-item--?\d+$/, '');
+      if (activeListId) {
+        const list = document.getElementById(activeListId);
+        if (list) return visible(list) ? [list] : [];
+      }
+    }
     const id = controlledSuggestionId(input);
-    const controlled = id ? document.getElementById(id) : null;
+    const controlled = id && id !== 'id' ? document.getElementById(id) : null;
     if (controlled) return visible(controlled) ? [controlled] : [];
     const others = otherSuggestionBoxes(input);
     return all('.el-autocomplete-suggestion').filter(box => visible(box) && !others.has(box) && !excludedBoxes.has(box));
@@ -209,11 +219,108 @@
   }
   const cleanArea = value => String(value || '').split(/[\/;]/)[0].replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim();
   const cleanCity = value => cleanArea(value).replace(/^(?:KABUPATEN|KAB\.?|KOTA)\s+/i, '').trim();
+  const normRegion = value => Q.norm(value).replace(/\bKEP\b/g, 'KEPULAUAN').replace(/\bSEI\b/g, 'SUNGAI');
+  const DISTRICT_PARENT_ALIASES = Object.freeze({
+    'PEKANBARU|TUAH MADANI': ['TAMPAN'],
+    'PEKANBARU|BINAWIDYA': ['TAMPAN'],
+    'PEKANBARU|KULIM': ['TENAYAN RAYA'],
+    'PEKANBARU|RUMBAI BARAT': ['RUMBAI'],
+    'PEKANBARU|RUMBAI TIMUR': ['RUMBAI PESISIR', 'RUMBAI'],
+    'BENGKALIS|BATHIN SOLAPAN': ['MANDAU'],
+    'BENGKALIS|BANDAR LAKSAMANA': ['BUKIT BATU'],
+    'BENGKALIS|TALANG MUANDAU': ['PINGGIR']
+  });
+  function districtAliasList(row) {
+    const district = normRegion(cleanArea(row.recipient_district));
+    if (!district) return [];
+    const city = normRegion(cleanCity(row.recipient_city));
+    const parents = DISTRICT_PARENT_ALIASES[`${city}|${district}`] || [];
+    return [...new Set([district, ...parents])];
+  }
+  function hasBoundaryAfter(after, city) {
+    const tail = after.trim();
+    return !tail || /^(?:KAB|KOTA|KODE|KEC|KEL|\d{5})\b/.test(tail) || Boolean(city && tail.startsWith(city));
+  }
+  function scoreRegionText(rawText, row) {
+    const text = normRegion(rawText);
+    if (!text) return null;
+    const compact = text.replace(/ /g, '');
+    const padded = ` ${text} `;
+    const city = normRegion(cleanCity(row.recipient_city));
+    const cityCompact = city.replace(/ /g, '');
+    const cityOk = !city || padded.includes(` ${city} `) || compact.includes(cityCompact);
+
+    const districts = districtAliasList(row);
+    const primaryDistrict = districts[0] || '';
+    const primaryDistrictCompact = primaryDistrict.replace(/ /g, '');
+    const primaryDistrictOk = Boolean(primaryDistrict && (padded.includes(` ${primaryDistrict} `) || compact.includes(primaryDistrictCompact)));
+    const parentDistrictOk = districts.slice(1).some(d => padded.includes(` ${d} `) || compact.includes(d.replace(/ /g, '')));
+    const districtOk = !districts.length || primaryDistrictOk || parentDistrictOk;
+
+    const village = normRegion(cleanArea(row.recipient_village));
+    const villageCompact = village.replace(/ /g, '');
+    // When district and village share the exact same name (e.g., TEBING / TEBING or KUOK / KUOK),
+    // consume the district occurrence first so "TEBING PAMAK" is not mistaken for village "TEBING".
+    let villagePadded = padded;
+    let villageSearchCompact = compact;
+    if (village && primaryDistrictOk && primaryDistrict === village) {
+      villagePadded = villagePadded.replace(` ${primaryDistrict} `, ' ');
+      villageSearchCompact = villageSearchCompact.replace(primaryDistrictCompact, '');
+    }
+    const villageWordMatch = Boolean(village && villagePadded.includes(` ${village} `));
+    const villageCompactMatch = Boolean(village && villageSearchCompact.includes(villageCompact));
+    const villageMatched = villageWordMatch || villageCompactMatch;
+
+    // Reject options from another city/regency unless both exact village and primary district match
+    // (rescues rare Excel rows where the source city column had a typo).
+    if (!cityOk && !(villageMatched && primaryDistrictOk)) return null;
+
+    let villageExactBoundary = false;
+    if (villageWordMatch) {
+      const idx = villagePadded.lastIndexOf(` ${village} `);
+      villageExactBoundary = hasBoundaryAfter(villagePadded.slice(idx + village.length + 2), city);
+    } else if (villageCompactMatch) {
+      const idx = villageSearchCompact.lastIndexOf(villageCompact);
+      const afterCompact = villageSearchCompact.slice(idx + villageCompact.length);
+      villageExactBoundary = !afterCompact || /^(?:KAB|KOTA|KODE|KEC|KEL|\d{5})/.test(afterCompact) || Boolean(cityCompact && afterCompact.startsWith(cityCompact));
+    }
+    const postcode = String(row.recipient_postcode || '').trim();
+    const postcodeOk = /^\d{5}$/.test(postcode) && text.split(' ').includes(postcode);
+    const villageWords = village ? village.split(' ').filter(word => word.length >= 3) : [];
+    const villageWordHits = villageWords.filter(word => villagePadded.includes(` ${word} `) || villageSearchCompact.includes(word)).length;
+
+    let tier = 3;
+    if (cityOk && villageMatched && districtOk) tier = 1;
+    else if (cityOk && districtOk && districts.length) tier = 2;
+    else if (!cityOk && villageMatched && primaryDistrictOk) tier = 2;
+    else if (cityOk && villageMatched && !districts.length) tier = 1;
+    else if (cityOk && postcodeOk && !village && !districts.length) tier = 2;
+
+    const score =
+      (tier === 1 ? 10000 : tier === 2 ? 5000 : 1000) +
+      (cityOk ? 2000 : 0) +
+      (primaryDistrictOk ? 1500 : (parentDistrictOk ? 1000 : 0)) +
+      (villageExactBoundary ? 600 : (villageMatched ? 300 : 0)) +
+      (postcodeOk ? 200 : 0) +
+      (villageWordHits * 80);
+    return { tier, score, cityOk, districtOk, villageMatched, postcodeOk };
+  }
+  function bestRegionOption(options, row, maxTier = 3) {
+    let best = null;
+    for (let index = 0; index < options.length; index++) {
+      const el = options[index];
+      const info = scoreRegionText(optionText(el), row);
+      if (!info || info.tier > maxTier) continue;
+      if (!best || info.score > best.info.score) best = { el, info, index };
+    }
+    return best;
+  }
   function destinationQueries(row) {
     const village = cleanArea(row.recipient_village);
     const district = cleanArea(row.recipient_district);
     const city = cleanCity(row.recipient_city);
     const postcode = String(row.recipient_postcode || '').trim();
+    const parents = districtAliasList(row).slice(1);
     const join = (...parts) => {
       const unique = [];
       for (const part of parts) {
@@ -222,17 +329,27 @@
       return unique.join(' ').trim();
     };
     const raw = [
-      village && city ? join(village, city) : '',
-      district && city ? join(district, city) : '',
-      village,
-      city && postcode ? join(city, postcode) : '',
-      /^\d{5}$/.test(postcode) ? postcode : '',
-      district,
-      city
+      // Tier 1: exact village + city first
+      ...(village && city ? [{ query: join(village, city), maxTier: 1 }] : []),
+      // Tier 2: same district + city (picks exact village if Mile spells it differently e.g. TANJUNGBATU BARAT,
+      // otherwise stays inside the exact same district!)
+      ...(district && city ? [{ query: join(district, city), maxTier: 2 }] : []),
+      // Parent district aliases for newer kecamatan splits (e.g. TUAH MADANI -> TAMPAN PEKANBARU)
+      ...parents.map(parent => ({ query: join(parent, city), maxTier: 2 })),
+      // Village alone (only accepted if city/district matches)
+      ...(village ? [{ query: village, maxTier: 2 }] : []),
+      // Postcode (only accepted if same district + city, or city-only row matching postcode)
+      ...(/^\d{5}$/.test(postcode) ? [{ query: postcode, maxTier: 2 }] : []),
+      // Last-resort city-level fallback so the queue never stalls
+      ...(city && postcode ? [{ query: join(city, postcode), maxTier: 3 }] : []),
+      ...(city ? [{ query: city, maxTier: 3 }] : [])
     ];
     const queries = [];
-    for (const item of raw) {
-      if (item && !queries.some(existing => Q.norm(existing) === Q.norm(item))) queries.push(item);
+    for (const entry of raw) {
+      if (!entry.query) continue;
+      const existing = queries.find(item => Q.norm(item.query) === Q.norm(entry.query));
+      if (existing) existing.maxTier = Math.max(existing.maxTier, entry.maxTier);
+      else queries.push(entry);
     }
     return queries;
   }
@@ -246,23 +363,48 @@
     const queries = destinationQueries(row);
     if (!queries.length) throw new Error('Wilayah tujuan kosong pada Excel.');
     dismissAutocomplete(one('#namapenerima'));
-    const ownId = controlledSuggestionId(input);
-    const excludedBoxes = ownId ? new Set() : new Set(all('.el-autocomplete-suggestion').filter(visible));
+    const hasScopedList = Boolean(all('.el-autocomplete-suggestion.alamat').length ||
+      (controlledSuggestionId(input) && controlledSuggestionId(input) !== 'id' && document.getElementById(controlledSuggestionId(input))));
+    const excludedBoxes = hasScopedList ? new Set() : new Set(all('.el-autocomplete-suggestion').filter(visible));
+    let deferredCandidate = null;
+
     for (let index = 0; index < queries.length; index++) {
-      const query = queries[index];
-      const baseTimeout = queries.length === 1 ? 20000 : index === 0 ? 5000 : 3500;
+      const { query, maxTier } = queries[index];
+      const baseTimeout = queries.length === 1 ? 20000 : index === 0 ? 4500 : 3500;
       const maxTimeout = queries.length === 1 ? 20000 : 12000;
+      const beforeValue = input.value;
       fill(input, query, true);
       let picked = false;
+      let pickedText = '';
       const started = Date.now();
       while (Date.now() - started < maxTimeout) {
         if (owner && (owner.cancelled || owner !== current) && !owner.submitted) throw new Error('Antrean dijeda atau direset.');
-        if (destinationLocked() && input.value.trim()) { picked = true; break; }
+        // Mile auto-selects when the API returns exactly 1 result (no dropdown <li> shown).
+        const currentValue = input.value.trim();
+        if (destinationLocked() && currentValue && Q.norm(currentValue) !== Q.norm(query) && currentValue !== beforeValue) {
+          const autoScore = scoreRegionText(currentValue, row);
+          if (autoScore && autoScore.tier <= maxTier) return;
+          if (autoScore && (!deferredCandidate || autoScore.score > deferredCandidate.score)) {
+            deferredCandidate = { query, score: autoScore.score };
+          }
+          break;
+        }
         const options = suggestionOptions(input, { excludedBoxes, regionOnly: true });
         if (options.length) {
-          options[0].click();
-          picked = true;
-          break;
+          const best = bestRegionOption(options, row, maxTier);
+          if (best) {
+            pickedText = optionText(best.el);
+            best.el.click();
+            picked = true;
+            break;
+          }
+          // Record any city-compatible fallback in case all stricter queries fail.
+          const fallback = bestRegionOption(options, row, 3);
+          if (fallback && (!deferredCandidate || fallback.info.score > deferredCandidate.score)) {
+            deferredCandidate = { query, score: fallback.info.score };
+          }
+          // Dropdown already loaded with no acceptable match for this query's tier; move to next query.
+          if (Date.now() - started >= 600 && !suggestionLoading(input, excludedBoxes)) break;
         }
         if (Date.now() - started >= baseTimeout && !suggestionLoading(input, excludedBoxes)) break;
         await sleep(150);
@@ -273,9 +415,10 @@
           if (destinationLocked() && Boolean(input.value.trim())) return true;
           if (Date.now() - lastClick >= 750) {
             const retryOptions = suggestionOptions(input, { excludedBoxes, regionOnly: true });
-            if (retryOptions.length) {
+            const retryBest = bestRegionOption(retryOptions, row, maxTier) || (retryOptions.length ? { el: retryOptions[0] } : null);
+            if (retryBest?.el) {
               lastClick = Date.now();
-              retryOptions[0].click();
+              retryBest.el.click();
             }
           }
           return false;
@@ -283,7 +426,25 @@
         return;
       }
     }
-    throw new Error('Pilihan wilayah tujuan Mile tidak muncul untuk: ' + queries[0]);
+    // If a deferred city-level candidate was seen earlier, use it now rather than stalling.
+    if (deferredCandidate) {
+      fill(input, deferredCandidate.query, true);
+      const started = Date.now();
+      while (Date.now() - started < 5000) {
+        if (owner && (owner.cancelled || owner !== current) && !owner.submitted) throw new Error('Antrean dijeda atau direset.');
+        const currentValue = input.value.trim();
+        if (destinationLocked() && currentValue && Q.norm(currentValue) !== Q.norm(deferredCandidate.query)) return;
+        const options = suggestionOptions(input, { excludedBoxes, regionOnly: true });
+        const best = bestRegionOption(options, row, 3);
+        if (best) {
+          best.el.click();
+          await wait(() => destinationLocked() && Boolean(input.value.trim()), 'kode pos dan kode zona Mile terkunci', 10000, owner);
+          return;
+        }
+        await sleep(150);
+      }
+    }
+    throw new Error('Pilihan wilayah tujuan Mile tidak muncul untuk: ' + queries[0].query);
   }
   function totalCost(dialog) {
     // Label is deliberately required: unrelated amounts must never become the cost limit.
