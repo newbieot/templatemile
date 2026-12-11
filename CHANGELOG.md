@@ -1,5 +1,11 @@
 # Changelog
 
+## v26.73 — Akurasi wilayah luar kota CN23 lengkap + verifikasi AI DeepSeek
+
+- Ekspor **CN23 gabungan.xlsx** untuk tujuan luar Kota Batam mewajibkan `recipient_village`, `recipient_district`, `recipient_city`, `recipient_province`, dan `recipient_postcode` terisi lengkap tanpa kolom kosong.
+- Memperkuat matcher nasional (`postcode-national.js`) dengan normalisasi 248 nama kecamatan ber-kurung (seperti `KUOK`), ekspansi singkatan (`TJG`, `KP`, `INHIL`, `INHU`, `ROHIL`, `ROHUL`, `KUANSING`, `KEPRI`), pemekaran `TUAH MADANI`, peringkat ejaan terdekat (fuzzy Levenshtein) untuk typo label, serta validasi silang hasil AI (`resolveAiRegion`) terhadap database 81.248 baris.
+- Menambahkan verifikasi dan pelengkapan wilayah luar kota otomatis memakai **DeepSeek V4.1 Flash** (fallback `deepseek-v4.1-flash:fenrir`) di akhir proses PDF/Kamera serta otomatis sebelum ekspor bila masih ada baris yang belum lengkap, dengan pengaman anti-halusinasi pindah kota.
+
 ## v26.72 — Fallback DeepSeek V4.1 Flash Fenrir
 
 - PDF, Beta, dan kamera memakai rute CosmosIn `deepseek-v4.1-flash:fenrir` sebagai satu-satunya fallback otomatis setelah `deepseek-v4.1-flash`.

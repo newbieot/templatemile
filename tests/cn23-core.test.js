@@ -130,7 +130,7 @@ async function run() {
   const tr = { dataset: { fileId: 'test-file', rowId: 'test-1' }, querySelector: () => ({ value: '' }) };
   document.querySelectorAll = selector => selector === '#resultTable tbody tr' ? [tr] : [];
   await sandbox.downloadFinalExcel();
-  assert.equal(written.filename, 'Antrean_CN23_Dokumen_RITEL.xlsx');
+  assert.equal(written.filename, 'CN23 gabungan.xlsx');
   assert.deepEqual(written.book.SheetNames, ['CN23_ANTREAN']);
   const sheet = written.book.Sheets.CN23_ANTREAN;
   const headers = Object.keys(sheet.rows[0]);
@@ -175,7 +175,7 @@ async function run() {
   await window.downloadLocalExcel();
   assert.equal(written.book.Sheets.Sheet1.rows[0].destination_data_customer_zip_code, '29414', 'Wilayah Batam yang dipilih petugas tetap dipakai walaupun alamat tidak menyebut desa');
   await window.downloadCn23Excel();
-  assert.equal(written.filename, 'Antrean_CN23_Dokumen_RITEL.xlsx');
+  assert.equal(written.filename, 'CN23 gabungan.xlsx');
   assert.deepEqual(written.book.SheetNames, ['CN23_ANTREAN']);
   const outsideExport = written.book.Sheets.CN23_ANTREAN.rows;
   assert.equal(outsideExport.length, 1);
@@ -243,7 +243,7 @@ async function run() {
   assert.equal(actualExports.length, 2, 'CN23 also exports a default/local Batam group without asking the operator to change destination mode.');
   assert.equal(realSheetJs.utils.sheet_to_json(actualExports[0].book.Sheets.Sheet1)[0].destination_data_customer_zip_code, '29464', 'National Batam matches retain their precise postcode in CN23 mode too.');
   elements.get('destinationMode').value = 'mixed';
-  assert.equal(actualExports[1].filename, 'Antrean_CN23_Dokumen_RITEL.xlsx');
+  assert.equal(actualExports[1].filename, 'CN23 gabungan.xlsx');
   const actualOutsideRows = realSheetJs.utils.sheet_to_json(actualExports[1].book.Sheets.CN23_ANTREAN);
   assert.equal(actualOutsideRows.length, 1);
   assert.equal(actualOutsideRows[0].recipient_name, 'BUDI');
@@ -253,7 +253,7 @@ async function run() {
   assert.equal(actualOutsideRows[0].item_value_idr, 20000);
 
   // Satu klik hanya menulis kelompok yang berisi kiriman, tanpa file kosong.
-  for (const [entry, expectedFilename] of [[actualLocal, 'Upload_MileApp_Ritel.xlsx'], [actualOutside, 'Antrean_CN23_Dokumen_RITEL.xlsx']]) {
+  for (const [entry, expectedFilename] of [[actualLocal, 'Upload_MileApp_Ritel.xlsx'], [actualOutside, 'CN23 gabungan.xlsx']]) {
     actualExports.length = 0;
     core.uploadedFilesManager[0].rows = [entry];
     document.querySelectorAll = selector => selector === '#resultTable tbody tr' ? [makeTr(entry)] : [];
@@ -289,11 +289,10 @@ async function run() {
   assert.equal(inputHandlers.length, 1);
   inputHandlers[0]({ target: addressInput });
   assert.equal(actualOutside.address, 'SUKAMAJU JAKARTA');
-  assert.match(postalCell.outerHTML, /data-postcode-status="matched"/);
-  assert.doesNotMatch(postalCell.outerHTML, /Tujuan perlu diperiksa/);
-  assert.equal(elements.get('pendingRouteCount').textContent, '0');
-  assert.equal(elements.get('cn23RouteCount').textContent, '1');
-  assert.equal(elements.get('exportButton').disabled, false);
+  assert.match(postalCell.outerHTML, /data-postcode-status="needs_review"/);
+  assert.equal(elements.get('pendingRouteCount').textContent, '1');
+  assert.equal(elements.get('cn23RouteCount').textContent, '0');
+  assert.equal(elements.get('exportButton').disabled, true);
   assert.equal(document.activeElement, addressInput, 'Koreksi wilayah tidak mengganti node alamat yang sedang diedit');
   assert.equal(addressInput.selectionStart, 5);
   assert.equal(addressInput.selectionEnd, 5);
@@ -304,7 +303,7 @@ async function run() {
   assert.equal(elements.get('exportButton').disabled, false);
   addressInput.value = 'SUKAMAJU JAKARTA';
   elements.get('resultTable').eventListeners.change[0]({ target: addressInput });
-  assert.equal(elements.get('pendingRouteCount').textContent, '0', 'Perubahan pada blur juga menentukan wilayah otomatis');
+  assert.equal(elements.get('pendingRouteCount').textContent, '1', 'Perubahan pada blur juga memeriksa kelengkapan wilayah');
   console.log('PASS cn23-core: one export, one/two workbooks, no empty or partial exports, duplicate-click protection, preserved routing and presets');
 }
 run().catch(error => { console.error(error); process.exitCode = 1; });

@@ -87,7 +87,7 @@ require('node:test')('OCR catalog, compatible requests and image-only probe', { 
         assert.ok(option.textContent.includes(`Rp${visionModels[index].priceIdr.toLocaleString('id-ID')}/1 jt token`));
         if (index) assert.ok(Number(option.dataset.priceIdr) >= Number(pricedOptions[index - 1].dataset.priceIdr));
       }
-      assert.match(d.querySelector('script[src*="ai-pdf-beta-r2.js"]').src, /\?v=20261211-fenrir-fallback$/);
+      assert.match(d.querySelector('script[src*="ai-pdf-beta-r2.js"]').src, /\?v=20261211-cn23-ai-region$/);
       assert.equal(ai.getConfig().model, defaultModel);
       assert.equal(ai.getConfig().concurrency, page === 'review.html' ? 7 : 5);
       for (const model of catalog) {

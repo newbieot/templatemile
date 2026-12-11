@@ -2328,9 +2328,15 @@ ${clipped}`
         rawLines: cleanedRawLines, bniMode: false
       };
       if (nationalMode) {
-        const postalMatch = core?.getNationalPostcodeMatch?.(row);
+        const postalMatch = core?.getNationalPostcodeMatch?.(row, destinationOptions);
         const matchedCity = String(postalMatch?.selected?.city || '').toUpperCase().replace(/^KOTA\s+/, '').trim();
+        if (postalMatch?.status === 'needs_review') {
+          row.zip = '';
+          row.postcodeSource = printedZip ? 'label' : '';
+        }
         if (postalMatch?.status === 'matched' && matchedCity) {
+          row.zip = postalMatch.postcode;
+          row.postcodeSource = printedZip ? 'label' : 'database';
           row.outsideBatam = matchedCity !== 'BATAM';
           row.outsideBatamReason = row.outsideBatam ? `Tujuan ${postalMatch.selected.city}, ${postalMatch.selected.province} dari database wilayah.` : '';
           if (destinationMode === 'mixed' && matchedCity === 'BATAM') row.p = row.l = row.t = 10;
@@ -3277,8 +3283,15 @@ ${clipped}`
         }
       }
       const partial = failedPages.size > 0 || auditFailedPages.size > 0;
-      setTransferProgress(100, partial ? 'Hasil berhasil disimpan · sebagian foto perlu dicek' : 'Semua respons AI telah diterima');
       mergedRows.sort((a, b) => Number(a.sourcePage || 0) - Number(b.sourcePage || 0));
+      if (isNationalDestinationMode(config.destinationMode) && !cancelled && window.MilePostalNational?.isLoaded?.()) {
+        setProgress(95, 'Verifikasi wilayah luar kota', 'Memverifikasi kelurahan, kecamatan, kabupaten/kota, dan kode pos luar Batam dengan DeepSeek AI…', formatUsage(totalUsage));
+        setTransferProgress(95, 'Verifikasi wilayah luar kota dengan DeepSeek AI…', { waiting: true });
+        try {
+          await verifyNationalRegionsWithAI(mergedRows, { destinationMode: config.destinationMode, verifyAllOutside: true });
+        } catch (_) {}
+      }
+      setTransferProgress(100, partial ? 'Hasil berhasil disimpan · sebagian foto perlu dicek' : 'Semua respons AI telah diterima');
       completedRowCount = mergedRows.length;
       const elapsed = (performance.now() - startedAt) / 1000;
       stopStopwatch(elapsed, mergedRows.length);
@@ -3423,12 +3436,171 @@ ${clipped}`
     checkServerConfiguration();
   }
 
+  const REGION_VERIFY_BATCH_SIZE = 25;
+  const REGION_VERIFY_TIMEOUT_MS = 35000;
+
+  function buildNationalRegionVerificationBody(model, items) {
+    const systemPrompt = [
+      'Kamu adalah validator wilayah administratif resmi Indonesia (Kemendagri & Pos Indonesia) untuk antrean CN23 tujuan luar Kota Batam.',
+      'Tugasmu memverifikasi dan melengkapi 5 kolom untuk setiap kiriman: village (Kelurahan/Desa), district (Kecamatan tanpa tanda kurung/alias lama), city (Kabupaten/Kota tanpa kata KAB./KOTA), province (Provinsi), dan postcode (kode pos 5 digit).',
+      'ATURAN WAJIB:',
+      '1. Tidak boleh ada kolom yang kosong. village, district, city, province, dan postcode (5 digit) WAJIB terisi lengkap dan akurat.',
+      '2. Perbaiki salah ketik atau singkatan pada label alamat (contoh: Bukit Datu -> BUKIT DATUK, Sedamau -> SEDANAU, Pamalak -> PAMAK, Tjg -> TANJUNG, Kp. -> KAMPUNG, Tuahmadani -> TUAH MADANI).',
+      '3. Jika alamat mencantumkan dua nama desa/kelurahan atau nama instansi/sekolah/jalan (contoh: MTSN 1 Bengkalis di Jl. H.R. Subrantas Wonosari Kelemantan), pilih kelurahan/desa yang paling akurat sesuai lokasi resmi penerima dan alamat jalannya.',
+      '4. Jika label belum mencantumkan kelurahan atau memakai wilayah pemekaran baru (misal Tuah Madani Pekanbaru), tentukan kelurahan, kecamatan, dan kode pos 5 digit paling akurat sesuai alamat jalan dan nama instansi penerima di kota/kabupaten tersebut.',
+      '5. Jangan memindahkan city/province ke kota/kabupaten lain yang bertentangan dengan alamat label.',
+      '6. Utamakan nilai resmi dari db_candidates bila cocok. Jika db_current sudah tepat dan lengkap, pertahankan.',
+      '7. Balas HANYA JSON valid tanpa markdown: {"regions":[{"idx":0,"village":"...","district":"...","city":"...","province":"...","postcode":"28711"}]}.'
+    ].join('\n');
+    return {
+      model,
+      messages: [
+        { role: 'system', content: systemPrompt },
+        { role: 'user', content: JSON.stringify({ items }) }
+      ],
+      max_tokens: Math.min(4096, Math.max(800, items.length * 140)),
+      temperature: 0.1
+    };
+  }
+
+  function parseNationalRegionVerification(payload) {
+    const content = extractTextFromResponse(payload, 'openai');
+    if (!content) return [];
+    const cleaned = String(content).replace(/```(?:json)?/gi, '').replace(/```/g, '').trim();
+    let parsed = null;
+    try { parsed = JSON.parse(cleaned); } catch (_) {
+      const balanced = findBalancedJson(cleaned);
+      if (balanced) {
+        try { parsed = JSON.parse(balanced); } catch (_) {}
+      }
+    }
+    if (!parsed || typeof parsed !== 'object') return [];
+    const list = Array.isArray(parsed.regions) ? parsed.regions : (Array.isArray(parsed) ? parsed : []);
+    return list.filter(item => item && typeof item === 'object');
+  }
+
+  async function callNationalRegionProxy(items) {
+    const fetchFn = typeof window.fetch === 'function' ? window.fetch.bind(window) : (typeof fetch === 'function' ? fetch : null);
+    if (!fetchFn) return null;
+    const models = [DEEPSEEK_MODEL, PRIMARY_FALLBACK_MODEL];
+    for (const model of models) {
+      if (cancelled) return null;
+      const controller = typeof AbortController === 'function' ? new AbortController() : null;
+      const timeout = controller ? window.setTimeout(() => controller.abort(), REGION_VERIFY_TIMEOUT_MS) : null;
+      if (controller) activeControllers.add(controller);
+      try {
+        const response = await fetchFn('/api/ai-proxy', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'content-type': 'application/json', accept: 'application/json' },
+          body: JSON.stringify({ body: buildNationalRegionVerificationBody(model, items), requestProfile: 'document' }),
+          ...(controller ? { signal: controller.signal } : {})
+        });
+        if (!response?.ok) continue;
+        const payload = await response.json().catch(() => null);
+        const regions = parseNationalRegionVerification(payload);
+        if (regions.length) return { model, regions };
+      } catch (_) {
+        // Fall back to next model or deterministic local matcher without breaking the workflow.
+      } finally {
+        if (timeout !== null) window.clearTimeout(timeout);
+        if (controller) activeControllers.delete(controller);
+      }
+    }
+    return null;
+  }
+
+  async function verifyNationalRegionsWithAI(rows, options = {}) {
+    const core = window.__mileCore;
+    const national = window.MilePostalNational;
+    const hasFetch = typeof window.fetch === 'function' || typeof fetch === 'function';
+    if (!Array.isArray(rows) || !rows.length || !core?.getNationalPostcodeMatch || !national?.isLoaded?.() || !national?.resolveAiRegion || !hasFetch) {
+      return { attempted: 0, resolved: 0, skipped: true };
+    }
+    const destinationMode = getDestinationMode(options);
+    const destinationOptions = { destinationMode };
+    const verifyAllOutside = options.verifyAllOutside !== false;
+    const targets = [];
+    rows.forEach(row => {
+      if (!row || row.aiExtractionFailed || !String(row.address || '').trim()) return;
+      const match = core.getNationalPostcodeMatch(row, destinationOptions);
+      if (match?.confirmed) return;
+      const isLocalBatam = match?.status === 'matched' && match.selected && window.MilePostalZones?.isLocalBatam?.(match.selected) && !match.defaulted;
+      if (isLocalBatam) return;
+      if (!verifyAllOutside && match?.status !== 'needs_review') return;
+      targets.push({ row, match });
+    });
+    if (!targets.length) return { attempted: 0, resolved: 0, skipped: false };
+
+    let resolved = 0;
+    for (let offset = 0; offset < targets.length; offset += REGION_VERIFY_BATCH_SIZE) {
+      if (cancelled) break;
+      const batch = targets.slice(offset, offset + REGION_VERIFY_BATCH_SIZE);
+      const items = batch.map(({ row, match }, idx) => {
+        const printedZip = row._printedPostcode || (row.postcodeSource === 'label' ? row.zip : '');
+        const candidates = national.getPromptCandidates
+          ? national.getPromptCandidates(row.address, printedZip, { recipientName: row.name, limit: 12 })
+          : [];
+        const current = match?.selected ? {
+          village: match.selected.village || '',
+          district: match.selected.district || '',
+          city: match.selected.city || '',
+          province: match.selected.province || '',
+          postcode: match.selected.postcode || ''
+        } : null;
+        return {
+          idx,
+          nama: String(row.name || '').trim(),
+          alamat: String(row.address || '').trim(),
+          db_status: match?.status || 'unknown',
+          ...(current ? { db_current: current } : {}),
+          ...(candidates.length ? { db_candidates: candidates } : {})
+        };
+      });
+      const result = await callNationalRegionProxy(items);
+      if (!result?.regions?.length) continue;
+      result.regions.forEach(entry => {
+        const idx = Number(entry.idx ?? entry.index);
+        if (!Number.isInteger(idx) || idx < 0 || idx >= batch.length) return;
+        const { row, match } = batch[idx];
+        const validated = national.resolveAiRegion(entry, row.address, { recipientName: row.name });
+        if (!validated || !core.hasCompleteCn23Region?.(validated)) return;
+        // Preserve already-verified database matches unless AI resolves an unresolved row,
+        // refines a fuzzy/ambiguous match, or returns a verified database village in the same city.
+        const currentCity = national.normalize(match?.selected?.city || '');
+        const aiCity = national.normalize(validated.city || '');
+        const canApply = match?.status === 'needs_review' ||
+          match?.fuzzyMatched ||
+          validated.dbMatched ||
+          (!currentCity || currentCity === aiCity);
+        if (!canApply) return;
+        const sourceKey = `${String(row.address || '')}\n${String(row._nationalPostcodeQuery || '')}`;
+        row._aiNationalRegion = {
+          sourceKey,
+          recipientName: String(row.name || ''),
+          selected: validated,
+          model: result.model,
+          at: Date.now()
+        };
+        delete row._nationalPostcodeMatch;
+        row.zip = validated.postcode;
+        row.outsideBatam = validated.city !== 'BATAM';
+        row.postcodeSource = row._printedPostcode ? 'label' : 'database';
+        resolved++;
+      });
+    }
+    return { attempted: targets.length, resolved, skipped: false };
+  }
+
+  window.__mileAiRegionResolver = verifyNationalRegionsWithAI;
+
   window.MileAI = {
     processPDFFile,
     processCameraImages,
     testConnection,
     cancel: cancelProcess,
-    _test: { createOcrProbe, verifyOcrProbe, getDestinationMode, isNationalDestinationMode, prepareDestinationData, ensureBatamCity, normalizeEndpoint, findBalancedJson, parseRows, normalizeRows, buildApiBody, buildJsonRepairBody, buildPrompt, buildVerificationPrompt, extractionTokenLimit, verificationTokenLimit, callViaProxy, callProxyWithRetry, isAutoFallbackEligible, stripRecipientPrefix, stripRecipientMachineCodes, isRecipientMachineCode, stripSubjectLabel, stripOfficialReferenceLabel, compactOfficialReference, isStructuredOfficialReference, normalizeOfficialReference, extractReferenceFromLines, stripCommonArtifacts, splitMixedNameAddress, shouldVerifyChunk, verificationPages, mergeVerifiedRows, recoverCameraPages, normalizeBniReference, isIgnoredBniStandaloneCode, removeIgnoredBniCodesFromAddress, parseBniStructure, extractPrintedZip, classifyOutsideBatam, formatPreciseDuration, formatStopwatch, formatBytes, resolveNetworkProfile, createTaskPool, reviewRowCount, outsideBatamRowCount, getUsage, getConfig, pageDefaultModel, isCameraDirectMode, normalizeCameraImages, prepareCameraBlobsForBatch }
+    verifyNationalRegionsWithAI,
+    _test: { createOcrProbe, verifyOcrProbe, getDestinationMode, isNationalDestinationMode, prepareDestinationData, ensureBatamCity, normalizeEndpoint, findBalancedJson, parseRows, normalizeRows, buildApiBody, buildJsonRepairBody, buildPrompt, buildVerificationPrompt, buildNationalRegionVerificationBody, parseNationalRegionVerification, verifyNationalRegionsWithAI, extractionTokenLimit, verificationTokenLimit, callViaProxy, callProxyWithRetry, isAutoFallbackEligible, stripRecipientPrefix, stripRecipientMachineCodes, isRecipientMachineCode, stripSubjectLabel, stripOfficialReferenceLabel, compactOfficialReference, isStructuredOfficialReference, normalizeOfficialReference, extractReferenceFromLines, stripCommonArtifacts, splitMixedNameAddress, shouldVerifyChunk, verificationPages, mergeVerifiedRows, recoverCameraPages, normalizeBniReference, isIgnoredBniStandaloneCode, removeIgnoredBniCodesFromAddress, parseBniStructure, extractPrintedZip, classifyOutsideBatam, formatPreciseDuration, formatStopwatch, formatBytes, resolveNetworkProfile, createTaskPool, reviewRowCount, outsideBatamRowCount, getUsage, getConfig, pageDefaultModel, isCameraDirectMode, normalizeCameraImages, prepareCameraBlobsForBatch }
   };
 
   document.addEventListener('DOMContentLoaded', bind);

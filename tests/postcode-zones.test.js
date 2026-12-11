@@ -76,7 +76,7 @@ assert.equal(zones.isLocalBatam({ city: 'DELI SERDANG', district: 'GALANG' }), f
       assert.deepEqual(alerts, [], `${file}: export validation`);
       assert.equal(downloads.length, 2, file);
       const local = downloads.find(item => item.filename.startsWith('Upload_'));
-      const cn = downloads.find(item => item.filename.startsWith('Antrean_'));
+      const cn = downloads.find(item => item.filename === 'CN23 gabungan.xlsx');
       assert.deepEqual(local.rows.map(row => row.destination_data_customer_name), ['BATAM', 'GALANG', 'GALANG BARU', 'BATU AJI']);
       assert.deepEqual(cn.rows.map(row => row.recipient_name), ['PECONG', 'BELAKANG PADANG']);
       for (const row of local.rows) {

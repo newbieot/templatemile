@@ -283,7 +283,7 @@
         <div class="summary-item summary-item--outside" id="outsideBatamSummary"><span>Luar Batam</span><strong id="outsideBatamCount">0</strong></div>
         <button type="button" class="summary-item summary-route-filter" id="batamRouteSummary" hidden data-action="filter-shipment-route" data-route="batam" aria-pressed="false"><span>Lokal Batam</span><strong id="batamRouteCount">0</strong></button>
         <button type="button" class="summary-item summary-route-filter" id="cn23RouteSummary" hidden data-action="filter-shipment-route" data-route="cn23" aria-pressed="false"><span>Luar kota / CN23</span><strong id="cn23RouteCount">0</strong></button>
-        <div class="summary-item summary-item--review" id="pendingRouteSummary" hidden><span>Tujuan perlu dicek</span><strong id="pendingRouteCount">0</strong></div>
+        <button type="button" class="summary-item summary-item--review summary-route-filter" id="pendingRouteSummary" hidden data-action="filter-shipment-route" data-route="pending" aria-pressed="false"><span>Tujuan perlu dicek</span><strong id="pendingRouteCount">0</strong></button>
         <div class="summary-item summary-item--review" id="reviewSummary"><span>Perlu Dicek</span><strong id="reviewCount">0</strong></div>
         <div class="workspace-status" id="workspaceStatus"><span class="status-dot"></span>Memeriksa hasil capture…</div>
         <!-- Hidden summary items required by JS -->
@@ -447,9 +447,9 @@
   <!-- Runtime Scripts -->
   <script src="/assets/js/vendor-loader.js?v=20260927-26.00-camera-mobile-gallery" defer></script>
   <script src="/assets/js/postcode-zones.js?v=20261028-ocr-models-1" defer></script>
-  <script src="/assets/js/postcode-national.js?v=20261114-belakang-padang-labels" defer></script>
-  <script src="/assets/js/app-core.js?v=20261119-pn-batam-pkh" defer></script>
-  <script src="/assets/js/ai-pdf-beta-r2.js?v=20261211-fenrir-fallback" defer></script>
+  <script src="/assets/js/postcode-national.js?v=20261211-cn23-ai-region" defer></script>
+  <script src="/assets/js/app-core.js?v=20261211-cn23-ai-region" defer></script>
+  <script src="/assets/js/ai-pdf-beta-r2.js?v=20261211-cn23-ai-region" defer></script>
   <script src="/assets/js/camera-store.js?v=20261006-camera-draft-expiry" defer></script>
   <script src="/assets/js/camera-sync.js?v=20261211-fenrir-fallback" defer></script>
   <script src="/assets/js/camera-import-v2.js?v=20261210-deepseek-default" defer></script>

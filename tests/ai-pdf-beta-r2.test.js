@@ -115,7 +115,7 @@ assert.match(aiRuntimeSource, /const audits = pendingAudits\.filter\(Boolean\)/)
 assert.match(aiRuntimeSource, /const runAudit = createTaskPool\(auditWorkerCount\)/);
 assert.match(aiRuntimeSource, /Promise\.all\(audits\.map\(audit => runAudit/);
 assert.match(betaHtmlSource, /Turbo langsung · DeepSeek 15 halaman × 5 jalur · Default/);
-assert.match(betaHtmlSource, /Secure Gateway · Beta v26\.72/);
+assert.match(betaHtmlSource, /Secure Gateway · Beta v26\.73/);
 assert.match(betaHtmlSource, /<option value="deepseek-v4\.1-flash:fenrir"[^>]*>DeepSeek V4\.1 Flash Fenrir · Fallback otomatis<\/option>/);
 assert.match(betaHtmlSource, /<option value="deepseek-v4\.1-flash" data-price-idr="450" selected>DeepSeek V4\.1 Flash · Rp450\/1 jt token · Default OCR<\/option>/);
 assert.doesNotMatch(betaHtmlSource, /value="gemini-3\.[1567]/);

@@ -23,6 +23,57 @@ function service(fetch) {
   assert.equal(requests, 1, 'Concurrent loads share one request.');
   assert.equal(data.recordCount, 81248, 'Preserve every source record in the shipped dataset.');
   assert.equal(api.isLoaded(), true);
+  for (const [recipientName, address, expected] of [
+    ['KEPALA MTSN 1 BENGKALIS', 'JL. H.R. SUBRANTAS WONOSARI KELEMANTAN BENGKALIS PROVINSI RIAU', ['WONOSARI', 'BENGKALIS', 'BENGKALIS', '28711']],
+    ['KEPALA MAN 3 PEKANBARU', 'JL. HR. SOEBRANTAS TUAHMADANI PEKANBARU PROVINSI RIAU', ['TUAH MADANI', 'TUAH MADANI', 'PEKANBARU', '28298']],
+    ['KEPALA MAN 1 KOTA DUMAI', 'JL. BUKIT DATU DUMAI SELATAN KOTA DUMAI PROVINSI RIAU', ['BUKIT DATUK', 'DUMAI SELATAN', 'DUMAI', '28825']],
+    ['KEPALA MAN 1 SIAK', 'JL. DR. SUTOMO KP.DALAM SIAK SRI INDRAPURA SIAK PROVINSI RIAU', ['KAMPUNG DALAM', 'SIAK', 'SIAK', '28671']],
+    ['KEPALA MAN 1 INHU', 'JL.GERBANG SARI PEMATANG REBA RENGAT BARAT RENGAT INHU RIAU', ['PEMATANG REBA', 'RENGAT BARAT', 'INDRAGIRI HULU', '29351']],
+    ['KEPALA MTSN 1 KAMPAR', 'JL.TRANSAD NO. 07 LERENG LERENG KUOK KAMPAR PROVINSI RIAU', ['LERENG', 'KUOK', 'KAMPAR', '28463']],
+    ['KEPALA MTSN 1 NATUNA', 'JL.PELAJAR SEDAMAU BUNGURAN BARAT NATUNA KEPULAUAN RIAU', ['SEDANAU', 'BUNGURAN BARAT', 'NATUNA', '29782']],
+    ['KEPALA MTSN KARIMUN', 'JL.PENDIDIKAN KM.2 TJG BATU BARAT KUNDUR KARIMUN KEPULAUAN RIAU', ['TANJUNG BATU BARAT', 'KUNDUR', 'KARIMUN', '29662']],
+    ['KEPALA MAN KARIMUN', 'JL.PAYA CINCIN SEI BATI PAMALAK TEBING KARIMUN KEPULAUAN RIAU', ['PAMAK', 'TEBING', 'KARIMUN', '29663']],
+    ['', 'JL KERANJI KUALA TERUSAN PANGKALAN KERINCI BARAT PANGKALAN KERINCI PELALAWAN RIAU', ['PANGKALAN KERINCI BARAT', 'PANGKALAN KERINCI', 'PELALAWAN', '28381']]
+  ]) {
+    const result = api.match(address, '', { requireVillage: true, recipientName });
+    assert.equal(result.status, 'matched', address);
+    const { village, district, city, postcode } = result.selected;
+    assert.deepEqual([village, district, city, postcode], expected, address);
+  }
+  for (const address of ['KOTA DUMAI', 'KEC. KATEMAN, INHIL 29255', 'KUOK KAMPAR', 'GEDUNG KARET TENGSIN PLAZA, JAKARTA PUSAT']) {
+    const result = api.match(address, '', { requireVillage: true });
+    assert.equal(result.status, 'needs_review', address);
+    assert.equal(result.selected, null, address);
+  }
+  assert.equal(api.match('KEC. DUMAI SELATAN, KOTA DUMAI', '28825', { requireVillage: true }).status, 'needs_review', 'A shared postcode cannot pick a village');
+  assert.equal(api.match('JAKARTA PUSAT 10220', '', { requireVillage: true }).selected.village, 'KARET TENGSIN');
+  assert.equal(api.match('KEL. BUKIT DATUK, KEC. DUMAI TIMUR, KOTA DUMAI', '', { requireVillage: true }).status, 'needs_review');
+  assert.equal(api.match('KEC. DUMAI SELATAN, KOTA DUMAI', '28826', { requireVillage: true }).selected.village, 'BUKIT TIMAH');
+  for (const [address, expected] of [
+    ['JL. BUKIT DATU DUMAI SELATAN KOTA DUMAI PROVINSI RIAU', ['BUKIT DATUK', 'DUMAI SELATAN', 'DUMAI', '28825']],
+    ['JL. ARIFIN AHMAD KM. 22 PEINTUNG MEDANG KAMPAI DUMAI RIAU', ['PELINTUNG', 'MEDANG KAMPAI', 'DUMAI', '28825']],
+    ['JL. LINTAS SUMATERA DESA SUNGAI KUMAGO TAMBUSAI ROHUL RIAU', ['SUNGAI KUMANGO', 'TAMBUSAI', 'ROKAN HULU', '28558']],
+    ['JL. H. ADAM MALIK BANDARSOYAB BUNGURAN TIMUR NATUNA KEPRI', ['BANDARSYAH', 'BUNGURAN TIMUR', 'NATUNA', '29783']]
+  ]) {
+    const fuzzy = api.match(address, '', { requireVillage: true });
+    assert.equal(fuzzy.status, 'needs_review', address);
+    assert.deepEqual([fuzzy.candidates[0].village, fuzzy.candidates[0].district, fuzzy.candidates[0].city, fuzzy.candidates[0].postcode], expected, address);
+  }
+  const aiSnap = api.resolveAiRegion({ village: 'Kel. Bukit Datuk', district: 'Kec. Dumai Selatan', city: 'Kota Dumai', province: 'Riau', postcode: '99999' }, 'JL. BUKIT DATU DUMAI SELATAN KOTA DUMAI');
+  assert.equal(aiSnap.village, 'BUKIT DATUK');
+  assert.equal(aiSnap.district, 'DUMAI SELATAN');
+  assert.equal(aiSnap.postcode, '28825', 'Official DB postcode wins when village matches DB');
+  assert.equal(aiSnap.dbMatched, true);
+  const aiNewSplit = api.resolveAiRegion({ village: 'BINAWIDYA', district: 'BINAWIDYA', city: 'PEKANBARU', province: 'RIAU', postcode: '28294' }, 'JL. HR. SOEBRANTAS BINAWIDYA PEKANBARU RIAU');
+  assert.equal(aiNewSplit.village, 'BINAWIDYA');
+  assert.equal(aiNewSplit.district, 'BINAWIDYA');
+  assert.equal(aiNewSplit.city, 'PEKANBARU');
+  assert.equal(aiNewSplit.postcode, '28294');
+  assert.equal(aiNewSplit.aiVerified, true);
+  const aiHallucinatedCity = api.resolveAiRegion({ village: 'MENTENG', district: 'MENTENG', city: 'JAKARTA PUSAT', province: 'DKI JAKARTA', postcode: '10310' }, 'JL. BUKIT DATU DUMAI SELATAN KOTA DUMAI');
+  assert.equal(aiHallucinatedCity, null, 'AI must not move a clearly labeled Dumai address to Jakarta');
+  assert.equal(api.match('DESA KELEMANTAN, KEC. BENGKALIS, KAB. BENGKALIS', '', { requireVillage: true,
+    recipientName: 'KEPALA MTSN 1 BENGKALIS' }).selected.village, 'KELEMANTAN', 'The school name alone does not replace the label');
   for (const address of [
     'ARTHA INDAH BATU AJI BLOK K NO 19 DI TEMPAT',
     'ARTHA INDAH BATUAJI BLOK K NO 19',

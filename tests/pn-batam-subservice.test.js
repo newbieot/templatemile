@@ -103,7 +103,7 @@ const postcodes = require('../assets/data/postcodes-indonesia.json');
       assert.equal(downloads[2].rows[0].service_code, 'PE');
       assert.equal(downloads[2].rows[0].connote_sub_service_code, '914556');
 
-      assert.ok(d.querySelector('script[src*="/app-core.js?"]').src.endsWith('v=20261119-pn-batam-pkh'));
+      assert.ok(d.querySelector('script[src*="/app-core.js?"]').src.endsWith('v=20261211-cn23-ai-region'));
     } finally { w.close(); }
   }
   console.log('PASS PN Batam: PKH only, old batches, mixed Excel export, other corporate services, and cache versions on app/beta/review');

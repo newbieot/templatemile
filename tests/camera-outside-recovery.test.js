@@ -13,6 +13,7 @@ const pause = () => new Promise(resolve => setTimeout(resolve, 20));
     const w = dom.window;
     try {
       const errors = [];
+      const alerts = [];
       w.addEventListener('error', event => errors.push(event.error));
       w.HTMLElement.prototype.scrollIntoView = function () {};
       w.HTMLCanvasElement.prototype.getContext = () => ({ measureText: text => ({ width: String(text).length * 8 }) });
@@ -29,6 +30,7 @@ const pause = () => new Promise(resolve => setTimeout(resolve, 20));
       w.eval(read('assets/js/postcode-national.js'));
       w.eval(read('assets/js/app-core.js'));
       w.eval(read('assets/js/ui.js'));
+      w.alert = message => alerts.push(message);
       await pause(); // Real DOMContentLoaded binds the recovery button.
       const addresses = ['JL. PENDIDIKAN PULAU KIJANG INHIL-RIAU.', 'SUNGAI GUNTUNG KATEMAN INHIL RIAU', 'PULAU KIJANG RIAU', 'BELIAN BATAM KOTA BATAM KEPRI'];
       const rows = addresses.map((address, index) => ({
@@ -40,13 +42,21 @@ const pause = () => new Promise(resolve => setTimeout(resolve, 20));
       assert.equal(get('outsideBatamAlert').hidden, false, page);
       assert.doesNotMatch(get('outsideBatamActionHint').textContent, /Hapus baris|wajib diperbaiki/);
       get('useMixedDestinationButton').click();
-      for (let attempt = 0; attempt < 50 && get('resultTable').querySelectorAll('[data-postcode-status="matched"]').length < 4; attempt++) await pause();
+      for (let attempt = 0; attempt < 50 && !get('resultTable').querySelector('.national-postcode-choice'); attempt++) await pause();
       assert.equal(get('destinationMode').value, 'mixed');
       assert.equal(w.__mileCore.uploadedFilesManager[0].rows.length, 4, 'All captures are retained');
       assert.deepEqual(Array.from(rows, row => row.address), addresses, 'Recovery never invents Batam or changes the label');
       assert.equal(get('outsideBatamAlert').hidden, true);
       assert.equal(get('resultTable').querySelectorAll('[data-outside-batam-pending="true"]').length, 0);
-      assert.equal(get('resultTable').querySelectorAll('[data-postcode-status="matched"]').length, 4);
+      assert.equal(get('resultTable').querySelectorAll('[data-postcode-status="matched"]').length, 3);
+      assert.equal(get('pendingRouteCount').textContent, '1');
+      await w.downloadFinalExcel();
+      assert.equal(exports.length, 0, 'An ambiguous village blocks both downloads');
+      assert.match(alerts.at(-1) || get('toastRegion')?.textContent || '', /Wilayah tujuan 1 kiriman perlu dicek/);
+      const choice = get('resultTable').querySelector('.national-postcode-choice');
+      choice.value = [...choice.options].find(option => option.textContent.includes('TAGARAJA')).value;
+      choice.dispatchEvent(new w.Event('change', { bubbles: true }));
+      await pause();
       assert.equal(get('resultTable').querySelectorAll('.national-postcode-query, .national-postcode-choice').length, 0, 'Matched addresses need no manual region search');
       assert.deepEqual(Array.from(rows, row => row.zip), ['29273', '29255', '29273', '29464']);
       assert.equal(get('batamRouteCount').textContent, '1');
@@ -60,20 +70,22 @@ const pause = () => new Promise(resolve => setTimeout(resolve, 20));
       const queue = w.XLSX.utils.sheet_to_json(national.workbook.Sheets.CN23_ANTREAN);
       assert.equal(queue.length, 3);
       const Q=require('../extensions/mile-cn23/queue.js');assert.equal(Q.validateRows(queue).length,3);
-      assert.equal(queue[1].recipient_village,'');assert.equal(queue[1].recipient_region_scope,'DISTRICT POSTCODE');assert.equal(queue[1].recipient_postcode,'29255');
+      assert.equal(queue[1].recipient_village, 'TAGARAJA (TEGARAJA)');
+      assert.equal(queue[1].recipient_region_scope, 'VILLAGE');
+      assert.equal(queue[1].recipient_postcode, '29255');
       assert.equal(queue[0].recipient_village, 'PULAU KIJANG');
       assert.equal(queue[0].recipient_district, 'RETEH');
       assert.equal(queue[0].recipient_postcode, '29273');
-      // Missing city/province uses the configured default without changing or removing the label.
+      // An incomplete address previously identified as outside Batam stays in review.
       const editor = get('resultTable').querySelector('.val-address');
       editor.value = 'SUKAMAJU';
       editor.dispatchEvent(new w.Event('input', { bubbles: true }));
       await pause();
-      assert.equal(rows[0].zip, '29411');
+      assert.equal(rows[0].zip, '');
       assert.equal(get('resultTable').querySelector('.national-postcode-choice'), null);
-      assert.match(get('resultTable').querySelector('.national-postcode-review').textContent, /Default Batam: 29411/);
-      assert.equal(get('pendingRouteCount').textContent, '0');
-      assert.equal(get('batamRouteCount').textContent, '2');
+      assert.match(get('resultTable').querySelector('.national-postcode-review').textContent, /Wilayah belum pasti/);
+      assert.equal(get('pendingRouteCount').textContent, '1');
+      assert.equal(get('batamRouteCount').textContent, '1');
       assert.equal(rows.length, 4);
       assert.equal(errors.length, 0, errors.map(String).join('\n'));
     } finally { dom.window.close(); }

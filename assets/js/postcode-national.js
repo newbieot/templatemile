@@ -2,7 +2,26 @@
   'use strict';
   const DATA_URL = '/assets/data/postcodes-indonesia.json?v=20261001-cn23-4';
   const MAX_CANDIDATES = 100;
-  const MATCHER_VERSION = '20261114-belakang-padang-labels';
+  const MATCHER_VERSION = '20261211-cn23-ai-region';
+  // The national snapshot predates the Tampan split. Tuah Madani is 14.71.13.1004.
+  // https://pos.hanifmu.com/kecamatan/14.71.13
+  const REGION_ADDITIONS = [['28298', 'TUAH MADANI', 'TUAH MADANI', 'PEKANBARU', 'RIAU']];
+  const VILLAGE_ALIASES = {
+    'NATUNA|BUNGURAN BARAT|SEDANAU': ['SEDAMAU'],
+    'KARIMUN|TEBING|PAMAK': ['PAMALAK']
+  };
+  // Match the recipient and its street/locality together. A school name alone
+  // does not establish the destination of a different label or campus.
+  const VERIFIED_RECIPIENTS = [
+    // https://www.mtsn1bks.sch.id/p/tentang-kami.html
+    [/^MTSN 1 BENGKALIS$/, /\b(?:SUBRANTAS|SOEBRANTAS) WONOSARI\b/, 'WONOSARI', 'BENGKALIS', 'BENGKALIS'],
+    // https://referensi.data.kemendikdasmen.go.id/pendidikan/npsn/69995182
+    [/^MAN 3 PEKANBARU$/, /\b(?:SUBRANTAS|SOEBRANTAS) TUAH ?MADANI\b/, 'TUAH MADANI', 'TUAH MADANI', 'PEKANBARU'],
+    // https://referensi.data.kemendikdasmen.go.id/pendidikan/npsn/10498803
+    [/^MAN 1 (?:KOTA )?DUMAI$/, /\b(?:JL|JLN|JALAN) BUKIT DATUK?\b/, 'BUKIT DATUK', 'DUMAI SELATAN', 'DUMAI'],
+    // https://referensi.data.kemendikdasmen.go.id/pendidikan/npsn/10498755
+    [/^MAN 1 KAMPAR$/, /\bRAHMAN SAMAD KUOK\b/, 'KUOK', 'KUOK', 'KAMPAR']
+  ];
   // Gazetteer entries require a complete place name and a verified parent
   // chain. The postcode always comes from the existing national database.
   // https://mediacenter.batam.go.id/2023/04/12/jefridin-ajak-masyarakat-terus-dukung-pembangunan-batam/
@@ -33,6 +52,97 @@
   function normalize(value) {
     return String(value || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
       .toUpperCase().replace(/[^A-Z0-9]+/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+
+  function cleanDistrictName(sourceDistrict) {
+    const cleaned = String(sourceDistrict || '').replace(/\s*\([^)]*\)\s*/g, ' ').replace(/\s+/g, ' ').trim();
+    return cleaned || String(sourceDistrict || '').trim();
+  }
+
+  function editDistance(a, b, maxDist = 2) {
+    if (a === b) return 0;
+    const lenA = a.length, lenB = b.length;
+    if (Math.abs(lenA - lenB) > maxDist) return maxDist + 1;
+    let prev = new Array(lenB + 1);
+    let curr = new Array(lenB + 1);
+    for (let j = 0; j <= lenB; j++) prev[j] = j;
+    for (let i = 1; i <= lenA; i++) {
+      curr[0] = i;
+      let rowMin = curr[0];
+      const chA = a.charCodeAt(i - 1);
+      for (let j = 1; j <= lenB; j++) {
+        const cost = chA === b.charCodeAt(j - 1) ? 0 : 1;
+        const val = Math.min(prev[j] + 1, curr[j - 1] + 1, prev[j - 1] + cost);
+        curr[j] = val;
+        if (val < rowMin) rowMin = val;
+      }
+      if (rowMin > maxDist) return maxDist + 1;
+      const tmp = prev; prev = curr; curr = tmp;
+    }
+    return prev[lenB];
+  }
+
+  const FUZZY_STOPWORDS = new Set([
+    'JL', 'JLN', 'JALAN', 'NO', 'NOMOR', 'KM', 'RT', 'RW', 'BLOK', 'BLK', 'GG', 'GANG',
+    'KEL', 'KELURAHAN', 'DESA', 'DS', 'KEC', 'KECAMATAN', 'KAB', 'KABUPATEN', 'KOTA',
+    'PROV', 'PROVINSI', 'INDONESIA', 'KEPALA', 'SEKOLAH', 'GEDUNG', 'PERUM', 'PERUMAHAN', 'KOMP', 'KOMPLEK'
+  ]);
+
+  function fuzzyMatchVillageCandidates(queryText, candidates) {
+    if (!candidates.length || candidates.length > 250) return [];
+    const tokens = normalize(queryText).split(' ')
+      .filter(token => token.length >= 2 && !/^\d+$/.test(token) && !FUZZY_STOPWORDS.has(token));
+    if (!tokens.length) return [];
+    const seen = new Set();
+    const scored = [];
+    for (const candidate of candidates) {
+      if (seen.has(candidate.id)) continue;
+      seen.add(candidate.id);
+      const names = [...new Set(aliases(candidate.village))];
+      let best = null;
+      for (const alias of names) {
+        if (alias.length < 4 || /^\d+$/.test(alias)) continue;
+        const wordCount = alias.split(' ').length;
+        const ngrams = [];
+        for (let i = 0; i + wordCount <= tokens.length; i++) {
+          ngrams.push(tokens.slice(i, i + wordCount).join(' '));
+        }
+        if (wordCount >= 2) {
+          const joinedAlias = alias.replace(/ /g, '');
+          tokens.forEach(token => { if (token.length >= 5) ngrams.push(token); });
+          for (const ngram of ngrams) {
+            if (!ngram.includes(' ') && ngram[0] === joinedAlias[0]) {
+              const maxDist = joinedAlias.length >= 8 ? 2 : 1;
+              const d = editDistance(ngram, joinedAlias, maxDist);
+              const sim = 1 - d / Math.max(ngram.length, joinedAlias.length);
+              if (d <= maxDist && sim >= 0.72) {
+                if (!best || d < best.d || (d === best.d && sim > best.sim)) best = { d, sim, len: joinedAlias.length };
+              }
+            }
+          }
+        }
+        for (const ngram of ngrams) {
+          if (wordCount >= 2 && !ngram.includes(' ')) continue;
+          if (ngram[0] !== alias[0]) continue;
+          const prefix4 = alias.length >= 5 && ngram.length >= 5 && ngram.slice(0, 4) === alias.slice(0, 4);
+          const maxDist = alias.length >= 8 || prefix4 ? 2 : alias.length >= 5 ? 1 : 0;
+          if (!maxDist) continue;
+          const d = editDistance(ngram, alias, maxDist);
+          const sim = 1 - d / Math.max(ngram.length, alias.length);
+          const minSim = prefix4 ? 0.68 : 0.72;
+          if (d <= maxDist && sim >= minSim) {
+            if (!best || d < best.d || (d === best.d && sim > best.sim)) best = { d, sim, len: alias.length };
+          }
+        }
+      }
+      if (best) scored.push({ candidate, ...best });
+    }
+    if (!scored.length) return [];
+    scored.sort((a, b) => a.d - b.d || b.sim - a.sim || b.len - a.len);
+    const top = scored[0];
+    const tied = scored.filter(item => item.d === top.d && Math.abs(item.sim - top.sim) < 0.03);
+    const uniqueVillages = new Set(tied.map(item => `${item.candidate.village}|${item.candidate.district}|${item.candidate.city}`));
+    return uniqueVillages.size === 1 ? [top.candidate] : [];
   }
 
   function aliases(value) {
@@ -83,11 +193,8 @@
       }))];
     }
     const unique = new Set();
-    data.rows.forEach((row, sourceIndex) => {
-      const [postcode, village, districtId, cityId, provinceId] = row;
-      const district = districts[districtId];
-      const city = cities[cityId];
-      const province = provinces[provinceId];
+    function addRecord([postcode, village, sourceDistrict, city, province], sourceIndex) {
+      const district = cleanDistrictName(sourceDistrict);
       if (!/^\d{5}$/.test(postcode) || ![village, district, city, province].every(v => typeof v === 'string' && v.trim())) {
         throw new Error('Ada baris database kode pos yang tidak valid.');
       }
@@ -99,6 +206,13 @@
         label: `${district} — ${village} — ${city}, ${province} (${postcode})`
       };
       const fields = [lowerAliases(village), lowerAliases(district), aliases(city), aliases(province)];
+      if (district !== sourceDistrict) {
+        for (const hit of String(sourceDistrict || '').matchAll(/\(([^)]+)\)/g)) {
+          const parenAlias = normalize(hit[1]);
+          if (parenAlias.length >= 4 && !/^(?:\d+|[IVX]{1,8})$/.test(parenAlias)) fields[1].push(parenAlias);
+        }
+      }
+      fields[0].push(...(VILLAGE_ALIASES[`${city}|${district}|${village}`] || []));
       VERIFIED_PLACES.filter(place => [village, district, city, province].every((name, field) =>
         name === [place.village, place.district, place.city, place.province][field]))
         .forEach(place => fields[0].push(...place.names.flatMap(lowerAliases)));
@@ -120,7 +234,11 @@
       }
       if (!nextPostcodes.has(postcode)) nextPostcodes.set(postcode, []);
       nextPostcodes.get(postcode).push(index);
+    }
+    data.rows.forEach(([postcode, village, district, city, province], index) => {
+      addRecord([postcode, village, districts[district], cities[city], provinces[province]], index);
     });
+    REGION_ADDITIONS.forEach((row, index) => addRecord(row, data.rows.length + index));
     records = nextRecords;
     tokenIndex = nextTokens;
     postcodeIndex = nextPostcodes;
@@ -232,14 +350,16 @@
     return automaticRouting(matches, context);
   }
 
-  function match(address, postcode = '') {
+  function match(address, postcode = '', { requireVillage = false, recipientName = '' } = {}) {
     if (!loaded) return outcome('unavailable', [], 'Database kode pos nasional belum dimuat.');
     // Expand common administrative abbreviations without changing the label text.
     const expand = value => normalize(value).replace(/\bINHIL\b/g, 'INDRAGIRI HILIR')
-      .replace(/\bINHU\b/g, 'INDRAGIRI HULU').replace(/\bKEPRI\b/g, 'KEPULAUAN RIAU')
+      .replace(/\bINHU\b/g, 'INDRAGIRI HULU').replace(/\bROHIL\b/g, 'ROKAN HILIR')
+      .replace(/\bROHUL\b/g, 'ROKAN HULU').replace(/\bKUANSING\b/g, 'KUANTAN SINGINGI')
+      .replace(/\bKEPRI\b/g, 'KEPULAUAN RIAU')
       .replace(/\bJAKPUS\b/g, 'JAKARTA PUSAT').replace(/\bJAKSEL\b/g, 'JAKARTA SELATAN')
       .replace(/\bJAKBAR\b/g, 'JAKARTA BARAT').replace(/\bJAKTIM\b/g, 'JAKARTA TIMUR')
-      .replace(/\bJAKUT\b/g, 'JAKARTA UTARA');
+      .replace(/\bJAKUT\b/g, 'JAKARTA UTARA').replace(/\bTJG\b/g, 'TANJUNG').replace(/\bKP\b/g, 'KAMPUNG');
     const text = expand(address);
     const padded = ` ${text} `;
     const explicit = String(postcode || '').trim();
@@ -416,6 +536,7 @@
       }
     }
     const cityKnown = geographic.some(item => item.positions[2] >= 0);
+    const destinationGeography = geographic;
     for (const [field, position] of explicitPositions.entries()) {
       if (position < 0) continue;
       const compatible = geographic.filter(item => item.positions[field] === position);
@@ -423,6 +544,72 @@
       // discarded. Still evaluate a compatible printed postcode afterwards.
       if (!compatible.length) continue;
       geographic = compatible;
+    }
+    if (requireVillage) {
+      const byIndex = items => items.map(item => records[item.index].candidate);
+      const review = candidates => outcome('needs_review', candidates,
+        'Wilayah belum pasti. Pilih wilayah yang sesuai atau lengkapi desa/kelurahan, kecamatan, dan kabupaten/kota pada alamat.');
+      const conflictingLocalities = explicitPositions.slice(0, 2).some((position, field) => position >= 0 &&
+        destinationGeography.some(item => item.positions[field] === position) && !geographic.some(item => item.positions[field] === position));
+      if (conflictingLocalities) return review([]);
+      const named = normalize(recipientName).replace(/^KEPALA /, '');
+      const verified = VERIFIED_RECIPIENTS.find(([name, street]) => name.test(named) && street.test(text));
+      const explicitlyVillage = item => markers[0].test(padded.slice(0, item.positions[0]));
+      // An isolated occurrence at the same position as its district/city
+      // can name either level. A second occurrence or a marker fixes its role.
+      const villages = geographic.filter(item => item.positions[0] >= 0 && (
+        explicitlyVillage(item) || !item.positions.slice(1).includes(item.positions[0]) ||
+        padded.indexOf(` ${item.matchedAliases[0]} `) < item.positions[0]
+      ));
+      if (verified) {
+        const [, , village, district, city] = verified;
+        const trusted = records.filter(({ candidate }) => candidate.village === village && candidate.district === district && candidate.city === city)
+          .map(({ candidate }) => candidate);
+        const sameDestination = !cityKnown || geographic.some(item => records[item.index].candidate.city === city);
+        if (trusted.length === 1 && sameDestination && explicitPositions[0] < 0 && explicitPositions[1] < 0) {
+          return { ...outcome('matched', trusted), verifiedRecipient: true };
+        }
+      }
+      const withDistrict = villages.filter(item => item.positions[1] >= 0);
+      let strongest = withDistrict.length ? withDistrict : villages;
+      // A label can name an earlier hamlet or road before the administrative
+      // village. Within the same named district, use the village immediately
+      // before that district when the label lists areas from inside out.
+      const districtPosition = strongest[0]?.positions[1];
+      const first = strongest.length ? records[strongest[0].index].candidate : null;
+      if (strongest.length > 1 && strongest.every(item => {
+        const region = records[item.index].candidate;
+        return item.positions[0] < districtPosition && item.positions[1] === districtPosition &&
+          region.district === first.district && region.city === first.city && region.province === first.province;
+      })) {
+        const lastVillage = strongest.reduce((last, item) => Math.max(last, item.positions[0]), -1);
+        strongest = strongest.filter(item => item.positions[0] === lastVillage);
+      }
+      const postalRows = (postcodeIndex.get(hint) || []).map(index => records[index].candidate);
+      const candidates = byIndex(strongest);
+      const postalMatches = candidates.filter(item => item.postcode === hint);
+      const possible = postalMatches.length ? postalMatches : candidates;
+      if (possible.length === 1 && (cityKnown || withDistrict.length || postalMatches.length ||
+        strongest.some(explicitlyVillage) || strongest.some(hasStrongLower))) return outcome('matched', possible);
+      const districtRows = geographic.filter(item => item.positions[1] >= 0);
+      const boundary = byIndex(districtRows.length ? districtRows : geographic);
+      const withinBoundary = tail >= 0 || districtRows.length ? new Set(boundary.map(item => item.id)) : null;
+      const compatiblePostal = postalRows.filter(item => !withinBoundary || withinBoundary.has(item.id));
+      // A postcode can supply the full region when it identifies just one
+      // record consistent with the rest of the address.
+      if (!possible.length && compatiblePostal.length === 1) return outcome('matched', compatiblePostal);
+      // Offer a likely spelling when the address already identifies a city or
+      // district. A similar street or building name is insufficient to auto-fill.
+      if (!possible.length && (districtRows.length || cityKnown)) {
+        const fuzzyPool = districtRows.length ? byIndex(districtRows) : boundary;
+        const cutPos = districtRows.length
+          ? Math.min(...districtRows.map(item => item.positions[1]).filter(pos => pos >= 0))
+          : (tail >= 0 ? tail : padded.length);
+        const querySlice = cutPos > 0 ? padded.slice(0, cutPos).trim() : text;
+        const fuzzyMatched = fuzzyMatchVillageCandidates(querySlice, fuzzyPool);
+        if (fuzzyMatched.length === 1) return review([...fuzzyMatched, ...fuzzyPool.filter(item => item.id !== fuzzyMatched[0].id)]);
+      }
+      return review(possible.length ? possible : compatiblePostal.length ? compatiblePostal : boundary);
     }
     // Within the boundary, an explicit kelurahan/kecamatan or two independent
     // lower-area names are strong evidence. An isolated word in a building or
@@ -477,7 +664,110 @@
     return withAddressDefault(resolveCandidates(candidates, { cityKnown, lowerKnown, postalHint: Boolean(hint) }));
   }
 
-  const api = { load, match, isLoaded: () => loaded, normalize, dataUrl: DATA_URL, matcherVersion: MATCHER_VERSION };
+  function stripAdminPrefix(value, pattern) {
+    return normalize(value).replace(pattern, '').replace(/\s+/g, ' ').trim();
+  }
+
+  function resolveAiRegion(aiRegion, address = '', { recipientName = '' } = {}) {
+    if (!loaded || !aiRegion || typeof aiRegion !== 'object') return null;
+    const village = stripAdminPrefix(aiRegion.village || aiRegion.kelurahan || aiRegion.desa, /^(?:KELURAHAN|KEL|DESA|DS)\s+/);
+    const district = stripAdminPrefix(cleanDistrictName(aiRegion.district || aiRegion.kecamatan), /^(?:KECAMATAN|KEC)\s+/);
+    const city = stripAdminPrefix(aiRegion.city || aiRegion.kabupaten || aiRegion.kota, /^(?:KABUPATEN|KAB|KOTA)\s+/);
+    const province = stripAdminPrefix(aiRegion.province || aiRegion.provinsi, /^(?:PROVINSI|PROV)\s+/);
+    const rawPostcode = String(aiRegion.postcode || aiRegion.kode_pos || '').replace(/\D/g, '');
+    const postcode = /^\d{5}$/.test(rawPostcode) ? rawPostcode : '';
+    if (!village || !district || !city || !province) return null;
+    if (/PERLU[\s._-]*(?:DI[\s._-]*)?CEK/i.test(`${village} ${district} ${city} ${province}`)) return null;
+
+    // Guard against AI drifting to a different city than an explicit label city.
+    const baseMatch = address ? match(address, '', { recipientName }) : null;
+    const labelCity = baseMatch?.selected?.city && !baseMatch.defaulted ? normalize(baseMatch.selected.city) : '';
+    if (labelCity && labelCity.replace(/ /g, '') !== city.replace(/ /g, '') &&
+      !labelCity.includes(city) && !city.includes(labelCity)) {
+      return null;
+    }
+
+    const cityNoSpace = city.replace(/ /g, '');
+    const districtNoSpace = district.replace(/ /g, '');
+    const villageNoSpace = village.replace(/ /g, '');
+
+    const cityMatches = records.filter(({ candidate, fields }) =>
+      fields[2].some(alias => alias === city || alias.replace(/ /g, '') === cityNoSpace) ||
+      normalize(candidate.city).replace(/ /g, '') === cityNoSpace
+    );
+    if (!cityMatches.length) return null;
+
+    const districtMatches = cityMatches.filter(({ candidate, fields }) =>
+      fields[1].some(alias => alias === district || alias.replace(/ /g, '') === districtNoSpace) ||
+      normalize(candidate.district).replace(/ /g, '') === districtNoSpace
+    );
+    const exactInDistrict = districtMatches.filter(({ candidate, fields }) =>
+      fields[0].some(alias => alias === village || alias.replace(/ /g, '') === villageNoSpace) ||
+      normalize(candidate.village).replace(/ /g, '') === villageNoSpace
+    );
+    if (exactInDistrict.length) {
+      const picked = (postcode && exactInDistrict.find(item => item.candidate.postcode === postcode)) || exactInDistrict[0];
+      return { ...picked.candidate, aiVerified: true, dbMatched: true };
+    }
+    const exactInCity = cityMatches.filter(({ candidate, fields }) =>
+      fields[0].some(alias => alias === village || alias.replace(/ /g, '') === villageNoSpace) ||
+      normalize(candidate.village).replace(/ /g, '') === villageNoSpace
+    );
+    if (exactInCity.length === 1) {
+      return { ...exactInCity[0].candidate, aiVerified: true, dbMatched: true };
+    }
+    if (districtMatches.length) {
+      const fuzzy = fuzzyMatchVillageCandidates(village, districtMatches.map(item => item.candidate));
+      if (fuzzy.length === 1) return { ...fuzzy[0], aiVerified: true, dbMatched: true };
+    }
+
+    // Allow verified post-snapshot administrative splits (e.g. new kecamatans/kelurahans)
+    // within a real Indonesian city from the database when all 5 fields are complete.
+    const canonicalCity = cityMatches[0].candidate.city;
+    const canonicalProvince = cityMatches[0].candidate.province;
+    const fallbackPostcode = postcode ||
+      districtMatches[0]?.candidate?.postcode ||
+      cityDefault(cityMatches.map(item => item.candidate))?.postcode || '';
+    if (!/^\d{5}$/.test(fallbackPostcode)) return null;
+    return {
+      id: `ai-${normalize(canonicalCity).replace(/ /g, '-')}-${districtNoSpace}-${villageNoSpace}`,
+      postcode: fallbackPostcode,
+      village,
+      district,
+      city: canonicalCity,
+      province: canonicalProvince,
+      label: `${district} — ${village} — ${canonicalCity}, ${canonicalProvince} (${fallbackPostcode})`,
+      aiVerified: true,
+      dbMatched: false
+    };
+  }
+
+  function getPromptCandidates(address, postcode = '', { recipientName = '', limit = 15 } = {}) {
+    if (!loaded) return [];
+    const strict = match(address, postcode, { requireVillage: true, recipientName });
+    const list = [];
+    const seen = new Set();
+    const push = candidate => {
+      if (!candidate || !candidate.village || !candidate.district || !candidate.city) return;
+      const key = `${candidate.village}|${candidate.district}|${candidate.city}|${candidate.postcode}`;
+      if (seen.has(key)) return;
+      seen.add(key);
+      list.push(key);
+    };
+    if (strict.selected) push(strict.selected);
+    (strict.candidates || []).forEach(push);
+    if (strict.selected && list.length < limit) {
+      // Include sibling villages in the same district so AI can disambiguate
+      // addresses that mention two villages or a street in a neighboring village.
+      records.forEach(({ candidate }) => {
+        if (list.length >= limit) return;
+        if (candidate.city === strict.selected.city && candidate.district === strict.selected.district) push(candidate);
+      });
+    }
+    return list.slice(0, limit);
+  }
+
+  const api = { load, match, resolveAiRegion, getPromptCandidates, isLoaded: () => loaded, normalize, dataUrl: DATA_URL, matcherVersion: MATCHER_VERSION };
   root.MilePostalNational = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -181,9 +181,9 @@ const normalized = (address, options = {}) => ai.normalizeRows([{
   assert.match(ai.buildPrompt(1, 1, { destinationMode: 'mixed' }), /nama perumahan.*wilayah administratif/);
   assert.match(ai.buildVerificationPrompt(1, 1, [], { destinationMode: 'mixed' }), /THP II adalah tahap/);
   const realAmbiguous = normalized('JL MERDEKA, SUKAMAJU', { destinationMode: 'cn23' });
-  assert.equal(realAmbiguous.zip, '29411');
-  assert.equal(sandbox.__mileCore.getNationalPostcodeMatch(realAmbiguous).defaulted, true);
-  assert.equal(sandbox.__mileCore.getShipmentRoute(realAmbiguous), 'batam');
+  assert.equal(realAmbiguous.zip, '');
+  assert.equal(sandbox.__mileCore.getNationalPostcodeMatch(realAmbiguous, { destinationMode: 'cn23' }).status, 'needs_review');
+  assert.equal(sandbox.__mileCore.getShipmentRoute(realAmbiguous, { destinationMode: 'cn23' }), 'pending');
   const realPrinted = normalized('DESA PENGALIHAN, KERITANG, 29274', { destinationMode: 'cn23' });
   assert.equal(realPrinted._printedPostcode, '29274');
   assert.equal(realPrinted.postcodeSource, 'label');
@@ -207,11 +207,57 @@ const normalized = (address, options = {}) => ai.normalizeRows([{
   assert.equal(mixedRows[1].outsideBatam, true);
   assert.doesNotMatch(mixedRows[1].address, /BATAM/);
   assert.deepEqual([mixedRows[1].p, mixedRows[1].l, mixedRows[1].t], [0, 0, 0]);
-  assert.equal(mixedRows[2].zip, '29411');
-  assert.deepEqual([mixedRows[2].p, mixedRows[2].l, mixedRows[2].t], [10, 10, 10]);
+  assert.equal(mixedRows[2].zip, '', 'An address flagged outside Batam must be resolved before using any postcode');
+  assert.deepEqual([mixedRows[2].p, mixedRows[2].l, mixedRows[2].t], [0, 0, 0]);
   assert.ok(mixedRows.every(row => row.destinationMode === 'mixed'));
   assert.match(ai.buildPrompt(1, 3, { destinationMode: 'mixed' }), /seluruh Indonesia/);
   assert.match(ai.buildVerificationPrompt(1, 3, [], { destinationMode: 'mixed' }), /seluruh Indonesia/);
+
+  // DeepSeek national region verifier resolves incomplete outside-Batam labels with fallback and cross-checks DB.
+  const aiProxyCalls = [];
+  sandbox.fetch = async (url, init) => {
+    aiProxyCalls.push({ url, body: JSON.parse(init.body) });
+    assert.equal(url, '/api/ai-proxy');
+    if (aiProxyCalls.length === 1) {
+      return new Response(JSON.stringify({ error: { message: 'Temporary primary busy' } }), { status: 503 });
+    }
+    return new Response(JSON.stringify({
+      choices: [{
+        message: {
+          content: JSON.stringify({
+            regions: [
+              { idx: 0, village: 'TOAPAYA SELATAN', district: 'TOAPAYA', city: 'BINTAN', province: 'KEPULAUAN RIAU', postcode: '29151' },
+              { idx: 1, village: 'WONOSARI', district: 'BENGKALIS', city: 'BENGKALIS', province: 'RIAU', postcode: '28711' }
+            ]
+          })
+        }
+      }]
+    }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+  };
+  const aiRowsToVerify = [
+    { _rowId: 'ai-reg-1', name: 'KEPALA SMAN 1 TOAPAYA', address: 'JL. GESEK KM. 16 BINTAN KEPRI', phone: '0', zip: '', cw: '0.20', outsideBatam: true },
+    { _rowId: 'ai-reg-2', name: 'KEPALA MTSN 1 BENGKALIS', address: 'JL. H.R. SUBRANTAS WONOSARI KELEMANTAN BENGKALIS RIAU', phone: '0', zip: '', cw: '0.20', outsideBatam: true }
+  ];
+  assert.equal(sandbox.__mileCore.getNationalPostcodeMatch(aiRowsToVerify[0], { destinationMode: 'cn23' }).status, 'needs_review');
+  const aiVerifySummary = await ai.verifyNationalRegionsWithAI(aiRowsToVerify, { destinationMode: 'cn23', verifyAllOutside: true });
+  assert.equal(aiProxyCalls.length, 2, 'Falls back from deepseek-v4.1-flash to deepseek-v4.1-flash:fenrir');
+  assert.equal(aiProxyCalls[0].body.body.model, 'deepseek-v4.1-flash');
+  assert.equal(aiProxyCalls[1].body.body.model, 'deepseek-v4.1-flash:fenrir');
+  assert.equal(aiVerifySummary.resolved, 2);
+  const resolved0 = sandbox.__mileCore.getNationalPostcodeMatch(aiRowsToVerify[0], { destinationMode: 'cn23' });
+  assert.equal(resolved0.status, 'matched');
+  assert.equal(resolved0.aiVerified, true);
+  assert.equal(resolved0.selected.village, 'TOAPAYA SELATAN');
+  assert.equal(resolved0.selected.district, 'TOAPAYA');
+  assert.equal(resolved0.selected.city, 'BINTAN');
+  const builtAiQueue = sandbox.__mileCore.buildCn23QueueRows(aiRowsToVerify, {
+    clientMode: 'KORPORAT', corporateTemplate: 'BSN_BATAM', cn23PaymentMethod: 'INVOICE', destinationMode: 'cn23'
+  });
+  assert.equal(builtAiQueue[0].recipient_village, 'TOAPAYA SELATAN');
+  assert.equal(builtAiQueue[0].recipient_district, 'TOAPAYA');
+  assert.equal(builtAiQueue[0].postcode_review, 'VERIFIKASI AI DEEPSEEK');
+  assert.equal(builtAiQueue[1].recipient_village, 'WONOSARI');
+
   element('destinationMode').value = 'cn23';
 
   // Database failure stops a real camera run before any photo is sent to the AI gateway.

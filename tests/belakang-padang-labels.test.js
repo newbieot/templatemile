@@ -62,7 +62,7 @@ const labels = [
       await w.downloadFinalExcel();
       assert.deepEqual(alerts, []);
       assert.equal(downloads.length, 1, 'All labels belong in a single CN23 workbook');
-      assert.match(downloads[0].filename, /^Antrean_/);
+      assert.equal(downloads[0].filename, 'CN23 gabungan.xlsx');
       assert.equal(downloads[0].rows.length, 21);
       assert.ok(queue.validateRows(downloads[0].rows).every(row => row.status === 'ready'), 'The actual exported workbook must be accepted by the helper');
       assert.deepEqual(rows.map(row => row.address), labels.map(label => label[1]), 'Preserve source addresses');
@@ -72,7 +72,7 @@ const labels = [
       row.name = 'Penerima lain';
       assert.equal(core.getShipmentRoute(row), 'batam', 'Name edits invalidate the destination cache');
       for (const address of ['KEL. BELIAN KEC. BATAM KOTA BATAM', 'SEMBULANG KEC. GALANG BATAM', 'JAKARTA PUSAT']) {
-        assert.notEqual(core.getNationalPostcodeMatch({ name: labels[1][0], address }).selected.district, 'BELAKANG PADANG', 'A school name cannot override a precise address');
+        assert.notEqual(core.getNationalPostcodeMatch({ name: labels[1][0], address }).selected?.district, 'BELAKANG PADANG', 'A school name cannot override a precise address');
       }
     } finally { w.close(); }
   }

@@ -40,7 +40,7 @@ const xlsx = require('../assets/vendor/sheetjs/xlsx.full.min.js');
       w.XLSX = { ...xlsx, writeFile(book, name) { downloads.push({ name, rows: xlsx.utils.sheet_to_json(book.Sheets[book.SheetNames[0]]) }); } };
       await w.downloadFinalExcel();
       assert.equal(downloads.length, 2, 'Filtering cannot silently drop hidden recipients from export.');
-      assert.equal(downloads.find(item => item.name.startsWith('Antrean')).rows[0].weight_kg, 3.25);
+      assert.equal(downloads.find(item => item.name === 'CN23 gabungan.xlsx').rows[0].weight_kg, 3.25);
       d.querySelector('[data-route="all"]').click();
       assert.equal(rows().filter(row => !row.hidden).length, 2);
       d.getElementById('destinationMode').value = 'cn23'; core.updateInterface();

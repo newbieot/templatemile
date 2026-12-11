@@ -242,7 +242,7 @@
               <div class="ai-security-note">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.7 2.8 8.2 7 10 4.2-1.8 7-5.3 7-10V6l-7-3Z"/><path d="m9.2 12 1.8 1.8 3.8-4"/></svg>
                 <p>Cloudflare Pages Function menambahkan kredensial CosmosHub di server. Browser hanya mengirim isi permintaan AI dan tidak pernah menerima API key.</p>
-                <span class="ai-server-build" aria-label="Versi aplikasi">Secure Gateway · Beta v26.72</span>
+                <span class="ai-server-build" aria-label="Versi aplikasi">Secure Gateway · Beta v26.73</span>
               </div>
               <div class="form-grid form-grid--two ai-config-grid">
                 <div class="form-group">
@@ -407,7 +407,7 @@
             <div class="summary-item summary-item--outside"><span>Luar Kota Batam</span><strong id="outsideBatamCount">0</strong></div>
             <button type="button" class="summary-item summary-route-filter" id="batamRouteSummary" hidden data-action="filter-shipment-route" data-route="batam" aria-pressed="false"><span>Lokal Batam</span><strong id="batamRouteCount">0</strong></button>
             <button type="button" class="summary-item summary-route-filter" id="cn23RouteSummary" hidden data-action="filter-shipment-route" data-route="cn23" aria-pressed="false"><span>Luar kota / CN23</span><strong id="cn23RouteCount">0</strong></button>
-            <div class="summary-item summary-item--review" id="pendingRouteSummary" hidden><span>Tujuan perlu dicek</span><strong id="pendingRouteCount">0</strong></div>
+            <button type="button" class="summary-item summary-item--review summary-route-filter" id="pendingRouteSummary" hidden data-action="filter-shipment-route" data-route="pending" aria-pressed="false"><span>Tujuan perlu dicek</span><strong id="pendingRouteCount">0</strong></button>
             <div class="summary-item summary-item--review"><span>Teks perlu dicek</span><strong id="reviewCount">0</strong></div>
             <div class="workspace-status" id="workspaceStatus"><span class="status-dot"></span>Menunggu berkas sumber</div>
           </div>
@@ -560,9 +560,9 @@
   <script src="/assets/vendor/sheetjs/xlsx.full.min.js?v=20260909-beta-r2.1" defer></script>
   <script src="/assets/vendor/pdfjs/pdf.min.js?v=20260909-beta-r2.1" defer></script>
   <script src="/assets/js/postcode-zones.js?v=20261028-ocr-models-1" defer></script>
-  <script src="/assets/js/postcode-national.js?v=20261114-belakang-padang-labels" defer></script>
-  <script src="/assets/js/app-core.js?v=20261119-pn-batam-pkh" defer></script>
-  <script src="/assets/js/ai-pdf-beta-r2.js?v=20261211-fenrir-fallback" defer></script>
+  <script src="/assets/js/postcode-national.js?v=20261211-cn23-ai-region" defer></script>
+  <script src="/assets/js/app-core.js?v=20261211-cn23-ai-region" defer></script>
+  <script src="/assets/js/ai-pdf-beta-r2.js?v=20261211-cn23-ai-region" defer></script>
   <script src="/assets/js/camera-store.js?v=20261006-camera-draft-expiry" defer></script>
   <script src="/assets/js/camera-import.js?v=20260926-16.44-review" defer></script>
   <script src="/assets/js/ui.js?v=20261009-camera-update-1" defer></script>

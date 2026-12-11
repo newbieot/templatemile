@@ -58,9 +58,8 @@ const data = JSON.parse(fs.readFileSync('assets/data/postcodes-indonesia.json', 
     assert.equal(d.querySelector('.val-cw').value, '1,5');
     row.address = 'Jl. Sudirman Bandung';
     core.updateInterface();
-    assert.equal(core.buildCn23QueueRows([row])[0].recipient_postcode, '40111');
-    assert.equal(core.buildCn23QueueRows([row])[0].recipient_region_scope, 'CITY POSTCODE');
-    assert.equal(d.querySelector('.national-postcode-choice'), null);
+    assert.throws(() => core.buildCn23QueueRows([row]), /Wilayah belum pasti/);
+    assert.equal(d.getElementById('pendingRouteCount').textContent, '1');
     const defaultAddress = 'Gedung Sahid Sudirman Center Jl. Jend. Sudirman Kav. 86';
     batch.rows[0].address = defaultAddress;
     batch.rows[0]._nationalPostcodeMatch = { status: 'ambiguous', matcherVersion: '20261005-auto-city-weight-2',

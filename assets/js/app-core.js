@@ -38,12 +38,21 @@
             return nationalPostcodeLoadPromise;
         }
 
-        function getNationalPostcodeMatch(row) {
+        function hasCompleteCn23Region(region) {
+            return /^\d{5}$/.test(String(region?.postcode || '')) && ['village', 'district', 'city', 'province'].every(field =>
+                /[A-Z]/i.test(String(region[field] || '')) && !containsReviewMarker(region[field]));
+        }
+
+        function getNationalPostcodeMatch(row, options = {}) {
             const address = String(row.address || '');
             const query = String(row._nationalPostcodeQuery || '');
             const sourceKey = `${address}\n${query}`;
             const confirmed = row._confirmedNationalPostcode;
             if (confirmed && confirmed.sourceKey !== sourceKey) delete row._confirmedNationalPostcode;
+            const aiVerified = row._aiNationalRegion;
+            if (aiVerified && (aiVerified.sourceKey !== sourceKey || (aiVerified.recipientName != null && aiVerified.recipientName !== String(row.name || '')))) {
+                delete row._aiNationalRegion;
+            }
             if (!window.MilePostalNational?.isLoaded?.()) {
                 return { status: 'unavailable', postcode: '', candidates: [], selected: null };
             }
@@ -54,8 +63,9 @@
             const lookupKey = `${sourceKey}\n${queryZip || printedZip}`;
             const matcherVersion = window.MilePostalNational.matcherVersion;
             const recipientName = String(row.name || '');
+            const requireDestination = getDestinationMode(options) === 'cn23' || Boolean(row.outsideBatam || row.outOfTown);
             if (row._nationalPostcodeMatch?.lookupKey !== lookupKey || row._nationalPostcodeMatch?.matcherVersion !== matcherVersion
-                || row._nationalPostcodeMatch?.recipientName !== recipientName) {
+                || row._nationalPostcodeMatch?.recipientName !== recipientName || row._nationalPostcodeMatch?.requireDestination !== requireDestination) {
                 let match = window.MilePostalNational.match(`${address} ${query}`, queryZip || printedZip);
                 // School labels can put the district in the recipient name.
                 // Use it only to refine an otherwise city-only Batam result;
@@ -75,19 +85,38 @@
                         city: 'BATAM', province: 'KEPULAUAN RIAU', label: `BELAKANG PADANG — BATAM, KEPULAUAN RIAU (${postalHint})` };
                     match = { status: 'matched', postcode: postalHint, selected, candidates: [selected], regionScope: 'DISTRICT_POSTCODE', automatic: true };
                 }
-                row._nationalPostcodeMatch = { ...match, lookupKey, matcherVersion, recipientName };
+                if ((match.selected?.city && match.selected.city !== 'BATAM') || (match.defaulted && requireDestination)) {
+                    match = window.MilePostalNational.match(`${address} ${query}`, queryZip || printedZip, { requireVillage: true, recipientName });
+                }
+                row._nationalPostcodeMatch = { ...match, lookupKey, matcherVersion, recipientName, requireDestination };
             }
             if (confirmed?.sourceKey === sourceKey && confirmed.selected) {
                 const automatic = row._nationalPostcodeMatch;
                 const selected = automatic.selected;
                 const sameCity = !selected || String(selected.city || '').toUpperCase() === String(confirmed.selected.city || '').toUpperCase();
-                const precise = selected?.village || selected?.district;
-                if (sameCity && (!precise || selected.postcode === confirmed.selected.postcode)) {
+                const sameRegion = candidate => ['village', 'district', 'city', 'province', 'postcode']
+                    .every(field => candidate[field] === confirmed.selected[field]);
+                const validChoice = automatic.status === 'needs_review'
+                    ? automatic.candidates.some(sameRegion)
+                    : (!selected?.village && !selected?.district) || (selected?.village ? sameRegion(selected) : selected.postcode === confirmed.selected.postcode);
+                if (sameCity && validChoice && (confirmed.recipientName == null || confirmed.recipientName === recipientName)) {
                     return { status: 'matched', postcode: confirmed.selected.postcode, candidates: [confirmed.selected], selected: confirmed.selected, confirmed: true };
                 }
                 // A historical selection cannot keep an address in the wrong
                 // city or override a precise result from the new algorithm.
                 delete row._confirmedNationalPostcode;
+            }
+            if (row._aiNationalRegion?.sourceKey === sourceKey && hasCompleteCn23Region(row._aiNationalRegion.selected)) {
+                const aiSelected = row._aiNationalRegion.selected;
+                return {
+                    status: 'matched',
+                    postcode: aiSelected.postcode,
+                    candidates: [aiSelected],
+                    selected: aiSelected,
+                    regionScope: 'VILLAGE',
+                    aiVerified: true,
+                    dbMatched: Boolean(aiSelected.dbMatched)
+                };
             }
             return row._nationalPostcodeMatch;
         }
@@ -305,6 +334,7 @@
             applyDestinationMode,
             handleDestinationModeChange,
             refreshNationalPostcodes,
+            hasCompleteCn23Region,
             getNationalPostcodeMatch,
             getShipmentRoute,
             setShipmentRouteFilter,
@@ -330,7 +360,7 @@
             handleModeChange();
             document.getElementById('resultTable')?.addEventListener('input', event => {
                 const context = syncManagedRowFromInput(event.target);
-                if (isCn23Mode() && context?.field === 'address') refreshNationalRowReview(context.row, context.tr);
+                if (isCn23Mode() && ['address', 'name'].includes(context?.field)) refreshNationalRowReview(context.row, context.tr);
             });
             document.getElementById('destinationMode')?.addEventListener('change', handleDestinationModeChange);
             const pindahZip = document.getElementById('destZipPindah');
@@ -353,7 +383,8 @@
                     const match = row ? getNationalPostcodeMatch(row) : null;
                     const candidate = match?.candidates?.[Number(target.value)];
                     if (row && target.value !== '' && candidate) {
-                        row._confirmedNationalPostcode = { sourceKey: `${String(row.address || '')}\n${String(row._nationalPostcodeQuery || '')}`, selected: { ...candidate } };
+                        row._confirmedNationalPostcode = { sourceKey: `${String(row.address || '')}\n${String(row._nationalPostcodeQuery || '')}`,
+                            recipientName: String(row.name || ''), selected: { ...candidate } };
                         row.zip = candidate.postcode;
                         setTimeout(() => refreshNationalRowReview(row, tr), 0);
                     }
@@ -1616,8 +1647,8 @@ Baris ini tidak akan ikut diekspor.`)) return false;
         window.deleteFileFromQueue = deleteFileFromQueue;
         window.deleteDataRow = deleteDataRow;
 
-        function getShipmentRoute(row) {
-            const match = getNationalPostcodeMatch(row);
+        function getShipmentRoute(row, options = {}) {
+            const match = getNationalPostcodeMatch(row, options);
             const region = match.selected || (match.status === 'matched' && match.candidates?.length === 1 ? match.candidates[0] : null);
             if (match.status !== 'matched' || !region) return 'pending';
             const city = String(region.city || '').toUpperCase().replace(/[^A-Z0-9]+/g, ' ').trim();
@@ -1632,13 +1663,16 @@ Baris ini tidak akan ikut diekspor.`)) return false;
             const ready = match.status === 'matched' && selected;
             row.zip = ready ? selected.postcode : '';
             const message = ready
-                ? `${match.confirmed ? 'Pilihan petugas' : match.defaulted ? 'Default Batam' : 'Kode pos otomatis'}: ${selected.postcode}`
-                : nationalPostcodeLoadError || 'Menentukan kode pos otomatis…';
+                ? `${match.confirmed ? 'Pilihan petugas' : match.aiVerified ? 'Verifikasi AI DeepSeek' : match.defaulted ? 'Default Batam' : 'Kode pos otomatis'}: ${selected.postcode}`
+                : match.reason || nationalPostcodeLoadError || 'Menentukan kode pos otomatis…';
             const selectedLabel = ready ? `<small>${escapeAttribute(selected.label || `${selected.village} / ${selected.district} / ${selected.city} / ${selected.province}`)}</small>` : '';
+            const choices = match.status === 'needs_review' && match.candidateCount > 0 && match.candidateCount <= 30
+                ? `<select class="table-input national-postcode-choice" aria-label="Pilih wilayah penerima"><option value="">Pilih wilayah sesuai label</option>${match.candidates.map((candidate, index) =>
+                    `<option value="${index}">${escapeAttribute(candidate.label)}</option>`).join('')}</select>` : '';
             return `<td class="national-postcode-review" data-postcode-status="${ready ? 'matched' : escapeAttribute(match.status)}">
-                ${getDestinationMode() === 'mixed' ? `<strong>${getShipmentRoute(row) === 'batam' ? 'Batam · Excel Mile' : getShipmentRoute(row) === 'cn23' ? 'Luar kota · Antrean CN23' : 'Menentukan tujuan otomatis…'}</strong>` : ''}
+                ${getDestinationMode() === 'mixed' && ready ? `<strong>${getShipmentRoute(row) === 'batam' ? 'Batam · Excel Mile' : 'Luar kota · Antrean CN23'}</strong>` : ''}
                 <span>${escapeAttribute(message)}</span>${selectedLabel}
-                ${!ready ? '<small>Tujuan diproses otomatis oleh sistem.</small>' : ''}
+                ${choices}
             </td>`;
         }
 
@@ -1652,7 +1686,7 @@ Baris ini tidak akan ikut diekspor.`)) return false;
         }
 
         function setShipmentRouteFilter(route) {
-            shipmentRouteFilter = ['batam', 'cn23'].includes(route) && isCn23Mode() ? route : 'all';
+            shipmentRouteFilter = ['batam', 'cn23', 'pending'].includes(route) && isCn23Mode() ? route : 'all';
             applyShipmentRouteFilter();
             const table = document.getElementById('resultTable');
             const header = document.querySelector('.review-header, .app-header');
@@ -1680,22 +1714,24 @@ Baris ini tidak akan ikut diekspor.`)) return false;
             });
             const hint = document.getElementById('shipmentRouteFilterHint');
             if (hint) {
+                const routeLabel = { batam: 'Lokal Batam', cn23: 'Luar kota / CN23', pending: 'Tujuan perlu dicek' }[shipmentRouteFilter];
                 hint.hidden = shipmentRouteFilter === 'all';
                 hint.textContent = shipmentRouteFilter === 'all' ? '' :
-                    `${shipmentRouteFilter === 'batam' ? 'Lokal Batam' : 'Luar kota / CN23'}: ${visible} dari ${total} data. Klik Semua untuk melihat seluruh hasil. Ekspor tetap memuat seluruh kiriman.`;
+                    `${routeLabel}: ${visible} dari ${total} data. Klik Semua untuk melihat seluruh hasil.`;
             }
         }
 
         function updateNationalRouteSummary() {
-            const mixed = getDestinationMode() === 'mixed';
+            const national = isCn23Mode();
             const routeCounts = { batam: 0, cn23: 0, pending: 0 };
             if (isCn23Mode()) uploadedFilesManager.forEach(file => file.rows.forEach(row => { routeCounts[getShipmentRoute(row)] += 1; }));
+            if (shipmentRouteFilter === 'pending' && routeCounts.pending === 0) shipmentRouteFilter = 'all';
             const exportButton = document.getElementById('exportButton');
-            if (mixed && exportButton) exportButton.disabled = exportInProgress || routeCounts.batam + routeCounts.cn23 === 0 || routeCounts.pending > 0 || getPendingReviewCount() > 0;
+            if (national && exportButton) exportButton.disabled = exportInProgress || routeCounts.batam + routeCounts.cn23 === 0 || routeCounts.pending > 0 || getPendingReviewCount() > 0;
             [['batam', 'batamRoute'], ['cn23', 'cn23Route'], ['pending', 'pendingRoute']].forEach(([route, prefix]) => {
                 const summary = document.getElementById(`${prefix}Summary`);
                 const count = document.getElementById(`${prefix}Count`);
-                const show = route !== 'pending' && isCn23Mode();
+                const show = national && (route !== 'pending' || routeCounts.pending > 0);
                 if (summary) { summary.hidden = !show; summary.style.display = show ? '' : 'none'; }
                 if (count) count.textContent = String(routeCounts[route]);
             });
@@ -1880,19 +1916,25 @@ Baris ini tidak akan ikut diekspor.`)) return false;
             const instruction = cleanArtifacts(value('cn23Instructions', 'Tolong diantar dengan baik'));
             const description = cleanArtifacts(value('cn23Description', 'Dokumen'));
             return rows.map((row, index) => {
-                if (getDestinationMode(configuration) === 'mixed' && getShipmentRoute(row) !== 'cn23') throw new Error(`Baris ${index + 1} bukan kiriman luar Kota Batam yang siap. Ekspor CN23 campuran hanya memuat tujuan luar Batam.`);
                 const name = cleanRecipientName(row.name);
                 const address = cleanAddressArtifacts(row.address);
                 if (!name || !address) throw new Error(`Nama dan alamat penerima wajib diisi pada baris ${index + 1}.`);
                 const reference = cleanReference(row.noSurat);
                 if (preset?.senderNameFromReference && !reference) throw new Error(`No Ref/Surat wajib diisi pada baris ${index + 1} untuk template ${senderName}.`);
-                const match = getNationalPostcodeMatch(row);
+                const match = getNationalPostcodeMatch(row, configuration);
                 const region = match.selected || (match.status === 'matched' && match.candidates?.length === 1 ? match.candidates[0] : null);
                 if (match.status !== 'matched' || !region) {
                     if (match.status === 'unavailable') throw new Error(nationalPostcodeLoadError || 'Database kode pos nasional belum siap. Muat ulang halaman atau coba lagi sebelum ekspor.');
+                    if (match.status === 'needs_review') throw new Error(`Baris ${index + 1} (${name}). ${match.reason}`);
                     throw new Error('Penentuan tujuan otomatis belum selesai. Tunggu sistem memuat database kode pos.');
                 }
-                if (getShipmentRoute(row) === 'batam') throw new Error(`Baris ${index + 1} adalah kiriman tujuan Kota Batam. Pilih mode Capture Campuran agar kiriman Batam dan luar kota diekspor menjadi dua file terpisah.`);
+                if (getShipmentRoute(row, configuration) === 'batam') {
+                    if (getDestinationMode(configuration) === 'mixed') throw new Error(`Baris ${index + 1} bukan kiriman luar Kota Batam. Ekspor CN23 campuran hanya memuat tujuan luar Batam.`);
+                    throw new Error(`Baris ${index + 1} adalah kiriman tujuan Kota Batam. Pilih mode Capture Campuran agar kiriman Batam dan luar kota diekspor menjadi dua file terpisah.`);
+                }
+                if (region.city !== 'BATAM' && !hasCompleteCn23Region(region)) {
+                    throw new Error(`Wilayah tujuan belum lengkap pada baris ${index + 1} (${name}). Lengkapi alamat penerima sebelum ekspor.`);
+                }
                 return sanitizeExcelRowValues({
                     queue_id: String(row._rowId || `CN23-${index + 1}`),
                     workflow: 'CN23 DOKUMEN LUAR KOTA',
@@ -1913,7 +1955,7 @@ Baris ini tidak akan ikut diekspor.`)) return false;
                     recipient_city: region.city,
                     recipient_province: region.province,
                     destination_code: '',
-                    postcode_review: match.confirmed ? 'PILIHAN PETUGAS' : match.regionScope === 'CITY_POSTCODE' ? 'KODE POS KOTA OTOMATIS' : match.routingDefault ? 'KODE POS KECAMATAN OTOMATIS' : 'COCOK DATABASE',
+                    postcode_review: match.confirmed ? 'PILIHAN PETUGAS' : match.aiVerified ? 'VERIFIKASI AI DEEPSEEK' : match.verifiedRecipient ? 'ALAMAT PENERIMA TERVERIFIKASI' : match.fuzzyMatched ? 'COCOK DATABASE (KOREKSI EJAAN)' : match.regionScope === 'CITY_POSTCODE' ? 'KODE POS KOTA OTOMATIS' : match.routingDefault ? 'KODE POS KECAMATAN OTOMATIS' : 'COCOK DATABASE',
                     service_code: service,
                     payment_method: payment,
                     insurance: insurance ? 'Y' : 'N',
@@ -1959,7 +2001,7 @@ Baris ini tidak akan ikut diekspor.`)) return false;
                 });
                 const workbook = XLSX.utils.book_new();
                 XLSX.utils.book_append_sheet(workbook, worksheet, 'CN23_ANTREAN');
-                return { workbook, filename: `Antrean_CN23_Dokumen_${document.getElementById('clientMode')?.value || 'RITEL'}.xlsx` };
+                return { workbook, filename: 'CN23 gabungan.xlsx' };
             } catch (error) {
                 alert(error?.message || 'Antrean CN23 belum dapat diekspor. Periksa data tujuan.');
             }
@@ -2026,10 +2068,28 @@ Baris ini tidak akan ikut diekspor.`)) return false;
                 }
                 if (!await refreshNationalPostcodes()) { alert(nationalPostcodeLoadError); return; }
                 if (getDestinationMode() !== destinationModeAtExport) { alert('Mode tujuan berubah saat menyiapkan ekspor. Jalankan ekspor kembali sesuai mode yang dipilih.'); return; }
-                const unresolved = uploadedFilesManager.flatMap(file => file.rows).filter(row => getShipmentRoute(row) === 'pending');
+                let unresolved = uploadedFilesManager.flatMap(file => file.rows).filter(row => getShipmentRoute(row) === 'pending');
                 if (unresolved.length) {
-                    alert('Penentuan tujuan otomatis belum selesai. Tunggu sistem memuat database kode pos.');
-                    return;
+                    let needsReview = unresolved.filter(row => getNationalPostcodeMatch(row).status === 'needs_review');
+                    if (needsReview.length && typeof window.__mileAiRegionResolver === 'function') {
+                        try {
+                            await window.__mileAiRegionResolver(needsReview, { destinationMode: destinationModeAtExport, verifyAllOutside: false });
+                            updateInterface();
+                        } catch (_) {}
+                        unresolved = uploadedFilesManager.flatMap(file => file.rows).filter(row => getShipmentRoute(row) === 'pending');
+                        needsReview = unresolved.filter(row => getNationalPostcodeMatch(row).status === 'needs_review');
+                    }
+                    if (!unresolved.length) {
+                    } else if (needsReview.length) {
+                        const names = needsReview.slice(0, 5).map(row => cleanRecipientName(row.name)).filter(Boolean).join(', ');
+                        alert(`Wilayah tujuan ${needsReview.length} kiriman perlu dicek${names ? ` (${names})` : ''}. Pilih wilayah atau lengkapi alamat pada tabel.`);
+                        document.querySelector('.national-postcode-review[data-postcode-status="needs_review"]')?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+                        return;
+                    }
+                    if (unresolved.length) {
+                        alert('Penentuan tujuan otomatis belum selesai. Tunggu sistem memuat database kode pos.');
+                        return;
+                    }
                 }
                 rows = rows.filter(tr => {
                     const row = findManagedRow(tr.dataset.fileId, tr.dataset.rowId)?.row;

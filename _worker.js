@@ -1,4 +1,4 @@
-const APP_VERSION = '20261211-26.72-fenrir-fallback';
+const APP_VERSION = '20261211-26.73-cn23-deepseek-region';
 const COSMOS_ENDPOINT = 'https://api.cosmosin.io/v1/chat/completions';
 const FIREBASE_LOGIN_ENDPOINT = 'https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword';
 const FIREBASE_RESET_ENDPOINT = 'https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode';
