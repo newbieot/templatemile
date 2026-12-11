@@ -68,6 +68,7 @@ assert.equal(extensionZip.status, 200); assert.equal(extensionZip.headers.get('c
 const userscript = await workerModule.default.fetch(new Request('https://mile.posnew.com/downloads/Mile-CN23-Helper.user.js'), env);
 assert.equal(userscript.status, 200); assert.match(userscript.headers.get('content-type'), /text\/javascript/);
 assert.equal(userscript.headers.get('cross-origin-resource-policy'), 'cross-origin');
+assert.match(userscript.headers.get('cache-control'), /no-store/);
 const xlsxVendor = await workerModule.default.fetch(new Request('https://mile.posnew.com/downloads/xlsx.full.min.js'), env);
 assert.equal(xlsxVendor.status, 200); assert.match(xlsxVendor.headers.get('content-type'), /text\/javascript/);
 const latestApk = await workerModule.default.fetch(new Request('https://mile.posnew.com/downloads/Mile-Camera.apk'), env);

@@ -1354,9 +1354,11 @@ export default {
     }
 
     if (PUBLIC_ASSETS.has(url.pathname)) {
-      const cacheControl = url.pathname.startsWith('/assets/')
-        ? 'public, max-age=31536000, immutable'
-        : 'public, max-age=3600';
+      const cacheControl = url.pathname === '/downloads/Mile-CN23-Helper.user.js'
+        ? 'no-store, max-age=0'
+        : url.pathname.startsWith('/assets/')
+          ? 'public, max-age=31536000, immutable'
+          : 'public, max-age=3600';
       return assetResponse(request, env, url.pathname, cacheControl);
     }
 
