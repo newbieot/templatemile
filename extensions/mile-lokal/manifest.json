@@ -1,0 +1,32 @@
+{
+  "manifest_version": 3,
+  "name": "Mile Lokal Helper",
+  "version": "0.1.0",
+  "description": "Upload Excel kiriman lokal / multi-paket dan entri otomatis di Mile (/new-transaction) hingga tombol Bayar.",
+  "minimum_chrome_version": "88",
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "https://expos.mile.app/*"
+  ],
+  "action": {
+    "default_title": "Buka Panel Mile Lokal Helper"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://expos.mile.app/*"
+      ],
+      "js": [
+        "vendor/xlsx.full.min.js",
+        "parser.js",
+        "lokal.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}

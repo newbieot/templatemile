@@ -23,7 +23,8 @@
       <p>Pasang Mile Camera untuk membaca label alamat, lalu gunakan ekstensi CN23 untuk memproses dokumen tujuan luar Kota Batam.</p>
       <nav class="downloads-jump" aria-label="Petunjuk penggunaan">
         <a href="#panduan-kamera">Panduan kamera</a>
-        <a href="#panduan-ekstensi">Panduan ekstensi</a>
+        <a href="#panduan-ekstensi">Panduan CN23</a>
+        <a href="#panduan-lokal">Panduan Kiriman Lokal</a>
         <a href="#lanjut-antrean">Lanjutkan antrean</a>
       </nav>
     </section>
@@ -45,6 +46,15 @@
         <a class="download-button download-button--blue" href="/downloads/Mile-CN23-Helper-0.2.18.zip" download>Unduh ZIP Ekstensi Chrome <span aria-hidden="true">↓</span></a>
         <a class="download-button" href="/downloads/Mile-CN23-Helper.user.js?v=0.2.18">Pasang Userscript Firefox (Violentmonkey) <span aria-hidden="true">→</span></a>
         <a class="download-guide-link" href="#panduan-ekstensi">Lihat cara instalasi Chrome &amp; Firefox →</a>
+      </article>
+      <article class="download-card" aria-labelledby="lokal-title">
+        <span class="download-platform">Khusus Kiriman Lokal · Chrome &amp; Firefox</span>
+        <h2 id="lokal-title">Mile Kiriman Lokal Helper</h2>
+        <p>Khusus transaksi lokal / multi-paket di <code>/new-transaction</code>. Otomatis uncentang <strong>By Provinsi</strong>, centang Surcharge <strong>Insurance</strong>, timpa Pengirim sesuai Excel, klik <strong>Koli → Paket</strong> antar baris, lalu klik <strong>Bayar</strong> di baris terakhir.</p>
+        <p class="download-version">Versi 0.1.0 · Firefox via Violentmonkey · Chrome 88 ke atas</p>
+        <a class="download-button" href="/downloads/Mile-Kiriman-Lokal-Helper.user.js?v=0.1.0">Pasang Userscript Kiriman Lokal (Violentmonkey) <span aria-hidden="true">→</span></a>
+        <a class="download-button download-button--blue" href="/downloads/Mile-Kiriman-Lokal-Helper-0.1.0.zip" download>Unduh ZIP Ekstensi Kiriman Lokal (Chrome) <span aria-hidden="true">↓</span></a>
+        <a class="download-guide-link" href="#panduan-lokal">Lihat panduan khusus Kiriman Lokal →</a>
       </article>
     </div>
 
@@ -116,8 +126,29 @@
       </details>
     </section>
 
+    <section id="panduan-lokal" class="download-guide" aria-labelledby="lokal-guide-title">
+      <p class="downloads-eyebrow">03 · Khusus Kiriman Lokal</p>
+      <h2 id="lokal-guide-title">Otomatisasi Excel kiriman lokal &amp; multi-paket</h2>
+      <details open>
+        <summary>Instalasi di Firefox (Violentmonkey) atau Chrome</summary>
+        <ol>
+          <li><strong>Firefox (Violentmonkey):</strong> Pasang add-on Violentmonkey, klik <strong>Pasang Userscript Kiriman Lokal</strong> (<code>Mile-Kiriman-Lokal-Helper.user.js</code>), lalu klik <strong>Confirm installation</strong>.</li>
+          <li><strong>Chrome:</strong> Unduh <code>Mile-Kiriman-Lokal-Helper-0.1.0.zip</code>, ekstrak ke folder tersendiri, lalu muat lewat <code>chrome://extensions</code> (Load unpacked).</li>
+          <li>Login Mile, buka halaman <a href="https://expos.mile.app/new-transaction" target="_blank" rel="noopener">Transaksi Lokal (/new-transaction)</a>, lalu klik tombol melayang <strong>Lokal · 0.1.0</strong> di kanan atas untuk Upload Excel &amp; Start.</li>
+        </ol>
+      </details>
+      <details open>
+        <summary>Alur otomatis yang dijalankan</summary>
+        <ol>
+          <li>Membaca kolom Excel: <code>ID Pelanggan</code>, <code>Nama Barang (No Referensi)</code>, <code>Nama/Alamat/NO HP Pengirim</code>, <code>Nama/Alamat/NO HP Penerima</code>, <code>Produk</code> (mis. <code>PJB</code>/<code>PKH</code>), <code>Deskripsi Barang</code>, <code>Asuransi</code> (<code>Ya</code>/<code>Tidak</code>), <code>Harga Barang</code>, <code>Berat</code>, <code>Panjang</code>, <code>Lebar</code>, <code>Tinggi</code>.</li>
+          <li>Otomatis mematikan switch <strong>By Provinsi</strong> dan membaca <code>KEL./KEC./KOTA</code> dari Alamat Penerima (atau kolom wilayah terpisah) untuk dicocokkan akurat pada kolom alamat Mile.</li>
+          <li>Mencentang Surcharge <strong>Insurance</strong> sesuai kolom Asuransi, selalu menimpa ulang data Pengirim sesuai Excel setelah klik <strong>Paket</strong>, menjalankan <strong>Koli → Paket</strong> untuk baris ke-1 hingga sebelum terakhir, lalu menekan <strong>Bayar</strong> pada baris terakhir dan berhenti di jendela Pembayaran agar Anda memilih metode pembayaran &amp; menekan Selesai.</li>
+        </ol>
+      </details>
+    </section>
+
     <section id="lanjut-antrean" class="download-guide" aria-labelledby="resume-title">
-      <p class="downloads-eyebrow">03 · Pembaruan & antrean</p>
+      <p class="downloads-eyebrow">04 · Pembaruan & antrean</p>
       <h2 id="resume-title">Perbarui ekstensi atau ganti Excel</h2>
       <details open>
         <summary>Memperbarui ekstensi lama</summary>

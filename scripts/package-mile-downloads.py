@@ -279,6 +279,65 @@ def package_userscript():
     target.write_text(userscript, encoding="utf-8", newline="\n")
     return target, xlsx_dst
 
+def package_lokal_extension():
+    base = ROOT / "extensions" / "mile-lokal"
+    vendor_base = ROOT / "extensions" / "mile-cn23" / "vendor"
+    manifest = json.loads((base / "manifest.json").read_text(encoding="utf-8"))
+    for file in [manifest["background"]["service_worker"], "parser.js", "lokal.js", "CARA-INSTALL.txt"]:
+        if not (base / file).is_file():
+            raise RuntimeError(f"Missing lokal extension file: {file}")
+    target = OUTPUT / f"Mile-Kiriman-Lokal-Helper-{manifest['version']}.zip"
+    with ZipFile(target, "w", ZIP_DEFLATED) as archive:
+        for file in sorted(base.rglob("*")):
+            if file.is_file():
+                archive.write(file, file.relative_to(base).as_posix())
+        archive.write(vendor_base / "xlsx.full.min.js", "vendor/xlsx.full.min.js")
+        archive.write(vendor_base / "LICENSE", "vendor/LICENSE")
+    return target
+
+def package_lokal_userscript():
+    base = ROOT / "extensions" / "mile-lokal"
+    manifest = json.loads((base / "manifest.json").read_text(encoding="utf-8"))
+    version = manifest["version"]
+    parser_js = (base / "parser.js").read_text(encoding="utf-8")
+    lokal_js = (base / "lokal.js").read_text(encoding="utf-8")
+    userscript = f"""// ==UserScript==
+// @name         Mile Kiriman Lokal Helper
+// @namespace    https://mile.posnew.com/
+// @version      {version}
+// @description  Upload Excel khusus kiriman lokal / multi-paket dan entri otomatis di Mile (/new-transaction) hingga tombol Bayar.
+// @author       mile.posnew.com
+// @match        https://expos.mile.app/*
+// @require      https://mile.posnew.com/downloads/xlsx.full.min.js
+// @grant        GM_getValue
+// @grant        GM_setValue
+// @grant        GM_deleteValue
+// @run-at       document-idle
+// @downloadURL  https://mile.posnew.com/downloads/Mile-Kiriman-Lokal-Helper.user.js
+// @updateURL    https://mile.posnew.com/downloads/Mile-Kiriman-Lokal-Helper.user.js
+// ==/UserScript==
+
+(() => {{
+  'use strict';
+  const __scope = {{}};
+
+  // 1. parser.js
+  (function(globalThis, module) {{
+{parser_js}
+  }})(__scope, undefined);
+
+  const MileLokal = __scope.MileLokal;
+
+  // 2. lokal.js
+  (function(MileLokal) {{
+{lokal_js}
+  }})(MileLokal);
+}})();
+"""
+    target = OUTPUT / "Mile-Kiriman-Lokal-Helper.user.js"
+    target.write_text(userscript, encoding="utf-8", newline="\n")
+    return target
+
 def package_android():
     base = ROOT / "android"
     version = re.search(r"versionName '([0-9]+\.[0-9]+\.[0-9]+)'", (base / "app" / "build.gradle").read_text()).group(1)
@@ -304,6 +363,12 @@ if __name__ == "__main__":
     us_file, xlsx_file = package_userscript()
     print(f"{us_file.name}: {us_file.stat().st_size} bytes")
     print(f"{xlsx_file.name}: {xlsx_file.stat().st_size} bytes")
+    lokal_zip = package_lokal_extension()
+    with ZipFile(lokal_zip) as archive:
+        assert archive.testzip() is None
+    print(f"{lokal_zip.name}: {lokal_zip.stat().st_size} bytes")
+    lokal_us = package_lokal_userscript()
+    print(f"{lokal_us.name}: {lokal_us.stat().st_size} bytes")
     android_zip = package_android()
     with ZipFile(android_zip) as archive:
         assert archive.testzip() is None

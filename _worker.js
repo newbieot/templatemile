@@ -1,4 +1,4 @@
-const APP_VERSION = '20261211-26.75-cn23-firefox-scroll';
+const APP_VERSION = '20261212-26.76-mile-kiriman-lokal-helper';
 const COSMOS_ENDPOINT = 'https://api.cosmosin.io/v1/chat/completions';
 const FIREBASE_LOGIN_ENDPOINT = 'https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword';
 const FIREBASE_RESET_ENDPOINT = 'https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode';
@@ -74,6 +74,8 @@ const PUBLIC_ASSETS = new Set([
   '/downloads/Mile-CN23-Helper-0.2.17.zip',
   '/downloads/Mile-CN23-Helper-0.2.18.zip',
   '/downloads/Mile-CN23-Helper.user.js',
+  '/downloads/Mile-Kiriman-Lokal-Helper-0.1.0.zip',
+  '/downloads/Mile-Kiriman-Lokal-Helper.user.js',
   '/downloads/xlsx.full.min.js',
   '/downloads/Mile-CN23-Helper-0.1.0.zip'
 ]);
@@ -1262,11 +1264,11 @@ async function assetResponse(request, env, path, cacheControl = 'no-store, max-a
     headers.set('content-type', 'application/vnd.android.package-archive');
     headers.set('content-disposition', `attachment; filename="${path.split('/').pop()}"`);
   }
-  if (/^\/downloads\/Mile-CN23-Helper-0\.(?:1\.0|2\.\d+)\.zip$/.test(path) && response.ok) {
+  if (/^\/downloads\/Mile-(?:CN23|Kiriman-Lokal)-Helper-\d+\.\d+\.\d+\.zip$/.test(path) && response.ok) {
     headers.set('content-type', 'application/zip');
     headers.set('content-disposition', `attachment; filename="${path.split('/').pop()}"`);
   }
-  if ((path === '/downloads/Mile-CN23-Helper.user.js' || path === '/downloads/xlsx.full.min.js') && response.ok) {
+  if ((path.startsWith('/downloads/') && (path.endsWith('.user.js') || path === '/downloads/xlsx.full.min.js')) && response.ok) {
     headers.set('content-type', 'text/javascript; charset=utf-8');
     headers.set('cross-origin-resource-policy', 'cross-origin');
   }
@@ -1354,7 +1356,7 @@ export default {
     }
 
     if (PUBLIC_ASSETS.has(url.pathname)) {
-      const cacheControl = url.pathname === '/downloads/Mile-CN23-Helper.user.js'
+      const cacheControl = url.pathname.endsWith('.user.js')
         ? 'no-store, max-age=0'
         : url.pathname.startsWith('/assets/')
           ? 'public, max-age=31536000, immutable'

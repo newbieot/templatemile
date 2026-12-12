@@ -1,5 +1,11 @@
 # Changelog
 
+## v26.76 — Mile Kiriman Lokal Helper 0.1.0 (Khusus Kiriman Lokal / Multi-Paket)
+
+- Menambahkan ekstensi Chrome (`downloads/Mile-Kiriman-Lokal-Helper-0.1.0.zip`) dan Userscript Firefox/Violentmonkey (`downloads/Mile-Kiriman-Lokal-Helper.user.js`) khusus untuk halaman `/new-transaction` di Mile.
+- Otomatis mematikan switch **By Provinsi**, mengekstrak `KEL./KEC./KOTA` dari Alamat Penerima maupun kolom wilayah terpisah, mencocokkan wilayah secara berjenjang, mengisi ID Pelanggan, selalu menimpa ulang Pengirim sesuai Excel setelah klik **Paket**, mencentang Surcharge **Insurance** bila Asuransi = `Ya`, menjalankan **Koli → Paket** untuk tiap baris hingga menekan **Bayar** pada baris terakhir.
+- Ditambahkan sebagai kartu dan panduan khusus di `/unduhan` dengan `Cache-Control: no-store` untuk semua file `.user.js`.
+
 ## v26.75 — Helper 0.2.18: reset posisi scroll/kursor input di Firefox
 
 - Mereset `setSelectionRange(0, 0)` dan `scrollLeft = 0` saat `fill()` selesai mengisi kolom di `extensions/mile-cn23/form.js` agar di Firefox/Violentmonkey awal teks (seperti huruf `S` pada `SUROYO CENTRE INDONESIA` dan `K` pada `KEPALA MTSN 1 BENGKALIS`) tidak tergeser keluar sisi kiri kotak input setelah `blur()`.

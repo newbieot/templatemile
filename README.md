@@ -1,4 +1,4 @@
-# mile.posnew.com Secure Gateway v26.75
+# mile.posnew.com Secure Gateway v26.76
 
 Versi ini mempertahankan seluruh fungsi aplikasi persiapan data untuk Mile App pada v15, lalu menambahkan autentikasi Firebase yang diproses **di Cloudflare Pages Function (`_worker.js`)**, bukan melalui Firebase SDK di browser.
 
@@ -42,7 +42,7 @@ Helper 0.2.18 mendukung Chrome 88 ke atas (termasuk Chrome 109 pada Windows 7 32
 
 Pesan hijau selesai otomatis hilang setelah 5 detik dan dapat ditutup dengan ×. Reload tidak mengulang pesan lama; status selesai tetap tersimpan di panel. PE diuji dari satu Start untuk tiga kiriman (Cash ritel, Invoice dan CREDIT korporat) dengan reload penuh ke form berikutnya. Pengujian PE memakai simulasi DOM/service worker; transaksi PE nyata belum diuji.
 
-Tombol **Unduhan & Panduan** tersedia pada halaman login, app, beta, camera, dan review. Halaman publik [/unduhan](https://mile.posnew.com/unduhan) menyediakan APK 0.1.9, ZIP ekstensi Chrome 0.2.18, Userscript Firefox Violentmonkey 0.2.18, langkah instalasi, alur capture/ekspor, antrean CN23, pembaruan, dan batch campuran. Halaman petunjuk selalu mengambil versi terbaru dari server tanpa cache HTML.
+Tombol **Unduhan & Panduan** tersedia pada halaman login, app, beta, camera, dan review. Halaman publik [/unduhan](https://mile.posnew.com/unduhan) menyediakan APK 0.1.9, ZIP ekstensi Chrome & Userscript Firefox CN23 0.2.18, serta paket khusus Kiriman Lokal ([Mile-Kiriman-Lokal-Helper-0.1.0.zip](downloads/Mile-Kiriman-Lokal-Helper-0.1.0.zip) dan [Mile-Kiriman-Lokal-Helper.user.js](downloads/Mile-Kiriman-Lokal-Helper.user.js)) untuk halaman `/new-transaction`. Halaman petunjuk selalu mengambil versi terbaru dari server tanpa cache HTML.
 
 APK [Mile Camera 0.1.9](downloads/Mile-Camera-0.1.9.apk) menyimpan riwayat foto/PDF. Selesai otomatis menyimpan PDF, menampilkan notifikasi singkat, lalu langsung menjalankan AI. Foto gelap/kurang tajam yang masih terbaca diterima; tombol Gambar tidak buram mengonfirmasi foto tanpa retake dan tetap berlaku setelah dibuka ulang. Penanda lama dinilai ulang. Shutter membekukan frame saat disentuh, dan pemeriksaan/PDF tetap berjalan di worker. [Panduan APK](docs/mile-camera-0.1.9.md).
 
@@ -217,7 +217,7 @@ Hasil yang benar:
 {
   "ok": true,
   "service": "mile-posnew-secure-gateway",
-  "version": "20261211-26.75-cn23-firefox-scroll",
+  "version": "20261212-26.76-mile-kiriman-lokal-helper",
   "cosmosConfigured": true,
   "firebaseConfigured": true,
   "sessionConfigured": true,

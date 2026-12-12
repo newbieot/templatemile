@@ -1,0 +1,41 @@
+MILE LOKAL HELPER 0.1.0 (KHUSUS KIRIMAN LOKAL / MULTI-PAKET)
+
+FUNGSI
+Mengentri Excel kiriman lokal / multi-paket secara otomatis di halaman Mile:
+https://expos.mile.app/new-transaction
+
+ALUR OTOMATIS
+1. Mematikan switch "By Provinsi" agar kolom pencarian alamat (#addressDetail) aktif.
+2. Mengisi ID Pelanggan (jika ada di Excel) lalu menekan Enter dan menunggu lookup selesai.
+3. Mengisi Pengirim sesuai Excel (dan selalu menimpa ulang Pengirim setelah klik Paket
+   karena Mile mengembalikan Pengirim ke default ID Pelanggan).
+4. Mengisi Penerima dan mencocokkan wilayah tujuan secara berjenjang (akurat kelurahan+kecamatan
+   atau tetap di 1 kecamatan yang sama), otomatis membaca KEL./KEC./KOTA dari Alamat Penerima
+   maupun kolom wilayah terpisah.
+5. Memilih Produk (mis. PJB, PKH, PE), mengisi No Referensi, Deskripsi, Berat, Dimensi
+   (Panjang/Lebar/Tinggi), Harga Barang, dan mencentang Surcharge "Insurance" bila Asuransi = Ya.
+6. Klik tombol "Koli (ALT+W)", tunggu hingga masuk List Koli, lalu:
+   - Untuk baris ke-1 sampai sebelum terakhir: klik "Paket (ALT+R)", tunggu form siap, lalu lanjut
+     ke baris berikutnya.
+   - Untuk baris terakhir: klik "Bayar (ALT+P)" hingga jendela Pembayaran terbuka agar operator
+     dapat memeriksa Total Tagihan, memilih metode pembayaran, dan menekan Selesai.
+
+KOLOM EXCEL YANG DIDUKUNG
+ID Pelanggan, Nama Barang (No Referensi), Nama Pengirim, Alamat Pengirim, NO HP Pengirim,
+Nama Penerima, Alamat Penerima, NO HP Penerima, Produk, Deskripsi Barang, Asuransi (Ya/Tidak),
+Harga Barang, Berat, Panjang, Lebar, Tinggi (serta kolom opsional Kelurahan, Kecamatan, Kota,
+Kode Pos, Jenis Barang, Instruksi Pengiriman, Jumlah).
+
+INSTALASI DI FIREFOX (VIOLENTMONKEY USERSCRIPT)
+1. Pasang add-on Violentmonkey di Firefox.
+2. Buka https://mile.posnew.com/downloads/Mile-Kiriman-Lokal-Helper.user.js
+3. Klik Confirm installation.
+4. Login Mile, buka https://expos.mile.app/new-transaction, lalu klik tombol melayang
+   "Lokal · 0.1.0" di sudut kanan atas untuk Upload Excel & Start.
+
+INSTALASI DI CHROME (EKSTENSI ZIP)
+1. Ekstrak Mile-Kiriman-Lokal-Helper-0.1.0.zip ke folder tetap yang berisi manifest.json.
+2. Buka chrome://extensions, aktifkan Developer mode, pilih Load unpacked, pilih folder ekstrak.
+3. Pin Mile Lokal Helper, buka https://expos.mile.app/new-transaction, muat ulang tab, lalu klik ikonnya.
+
+Unduhan terbaru: https://mile.posnew.com/unduhan
