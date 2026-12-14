@@ -47,6 +47,13 @@ const PUBLIC_ASSETS = new Set([
   '/icon-192.png', '/icon-512.png', '/og-cover.png', '/site.webmanifest',
   '/robots.txt', '/404.html', '/assets/css/login-v16.css', '/assets/js/login-v16.js',
   '/assets/css/downloads.css',
+  '/assets/css/app.css', '/assets/css/template-picker.css', '/assets/css/app-auth-v16.css', '/assets/css/mitigasi.css',
+  '/assets/js/mitigasi-bridge.js', '/assets/js/vendor-loader.js',
+  '/assets/vendor/sheetjs/xlsx.full.min.js', '/assets/vendor/pdfjs/pdf.min.js', '/assets/vendor/pdfjs/pdf.worker.min.js',
+  '/assets/data/postcodes-indonesia.json',
+  '/assets/js/postcode-zones.js', '/assets/js/postcode-national.js', '/assets/js/app-core.js',
+  '/assets/js/ai-pdf-beta-r2.js', '/assets/js/camera-store.js', '/assets/js/camera-sync.js',
+  '/assets/js/ui.js', '/assets/js/template-picker.js', '/assets/js/events-v16.js',
   '/downloads/Mile-Camera-0.1.1.apk', '/downloads/Mile-Camera-0.1.3.apk', '/downloads/Mile-Camera-0.1.4.apk',
   '/downloads/Mile-Camera-0.1.4-source.zip',
   '/downloads/Mile-Camera-0.1.5.apk', '/downloads/Mile-Camera-0.1.5-source.zip',
@@ -1275,6 +1282,10 @@ async function assetResponse(request, env, path, cacheControl = 'no-store, max-a
   if (path === '/camera' || path === '/camera.html') {
     headers.set('permissions-policy', 'camera=(self), microphone=(), geolocation=(), payment=(), usb=(), accelerometer=(self), gyroscope=(self)');
   }
+  if (path === '/mitigasi' || path === '/mitigasi.html') {
+    const csp = headers.get('content-security-policy') || '';
+    headers.set('content-security-policy', csp.replace("connect-src 'self'", "connect-src 'self' https://api.cosmosin.io"));
+  }
   headers.set('cache-control', cacheControl);
   headers.set('x-mile-app-version', APP_VERSION);
   if (/\bno-store\b/i.test(cacheControl)) {
@@ -1324,6 +1335,9 @@ export default {
     if (url.pathname === '/api/auth/login') return handleLogin(request, env);
     if (url.pathname === '/unduhan' || url.pathname === '/unduhan.html') {
       return assetResponse(request, env, '/unduhan');
+    }
+    if (url.pathname === '/mitigasi' || url.pathname === '/mitigasi.html') {
+      return assetResponse(request, env, '/mitigasi');
     }
     if (url.pathname === '/api/auth/reset-password') return handlePasswordReset(request, env);
     if (url.pathname === '/api/auth/logout') return handleLogout(request, env);

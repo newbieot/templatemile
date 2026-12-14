@@ -1,0 +1,609 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Mode Mitigasi (Tanpa Login) — mile.posnew.com | PosNew Hub</title>
+  <meta name="description" content="Ambil foto dari HP atau unggah PDF, periksa hasil ekstraksi AI, lalu siapkan workbook bulk upload Mile App.">
+  <meta name="author" content="Ikhsan Radiansyah">
+  <meta name="theme-color" content="#172554">
+  <meta name="color-scheme" content="light">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <link rel="canonical" href="https://mile.posnew.com/mitigasi">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon-32x32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="PosNew Hub">
+  <meta property="og:title" content="mile.posnew.com | PosNew Hub">
+  <meta property="og:description" content="Ambil foto dari HP atau unggah PDF, periksa hasil AI, lalu siapkan data Mile App.">
+  <meta property="og:url" content="https://mile.posnew.com/">
+  <meta property="og:image" content="https://mile.posnew.com/og-cover.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="mile.posnew.com | PosNew Hub">
+  <meta name="twitter:description" content="Ambil foto langsung dari HP atau unggah PDF untuk diproses menjadi data Mile App.">
+  <meta name="twitter:image" content="https://mile.posnew.com/og-cover.png">
+  <link rel="stylesheet" href="/assets/css/app.css?v=20261119-pn-batam-pkh">
+  <link rel="stylesheet" href="/assets/css/template-picker.css?v=20260927-26.02-customer-template-search">
+  <link rel="stylesheet" href="/assets/css/app-auth-v16.css?v=20260908-16.23">
+  <link rel="stylesheet" href="/assets/css/downloads.css?v=20261001-26.40">
+  <link rel="stylesheet" href="/assets/css/mitigasi.css?v=20261214-mitigasi-1">
+</head>
+<body data-accept-pdf="true" data-primary-source="hybrid" data-pdf-default-model="deepseek-v4.1-flash">
+  <a class="skip-link" href="#workspace">Lewati ke workspace</a>
+
+  <header class="app-header">
+    <div class="header-inner">
+      <a class="brand" href="https://posnew.com/" aria-label="Buka mile.posnew.com di PosNew Hub">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M4 7.4 12 3l8 4.4v9.2L12 21l-8-4.4V7.4Z"/><path d="m4.5 7.6 7.5 4.2 7.5-4.2M12 12v8.2"/></svg>
+        </span>
+        <span><strong>mile.posnew.com</strong><small>PosNew Hub · Persiapan Mile App</small></span>
+      </a>
+      <div class="header-actions">
+        <a class="downloads-link" href="/unduhan" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 16v5h14v-5"/></svg>
+          Unduhan & Panduan
+        </a>
+        <span class="privacy-pill">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.7 2.8 8.2 7 10 4.2-1.8 7-5.3 7-10V6l-7-3Z"/><path d="m9.2 12 1.8 1.8 3.8-4"/></svg>
+          Kamera HP · PDF via AI
+        </span>
+        <button type="button" class="all-tools-link" id="openCameraLogsBtn" style="background:#eff6ff;color:#3b82f6;border:none;cursor:pointer;gap:6px;padding:6px 10px;border-radius:10px;font-weight:600" hidden>
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h3l1.5-2h7L17 7h3v12H4V7Z"/><circle cx="12" cy="13" r="4"/></svg>
+          Log Kamera <span id="cameraLogBadge" style="background:#3b82f6;color:#fff;padding:2px 6px;border-radius:20px;font-size:0.65rem;margin-left:4px">0</span>
+        </button>
+        <a class="all-tools-link" href="https://posnew.com/">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+          Semua alat
+        </a>
+        <span class="mitigasi-pill" aria-label="Mode Mitigasi Tanpa Login"><span class="mitigasi-pill__dot" aria-hidden="true"></span>Mode Mitigasi · Tanpa Login</span>
+        <a class="mitigasi-login-link" href="/">Login Normal</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="workspace" class="app-main">
+    <section class="mitigasi-card" aria-labelledby="mitigasiTitle">
+      <div class="mitigasi-card__head">
+        <div class="mitigasi-card__title-wrap">
+          <span class="mitigasi-card__kicker">Jalur Darurat · Tanpa Login &amp; Tanpa Server Worker</span>
+          <h2 class="mitigasi-card__title" id="mitigasiTitle">Mode Mitigasi aktif untuk operasional tanpa login</h2>
+          <p class="mitigasi-card__desc">Halaman ini tetap dapat digunakan meskipun layanan login atau kuota harian Cloudflare Workers sedang penuh.</p>
+        </div>
+        <span class="mitigasi-status-badge" id="mitigasiStatusBadge" role="status" aria-live="polite">Excel/CSV siap · AI PDF menunggu API Key</span>
+      </div>
+      <div class="mitigasi-capabilities">
+        <span><strong>✓ Excel, CSV, Kode Pos &amp; Ekspor Mile App:</strong> langsung jalan tanpa login &amp; tanpa API Key.</span>
+        <span><strong>🔑 PDF via AI &amp; Verifikasi CN23:</strong> tempel API Key CosmosHub Anda di bawah.</span>
+      </div>
+      <form id="mitigasiKeyForm" class="mitigasi-key-form" aria-labelledby="mitigasiTitle" novalidate>
+        <label class="mitigasi-key-form__label" for="mitigasiApiKey">CosmosHub API Key (opsional — hanya diperlukan untuk OCR PDF / AI)</label>
+        <div class="mitigasi-key-form__row">
+          <div class="mitigasi-key-input-wrap">
+            <input id="mitigasiApiKey" name="cosmos_api_key" class="mitigasi-key-input" type="password" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" placeholder="Tempel API Key CosmosHub (contoh: sk-...)" aria-describedby="mitigasiKeyHint">
+            <button id="mitigasiToggleKey" class="mitigasi-toggle-btn" type="button" aria-pressed="false" aria-label="Tampilkan atau sembunyikan API Key">Lihat</button>
+          </div>
+          <div class="mitigasi-key-actions">
+            <button class="mitigasi-btn mitigasi-btn--primary" type="submit">Simpan Kunci AI</button>
+            <button id="mitigasiClearKey" class="mitigasi-btn mitigasi-btn--ghost" type="button" disabled>Hapus Kunci</button>
+          </div>
+        </div>
+        <p id="mitigasiKeyHint" class="mitigasi-key-hint">Kunci hanya disimpan lokal di browser perangkat ini dan langsung dipakai ke api.cosmosin.io tanpa melewati server. Klik Hapus Kunci setelah selesai jika memakai komputer bersama.</p>
+        <p id="mitigasiKeyFeedback" class="mitigasi-key-feedback" role="status" aria-live="polite" hidden></p>
+      </form>
+    </section>
+
+    <section class="intro-shell" aria-labelledby="pageTitle">
+      <div class="intro-copy">
+        <span class="eyebrow">Kamera HP & unggah PDF</span>
+        <h1 id="pageTitle">Ambil foto atau unggah PDF, lalu siapkan data Mile App.</h1>
+        <p>Gunakan kamera HP untuk mengambil beberapa foto sekaligus, atau unggah PDF yang sudah tersedia. Hasil ekstraksi AI dapat diperiksa dan diperbaiki sebelum diekspor.</p>
+        <a class="performance-beta-card performance-beta-card--active" href="#uploadSource">
+          <span class="performance-beta-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5"/><path d="M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>
+          </span>
+          <span class="performance-beta-copy">
+            <strong>Sudah memiliki PDF?</strong>
+            <small>Unggah PDF dan biarkan AI mengekstrak data penerima. Excel dan CSV tetap dapat diproses secara lokal.</small>
+          </span>
+          <span class="performance-beta-action">Pilih PDF <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M14 7l5 5-5 5"/></svg></span>
+        </a>
+      </div>
+      <div class="workflow-steps" aria-label="Workflow steps">
+        <div class="workflow-step is-active" data-step="1"><span>1</span><strong>Atur</strong><small>Transaksi & pengirim</small></div>
+        <div class="workflow-step" data-step="2"><span>2</span><strong>Foto / PDF</strong><small>Kamera HP atau unggah</small></div>
+        <div class="workflow-step" data-step="3"><span>3</span><strong>Periksa</strong><small>Edit data tabel</small></div>
+        <div class="workflow-step" data-step="4"><span>4</span><strong>Ekspor</strong><small>Workbook Mile App</small></div>
+      </div>
+    </section>
+
+    <section class="workspace-grid" aria-label="Workspace persiapan data Mile App">
+      <aside class="setup-column" aria-label="Shipment setup">
+        <section class="panel-card setup-card">
+          <div class="panel-heading">
+            <div><span class="section-index">01</span><h2>Pengaturan transaksi</h2></div>
+            <p>Pilih mode yang sesuai agar field dan format hasil disiapkan otomatis.</p>
+          </div>
+
+          <div class="field-stack">
+            <div class="form-group full-width">
+              <label for="destinationMode">Tujuan kiriman</label>
+              <div class="select-shell select-shell--strong">
+                <select id="destinationMode" aria-describedby="destinationModeHint">
+                  <option value="batam" selected>Batam · Unggah Excel Mile</option>
+                  <option value="cn23">CN23 Dokumen Luar Kota</option>
+                  <option value="mixed">Campuran Batam + Luar Kota</option>
+                </select>
+              </div>
+              <span class="field-hint" id="destinationModeHint">Pilih CN23 untuk menyiapkan kiriman dokumen tujuan luar Kota Batam.</span>
+            </div>
+            <div class="form-group full-width">
+              <label for="clientMode">Jenis transaksi</label>
+              <div class="select-shell select-shell--strong">
+                <select id="clientMode">
+                  <option value="KORPORAT">Kiriman korporat · Invoice</option>
+                  <option value="RITEL">Kiriman ritel · Cash</option>
+                  <option value="PINDAH">Barang pindah · Invoice</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group full-width" id="wrapTemplate">
+              <label for="corporateTemplate">Template pelanggan</label>
+              <div class="select-shell template-picker-host">
+                <select id="corporateTemplate">
+                  <option value="MANUAL" data-name="Input manual / pelanggan baru" data-note="Isi data pelanggan sendiri">Input manual / pelanggan baru</option>
+                  <option value="PN_BATAM" data-name="Pengadilan Negeri Batam" data-customer-id="LNMAPN01294A" data-tariff="898845" data-service="PKH" data-note="Nama pengirim dari No Surat/No Ref">Pengadilan Negeri Batam · LNMAPN01294A</option>
+                  <option value="MENSA" data-name="Mensa Bina Sukses Batam" data-customer-id="DAGMBS01294A" data-tariff="914556">Mensa Bina Sukses Batam · DAGMBS01294A</option>
+                  <option value="TOYOTA" data-name="PT Toyota Astra Finance" data-customer-id="FINTOYOTA02294A">PT Toyota Astra Finance · FINTOYOTA02294A</option>
+                  <option value="JACCS_MPM" data-name="PT JACCS MPM Finance Indonesia" data-customer-id="FINMPMJKT04120A" data-tariff="868523" data-service="PKH">PT JACCS MPM Finance Indonesia · FINMPMJKT04120A</option>
+                  <option value="POLRES" data-name="Satlantas Polresta Barelang" data-customer-id="LNPOLRES01294A">Satlantas Polresta Barelang · LNPOLRES01294A</option>
+                  <option value="BNI" data-name="Bank BNI Batam" data-customer-id="BANKBNIBTAM02294A" data-tariff="907675">Bank BNI Batam · BANKBNIBTAM02294A</option>
+                  <option value="BTN" data-name="Bank Tabungan Negara Batam" data-customer-id="BANKBTNBTAM02294A" data-tariff="876577">Bank Tabungan Negara Batam · BANKBTNBTAM02294A</option>
+                  <option value="ASTRA" data-name="Astra Daihatsu Motor Batam" data-customer-id="INDASTRADAI01294A">Astra Daihatsu Motor Batam · INDASTRADAI01294A</option>
+                  <option value="BRI_NAGOYA" data-name="Bank BRI Nagoya" data-customer-id="BANKBRI01294A" data-note="Tarif Publish">Bank BRI Nagoya · BANKBRI01294A</option>
+                  <option value="FIF_GROUP" data-name="PT FIF Group" data-customer-id="FINFIF02294A" data-note="Tarif Publish">PT FIF Group · FINFIF02294A</option>
+                  <option value="MEGACENTRAL" data-name="PT Megacentral Finance Cab Batam" data-customer-id="FINMEGACENT02110B" data-note="Tarif Publish">PT Megacentral Finance Cab Batam · FINMEGACENT02110B</option>
+                  <option value="MANDIRI_UTAMA" data-name="PT Mandiri Utama Finance" data-customer-id="FINMUF02120A" data-tariff="884916" data-service="PKH">PT Mandiri Utama Finance · FINMUF02120A</option>
+                  <option value="ASTRA_SEDAYA" data-name="PT Astra Sedaya Finance" data-customer-id="FINSEDAYA02294A" data-note="Tarif Publish">PT Astra Sedaya Finance · FINSEDAYA02294A</option>
+                  <option value="RS_GRAHA_HERMINE" data-name="Rumah Sakit Graha Hermine Batam" data-customer-id="KESRSGHBTAM01294A" data-note="Tarif Publish">Rumah Sakit Graha Hermine Batam · KESRSGHBTAM01294A</option>
+                  <option value="BSN_BATAM" data-name="Bank Syariah Nasional KC Batam" data-customer-id="FINBSN01294A" data-tariff="915616" data-service="PKH">Bank Syariah Nasional KC Batam · FINBSN01294A</option>
+                  <option value="OJK" data-name="Otoritas Jasa Keuangan Batam" data-customer-id="LNOJK02294A" data-note="Tarif Publish · Nama pengirim dari No Surat/No Ref">Otoritas Jasa Keuangan Batam · LNOJK02294A</option>
+                  <option value="BP_BATAM" data-name="BP Batam" data-customer-id="LNBPBATAM02294A">BP Batam · LNBPBATAM02294A</option>
+                </select>
+              </div>
+              <span class="field-hint">Cari dengan nama atau ID pelanggan. Template mengisi account, pengirim, tarif, dan aturan tujuan.</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel-card" id="cardDataPengirim">
+          <div class="panel-heading panel-heading--compact">
+            <div><span class="section-index">02</span><h2>Data pengirim</h2></div>
+          </div>
+          <div class="form-grid">
+            <div class="form-group full-width" id="wrapCustomerId">
+              <label for="customerId">ID pelanggan <span>Nomor akun</span></label>
+              <input id="customerId" type="text" autocomplete="off" placeholder="Contoh: LNMAPN01294A">
+            </div>
+            <div class="form-group full-width" id="wrapSenderName">
+              <label for="senderName">Nama pengirim</label>
+              <input id="senderName" type="text" autocomplete="name" placeholder="Nama perusahaan atau pengirim">
+            </div>
+            <div class="form-group full-width" id="wrapSenderPhone" style="display:none">
+              <label for="senderPhone">Nomor HP pengirim</label>
+              <input id="senderPhone" type="text" inputmode="tel" autocomplete="tel" placeholder="Contoh: 08123456789">
+            </div>
+            <div class="form-group full-width" id="wrapSenderAddress" style="display:none">
+              <label for="senderAddress">Alamat lengkap pengirim</label>
+              <input id="senderAddress" type="text" autocomplete="street-address" placeholder="Contoh: JL. SUDIRMAN NO. 1, BATAM">
+            </div>
+          </div>
+        </section>
+
+        <section class="panel-card">
+          <div class="panel-heading panel-heading--compact">
+            <div><span class="section-index">03</span><h2>Layanan & kiriman</h2></div>
+          </div>
+          <div class="form-grid form-grid--two">
+            <div class="form-group">
+              <label for="serviceCode">Kode layanan</label>
+              <div class="select-shell"><select id="serviceCode"><option value="PKH">PKH</option><option value="PE">PE</option></select></div>
+              <span class="field-hint service-code-hint" id="serviceCodeHint" hidden>Pengadilan Negeri Batam menggunakan PKH (Pos Reguler).</span>
+            </div>
+            <div class="form-group" id="wrapTariffCode">
+              <label for="tariffCode">Kode tarif <span>Opsional</span></label>
+              <input id="tariffCode" type="text" autocomplete="off" placeholder="Kosongkan jika publish">
+            </div>
+            <div class="form-group full-width" id="wrapItemType">
+              <label for="itemType">Jenis kiriman</label>
+              <div class="select-shell"><select id="itemType"><option value="DOKUMEN" selected>Dokumen · Default 0,2 kg</option><option value="PAKET">Paket · Input dimensi & berat</option></select></div>
+            </div>
+            <div class="form-group full-width" id="cn23Settings" hidden>
+              <div class="form-group" id="cn23PaymentMethodGroup">
+                <label for="cn23PaymentMethod">Pembayaran korporat CN23</label>
+                <div class="select-shell"><select id="cn23PaymentMethod"><option value="INVOICE">Invoice</option><option value="CREDIT">CREDIT</option></select></div>
+              </div>
+              <span class="field-hint">Preset dokumen: 0,2 kg · Nilai barang Rp20.000 · Envelope. Ritel menggunakan Cash.</span>
+            </div>
+            <div class="form-group full-width insurance-row">
+              <label class="checkbox-wrap" for="useInsurance">
+                <input id="useInsurance" type="checkbox">
+                <span class="custom-check" aria-hidden="true"></span>
+                <span><strong>Gunakan asuransi</strong><small>Kolom nilai barang akan ditambahkan pada tabel.</small></span>
+              </label>
+            </div>
+          </div>
+          <div class="moving-destination" id="wrapPindahDest" style="display:none">
+            <div class="moving-title">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-5.1 7-12A7 7 0 1 0 5 9c0 6.9 7 12 7 12Z"/><circle cx="12" cy="9" r="2"/></svg>
+              <span><strong>Tujuan barang pindah</strong><small>Wajib untuk menentukan kode tujuan.</small></span>
+            </div>
+            <div class="form-grid form-grid--two">
+              <div class="form-group"><label for="destZipPindah">Kode pos tujuan</label><input id="destZipPindah" type="text" inputmode="numeric" placeholder="29411"></div>
+              <div class="form-group"><label for="destZonePindah">Kode zona tujuan</label><input id="destZonePindah" type="text" inputmode="numeric" placeholder="29400"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel-card upload-card" id="uploadSource">
+          <div class="panel-heading panel-heading--compact">
+            <div><span class="section-index">04</span><h2>Unggah berkas sumber</h2></div>
+            <p>PDF diproses dengan AI vision. REF/SURAT memprioritaskan Nomor Surat/Ref resmi pada kepala surat, lalu memakai isi Perihal/Hal/Subject bila nomor resmi tidak ada. Nomor HP tetap opsional.</p>
+          </div>
+
+          <details class="ai-config" id="aiConfigPanel">
+            <summary>
+              <span class="ai-config-summary-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3a5 5 0 0 0-5 5v1.2A4.8 4.8 0 0 0 4 13.7V17a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3.3a4.8 4.8 0 0 0-3-4.5V8a5 5 0 0 0-5-5Z"/><path d="M9 8a3 3 0 0 1 6 0v1H9V8Zm3 5v2"/></svg></span>
+              <span><strong>Pengaturan AI untuk PDF</strong><small>Mode Mitigasi menggunakan API Key CosmosHub yang dimasukkan langsung di browser perangkat ini.</small></span>
+              <span class="ai-config-status" id="aiConfigStatus">Memeriksa layanan…</span>
+            </summary>
+            <div class="ai-config-body">
+              <div class="ai-security-note">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.7 2.8 8.2 7 10 4.2-1.8 7-5.3 7-10V6l-7-3Z"/><path d="m9.2 12 1.8 1.8 3.8-4"/></svg>
+                <p>Pada Mode Mitigasi, browser menghubungi CosmosHub (api.cosmosin.io) secara langsung memakai API Key lokal Anda tanpa melalui Cloudflare Worker.</p>
+                <span class="ai-server-build" aria-label="Versi aplikasi">Mode Mitigasi · v26.76</span>
+              </div>
+              <div class="form-grid form-grid--two ai-config-grid">
+                <div class="form-group">
+                  <label for="aiModel">Model AI</label>
+                  <div class="select-shell"><select id="aiModel">
+                    <optgroup label="Tarif USD">
+                      <option value="minimax-m4" data-input-usd-per-million="0.087" data-cached-input-usd-per-million="0.022" data-output-usd-per-million="0.26">MiniMax M4</option>
+                      <option value="deepseek-v4.1-flash-abliterated" data-input-usd-per-million="0.21" data-cached-input-usd-per-million="0.03" data-output-usd-per-million="0.76">DeepSeek V4.1 Flash Abliterated</option>
+                      <option value="deepseek-v4.1-flash:fenrir" data-input-usd-per-million="0.15" data-cached-input-usd-per-million="0.003" data-output-usd-per-million="0.60">DeepSeek V4.1 Flash Fenrir · Fallback otomatis</option>
+                    </optgroup>
+                    <optgroup label="Tarif Rupiah · snapshot 15 Nov 2026">
+                    <option value="minimax-m3.1-flash" data-price-idr="300">MiniMax M3.1 Flash · Rp300/1 jt token</option>
+                    <option value="kimi-k2.5" data-price-idr="350">Kimi K2.5 · Rp350/1 jt token</option>
+                    <option value="mimo-v2.6-pro" data-price-idr="350">MiMo V2.6 Pro · Rp350/1 jt token</option>
+                    <option value="mimo-v2.6-pro-mod" data-price-idr="350">MiMo V2.6 Pro Mod · Rp350/1 jt token</option>
+                    <option value="minimax-m3" data-price-idr="350">MiniMax M3 · Rp350/1 jt token</option>
+                    <option value="step-5-preview" data-price-idr="350">Step 5 Preview · Rp350/1 jt token</option>
+                    <option value="glm-5.3-flash" data-price-idr="400">GLM 5.3 Flash · Rp400/1 jt token</option>
+                    <option value="glm-5.3-flash-mod" data-price-idr="400">GLM 5.3 Flash Mod · Rp400/1 jt token</option>
+                    <option value="glm-5v-turbo" data-price-idr="400">GLM 5V Turbo · Rp400/1 jt token</option>
+                    <option value="kimi-k2.6" data-price-idr="400">Kimi K2.6 · Rp400/1 jt token</option>
+                    <option value="deepseek-v4.1-flash" data-price-idr="450" selected>DeepSeek V4.1 Flash · Rp450/1 jt token · Default OCR</option>
+                    <option value="deepseek-v4.1-flash-mod" data-price-idr="450">DeepSeek V4.1 Flash Mod · Rp450/1 jt token</option>
+                    <option value="gemini-3.8-flash" data-price-idr="450">Gemini 3.8 Flash · Rp450/1 jt token</option>
+                    <option value="kimi-k2.7-code" data-price-idr="450">Kimi K2.7 Code · Rp450/1 jt token</option>
+                    <option value="gpt-6-luna" data-price-idr="500">GPT 6 Luna · Rp500/1 jt token</option>
+                    <option value="qwen-3.8-max" data-price-idr="500">Qwen 3.8 Max · Rp500/1 jt token</option>
+                    <option value="qwen-3.8-max-0902" data-price-idr="500">Qwen 3.8 Max 0902 · Rp500/1 jt token</option>
+                    <option value="glm-5.3-flashx" data-price-idr="550">GLM 5.3 FlashX · Rp550/1 jt token</option>
+                    <option value="glm-5.3-flashx-mod" data-price-idr="550">GLM 5.3 FlashX Mod · Rp550/1 jt token</option>
+                    <option value="gpt-5.6-luna" data-price-idr="550">GPT 5.6 Luna · Rp550/1 jt token</option>
+                    <option value="kimi-k3.1-pro" data-price-idr="550">Kimi K3.1 Pro · Rp550/1 jt token</option>
+                    <option value="kimi-k3" data-price-idr="650">Kimi K3 · Rp650/1 jt token</option>
+                    <option value="kimi-k3-mod" data-price-idr="650">Kimi K3 Mod · Rp650/1 jt token</option>
+                    <option value="gpt-6.1-terra" data-price-idr="850">GPT 6.1 Terra · Rp850/1 jt token</option>
+                    <option value="gpt-5.6-terra" data-price-idr="950">GPT 5.6 Terra · Rp950/1 jt token</option>
+                    <option value="gpt-6-sol" data-price-idr="1000">GPT 6 Sol · Rp1.000/1 jt token</option>
+                    <option value="gpt-6.1-sol" data-price-idr="1050">GPT 6.1 Sol · Rp1.050/1 jt token</option>
+                    <option value="gpt-5.6-sol" data-price-idr="1300">GPT 5.6 Sol · Rp1.300/1 jt token</option>
+                    <option value="deepseek-v4.1-flash-uncensored" data-price-idr="2000">DeepSeek V4.1 Flash Uncensored · Rp2.000/1 jt token</option>
+                    <option value="gpt-6-astra" data-price-idr="2500">GPT 6 Astra · Rp2.500/1 jt token</option>
+                    </optgroup>
+                  </select></div>
+                  <span class="field-hint">Default OCR memakai DeepSeek V4.1 Flash melalui jalur langsung tanpa R2. Fallback otomatis memakai DeepSeek V4.1 Flash Fenrir. Tarif USD per 1 juta token untuk input/cache/output adalah 0,15/0,003/0,60 untuk Fenrir, 0,21/0,03/0,76 untuk Abliterated, dan 0,087/0,022/0,26 untuk MiniMax M4. Batas server Gemini 120 detik dan model lain 150 detik per permintaan.</span>
+                </div>
+                <div class="form-group full-width">
+                  <label for="aiAccuracyMode">Mode ekstraksi</label>
+                  <div class="select-shell"><select id="aiAccuracyMode">
+                    <option value="auto" selected>Otomatis · sesuaikan jenis dokumen</option>
+                    <option value="balanced">Dokumen umum · akurat & cepat</option>
+                    <option value="accurate">Dokumen umum · maksimum akurasi</option>
+                    <option value="fast">Dokumen umum · paling cepat</option>
+                  </select></div>
+                  <span class="field-hint">Mode Scan CamScanner langsung merender gambar ringan pada tahap pertama, lalu mengaudit hanya halaman yang hilang atau meragukan dengan resolusi tinggi.</span>
+                </div>
+                <div class="form-group full-width">
+                  <label for="aiNetworkMode">Profil koneksi internet</label>
+                  <div class="select-shell"><select id="aiNetworkMode">
+                    <option value="normal" selected>DeepSeek · 15 halaman × 5 jalur · Default</option>
+                    <option value="auto">Otomatis · batasi jika koneksi lambat</option>
+                    <option value="unstable">Internet tidak stabil · hemat data</option>
+                  </select></div>
+                  <span class="field-hint" id="aiNetworkModeHint">DeepSeek memakai 15 halaman × 5 jalur.</span>
+                </div>
+                <div class="form-group full-width">
+                  <label for="aiSpeedPreset">Preset kecepatan</label>
+                  <div class="select-shell"><select id="aiSpeedPreset">
+                    <option value="medium">Sedang · audit penuh</option>
+                    <option value="fast" selected>Cepat · profil model otomatis</option>
+                    <option value="custom">Kustom · atur manual</option>
+                  </select></div>
+                  <span class="field-hint" id="aiSpeedPresetHint">Gemini memakai 15 halaman × 3 jalur dengan reasoning medium; Model lain dapat memakai hingga 5 jalur.</span>
+                </div>
+                <div class="form-group">
+                  <label for="aiPagesPerRequest">Halaman per permintaan</label>
+                  <div class="select-shell"><select id="aiPagesPerRequest">
+                    <option value="1">1 halaman · paling hati-hati</option>
+                    <option value="2">2 halaman</option>
+                    <option value="4">4 halaman</option>
+                    <option value="5">5 halaman · preset Sedang</option>
+                    <option value="6">6 halaman</option>
+                    <option value="8">8 halaman</option>
+                    <option value="10">10 halaman · pilihan lebih ringan</option>
+                    <option value="15" selected>15 halaman · default DeepSeek</option>
+                  </select></div>
+                  <span class="field-hint">Gemini dan model R2 dapat memakai maksimal 15 halaman per request.</span>
+                </div>
+                <div class="form-group">
+                  <label for="aiConcurrency">Permintaan paralel</label>
+                  <div class="select-shell"><select id="aiConcurrency">
+                    <option value="1">1 jalur · paling aman</option>
+                    <option value="2">2 jalur · lebih ringan</option>
+                    <option value="3">3 jalur</option>
+                    <option value="4">4 jalur · cepat dan stabil</option>
+                    <option value="5" selected>5 jalur · default DeepSeek</option>
+                  </select></div>
+                  <span class="field-hint">Gemini dibatasi maksimal 3 jalur. Model lain dapat memakai hingga 5 jalur.</span>
+                </div>
+                <div class="form-group full-width ai-test-group">
+                  <label>Uji layanan</label>
+                  <button id="testAiConnection" class="button button--secondary ai-test-button" type="button">Tes layanan AI</button>
+                </div>
+              </div>
+              <div class="ai-config-feedback" id="aiConfigFeedback" hidden></div>
+            </div>
+          </details>
+
+          <button class="dropzone-area" id="dropzone" type="button" aria-describedby="uploadHelp">
+            <span class="dropzone-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5"/><path d="M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg></span>
+            <span class="dropzone-copy"><strong>Lepaskan PDF di sini atau pilih berkas</strong><small id="uploadHelp">Format: .pdf, .xlsx, .xls, dan .csv · PDF maksimal 80 MB / 300 halaman</small></span>
+            <span class="browse-chip">Pilih berkas</span>
+          </button>
+          <input id="excelInput" type="file" accept=".pdf,.xlsx,.xls,.csv" multiple hidden>
+          <div class="file-queue-header"><span>Berkas diproses</span><span id="fileCountInline">0 berkas</span></div>
+          <div class="file-queue-container" id="fileQueue" aria-live="polite"></div>
+
+          <section class="ai-run-summary" id="aiRunSummary" aria-live="polite" hidden>
+            <div class="ai-run-summary__head">
+              <div>
+                <span class="ai-run-summary__kicker">Statistik pemrosesan terakhir</span>
+                <strong id="aiRunSummaryTitle">Pemrosesan AI selesai</strong>
+              </div>
+              <span class="ai-run-summary__sync" id="aiMetricsSyncStatus">Menunggu pencatatan</span>
+            </div>
+            <div class="ai-run-summary__grid">
+              <div><span>Durasi</span><strong id="aiRunDuration">—</strong></div>
+              <div><span>Data penerima</span><strong id="aiRunRows">—</strong></div>
+              <div><span>Rata-rata</span><strong id="aiRunPerRow">—</strong></div>
+              <div><span>Halaman PDF</span><strong id="aiRunPages">—</strong></div>
+            </div>
+            <p id="aiRunSummaryNote">Statistik tidak memuat nama, alamat, nomor telepon, atau isi dokumen pelanggan.</p>
+          </section>
+        </section>
+
+        <section class="privacy-note">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.7 2.8 8.2 7 10 4.2-1.8 7-5.3 7-10V6l-7-3Z"/><path d="m9.2 12 1.8 1.8 3.8-4"/></svg>
+          <div><strong>Transparansi pemrosesan</strong><p>Excel/CSV diproses 100% lokal di browser. Pada Mode Mitigasi, PDF diproses langsung ke api.cosmosin.io menggunakan API Key yang Anda simpan secara lokal di perangkat ini.</p></div>
+        </section>
+      </aside>
+
+      <section class="preview-column" aria-label="Data review and export">
+        <div class="preview-card">
+          <div class="preview-toolbar">
+            <div class="preview-title">
+              <span class="section-index">05</span>
+              <div><h2>Periksa hasil</h2><p>No Ref/Surat tetap dapat diedit; nama dan alamat berdampingan agar koreksi lebih cepat.</p></div>
+            </div>
+            <div class="preview-actions">
+              <button id="clearDataButton" class="button button--ghost" type="button" disabled>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m-9 0 1 14h8l1-14M10 10v6m4-6v6"/></svg>
+                Hapus
+              </button>
+            </div>
+          </div>
+
+          <div class="summary-strip" aria-label="Current workspace summary">
+            <button type="button" class="summary-item summary-route-filter" data-action="filter-shipment-route" data-route="all" aria-pressed="true"><span>Semua</span><strong id="recordCount">0</strong></button>
+            <div class="summary-item"><span>Berkas</span><strong id="fileCount">0</strong></div>
+            <div class="summary-item"><span>Mode</span><strong id="modeSummary">Corporate</strong></div>
+            <div class="summary-item"><span>Asuransi</span><strong id="insuranceSummary">Off</strong></div>
+            <div class="summary-item summary-item--outside"><span>Luar Kota Batam</span><strong id="outsideBatamCount">0</strong></div>
+            <button type="button" class="summary-item summary-route-filter" id="batamRouteSummary" hidden data-action="filter-shipment-route" data-route="batam" aria-pressed="false"><span>Lokal Batam</span><strong id="batamRouteCount">0</strong></button>
+            <button type="button" class="summary-item summary-route-filter" id="cn23RouteSummary" hidden data-action="filter-shipment-route" data-route="cn23" aria-pressed="false"><span>Luar kota / CN23</span><strong id="cn23RouteCount">0</strong></button>
+            <button type="button" class="summary-item summary-item--review summary-route-filter" id="pendingRouteSummary" hidden data-action="filter-shipment-route" data-route="pending" aria-pressed="false"><span>Tujuan perlu dicek</span><strong id="pendingRouteCount">0</strong></button>
+            <div class="summary-item summary-item--review"><span>Teks perlu dicek</span><strong id="reviewCount">0</strong></div>
+            <div class="workspace-status" id="workspaceStatus"><span class="status-dot"></span>Menunggu foto atau berkas PDF</div>
+          </div>
+
+          <p class="shipment-route-filter-hint" id="shipmentRouteFilterHint" role="status" aria-live="polite" hidden></p>
+          <div class="bulk-reference-editor" id="bulkPdfReferenceEditor" hidden>
+            <div class="bulk-reference-copy">
+              <span class="bulk-reference-label">Hasil PDF AI</span>
+              <strong>Atur No Ref untuk semua baris PDF</strong>
+              <small id="bulkPdfReferenceHint">Nilai yang dimasukkan akan diterapkan ke seluruh baris hasil PDF yang sedang dimuat.</small>
+            </div>
+            <div class="bulk-reference-controls">
+              <input id="bulkPdfReferenceValue" type="text" autocomplete="off" placeholder="Contoh: REK KORAN atau nomor referensi">
+              <button class="button button--secondary" id="applyBulkPdfReference" type="button">Terapkan ke semua</button>
+              <button class="button button--ghost" id="clearBulkPdfReference" type="button">Kosongkan semua</button>
+            </div>
+          </div>
+
+          <div class="outside-batam-alert" id="outsideBatamAlert" hidden>
+            <span class="outside-batam-alert-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M12 3 2.8 20h18.4L12 3Z"/><path d="M12 9v5m0 3h.01"/></svg>
+            </span>
+            <div class="outside-batam-alert-copy">
+              <span class="outside-batam-required-label">Keputusan alamat wajib</span><span class="outside-batam-location-badge" id="outsideBatamLocationBadge" hidden></span>
+              <strong id="outsideBatamAlertTitle">Alamat penerima di luar Kota Batam terdeteksi</strong>
+              <p id="outsideBatamActionHint">Setiap alamat yang ditandai wajib diperbaiki hingga jelas menunjukkan Kota Batam, lalu simpan koreksinya. Hapus baris jika tujuan memang di luar Kota Batam.</p>
+            </div>
+            <div class="outside-batam-alert-actions">
+          <button class="button button--outside-keep" id="useMixedDestinationButton" type="button">Pisahkan lokal dan luar kota</button>
+              <button class="button button--outside-open" id="openOutsideBatamButton" type="button">Buka alamat</button>
+              <button class="button button--outside-keep" id="keepOutsideBatamButton" type="button">Simpan alamat yang sudah diperbaiki</button>
+              <button class="button button--outside-delete" id="deleteOutsideBatamButton" type="button">Hapus baris</button>
+            </div>
+          </div>
+
+          <div class="review-alert" id="reviewAlert" hidden>
+            <span class="review-alert-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M12 3 2.8 20h18.4L12 3Z"/><path d="M12 9v5m0 3h.01"/></svg>
+            </span>
+            <div class="review-alert-copy">
+              <span class="review-required-label">Koreksi wajib</span><span class="review-location-badge" id="reviewLocationBadge" hidden></span>
+              <strong id="reviewAlertTitle">Ada teks yang wajib dikoreksi</strong>
+              <p id="reviewActionHint">Peringatan ini hanya untuk teks tidak terbaca, nama/alamat kosong, atau nilai tidak valid. Ganti atau hapus seluruh frasa “perlu dicek”, selesaikan teksnya, lalu klik tombol centang. Mengetik atau berpindah kolom tidak akan menandainya selesai.</p>
+            </div>
+            <div class="review-alert-actions">
+              <button class="button button--review" id="openReviewButton" type="button">Buka koreksi</button>
+              <button class="button button--review-confirm" id="completeReviewButton" type="button" disabled>✓ Tandai selesai & lanjut</button>
+            </div>
+          </div>
+
+          <div class="table-help">
+            <span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>Klik sel untuk mengoreksi nama, alamat, dan referensi. Pengirim mengikuti pengaturan awal. Pada mode CN23 atau Campuran, tujuan dan kode pos ditentukan otomatis.</span>
+          </div>
+
+          <div class="table-container" role="region" aria-label="Editable recipient data" tabindex="0">
+            <table id="resultTable">
+              <thead></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+
+          <div class="export-bar">
+            <div class="export-copy"><strong>Ekspor setelah seluruh data benar</strong><span id="exportFormatHint">Workbook hasil mengikuti struktur kolom Mile App.</span></div>
+            <button id="exportButton" class="button button--primary" type="button" disabled>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M5 19h14"/></svg>
+              <span>Unduh Excel</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <div class="toast-region" id="toastRegion" aria-live="assertive" aria-atomic="true"></div>
+
+  <div class="modal-overlay" id="aiProgressModal" role="dialog" aria-modal="true" aria-labelledby="aiProgressTitle" aria-describedby="aiProgressMessage">
+    <div class="modal-box ai-progress-box">
+      <div class="ai-progress-visual" aria-hidden="true"><span class="ai-orbit"></span><svg viewBox="0 0 24 24"><path d="M12 3a5 5 0 0 0-5 5v1.2A4.8 4.8 0 0 0 4 13.7V17a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3.3a4.8 4.8 0 0 0-3-4.5V8a5 5 0 0 0-5-5Z"/><path d="M9 8a3 3 0 0 1 6 0v1H9V8Zm3 5v2"/></svg></div>
+      <div class="modal-heading ai-progress-heading">
+        <span class="modal-step" id="aiProgressStep">Menyiapkan PDF</span>
+        <h3 id="aiProgressTitle">AI sedang bekerja</h3>
+        <p id="aiProgressMessage">PDF sedang disiapkan untuk ekstraksi.</p>
+      </div>
+      <div class="ai-progress-stopwatch" aria-live="off">
+        <span>Waktu berjalan</span>
+        <strong id="aiElapsedTime">00:00.0</strong>
+        <small id="aiElapsedRate">Rata-rata per data dihitung setelah proses selesai</small>
+      </div>
+      <div class="ai-progress-track" aria-hidden="true"><span id="aiProgressBar"></span></div>
+      <div class="ai-progress-meta"><span id="aiProgressPercent">0%</span><span id="aiProgressUsage">Token akan tampil setelah respons</span></div>
+      <div class="ai-transfer-panel" aria-live="polite">
+        <div class="ai-transfer-head"><span id="aiTransferStatus">Belum ada data yang dikirim</span><strong id="aiTransferPercent">0%</strong></div>
+        <div class="ai-transfer-track"><span id="aiTransferBar"></span></div>
+      </div>
+      <div class="ai-progress-status-grid">
+        <div><span>Halaman siap</span><strong id="aiProgressPages">0/0</strong></div>
+        <div><span>Kelompok selesai</span><strong id="aiProgressChunks">0/0</strong></div>
+        <div><span>Koneksi</span><strong id="aiProgressNetwork">Memeriksa…</strong></div>
+        <div class="ai-progress-activity"><span>Aktivitas</span><strong id="aiProgressActivity">Menyiapkan proses</strong></div>
+      </div>
+      <p class="ai-progress-note">Jangan tutup atau muat ulang tab. Jika internet terputus, sistem akan menunggu dan mencoba lagi otomatis.</p>
+      <div class="modal-actions"><button id="cancelAiProcess" class="button button--ghost" type="button">Batalkan</button></div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="mappingModal" role="dialog" aria-modal="true" aria-labelledby="mappingTitle">
+    <div class="modal-box">
+      <div class="modal-heading"><span class="modal-step">Langkah 1 dari 2</span><h3 id="mappingTitle">Cocokkan kolom spreadsheet</h3><p id="mappingFileName">Memproses berkas…</p></div>
+      <div class="mapping-grid">
+        <div class="form-group"><label for="mapName">Nama penerima <em>Wajib</em></label><div class="select-shell"><select id="mapName"></select></div></div>
+        <div class="form-group"><label for="mapAddress">Alamat penerima <em>Wajib</em></label><div class="select-shell"><select id="mapAddress"></select></div></div>
+        <div class="form-group"><label for="mapPhone">Nomor HP <span>Opsional</span></label><div class="select-shell"><select id="mapPhone"></select></div></div>
+        <div class="form-group full-width"><label for="mapRef">Referensi / surat / deskripsi <span>Opsional</span></label><div class="split-field"><div class="select-shell"><select id="mapRef"></select></div><input id="customRef" type="text" placeholder="Atau isi satu nilai untuk semua baris"></div></div>
+      </div>
+      <div class="optional-mapping">
+        <div class="optional-title"><strong>Dimensi paket dari spreadsheet</strong><span>Opsional. Biarkan kosong untuk mengisinya pada langkah berikutnya.</span></div>
+        <div class="form-grid form-grid--four">
+          <div class="form-group"><label for="mapWeight">Berat aktual</label><div class="select-shell"><select id="mapWeight"></select></div></div>
+          <div class="form-group"><label for="mapP">Panjang (P)</label><div class="select-shell"><select id="mapP"></select></div></div>
+          <div class="form-group"><label for="mapL">Lebar (L)</label><div class="select-shell"><select id="mapL"></select></div></div>
+          <div class="form-group"><label for="mapT">Tinggi (T)</label><div class="select-shell"><select id="mapT"></select></div></div>
+        </div>
+      </div>
+      <div class="modal-actions"><button class="button button--ghost" type="button" data-action="skip-mapping">Lewati berkas</button><button class="button button--primary" type="button" data-action="apply-mapping">Lanjutkan</button></div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="cameraLogsModal" role="dialog" aria-modal="true" aria-labelledby="cameraLogsTitle" hidden>
+    <div class="modal-box modal-box--large">
+      <div class="modal-heading">
+        <h3 id="cameraLogsTitle">Riwayat Kamera HP</h3>
+        <p>Detail perangkat, waktu, model AI, kualitas hasil, konfigurasi kiriman, dan masa simpan batch kamera (3 hari).</p>
+      </div>
+      <div class="camera-batches-list" id="cameraBatchesList" style="max-height:60vh;overflow-y:auto;padding:4px;margin:0 -4px">
+        <!-- Populated dynamically by camera-sync.js -->
+        <div style="text-align:center;padding:20px;color:#64748b;font-size:0.8rem">Tidak ada log kamera terbaru.</div>
+      </div>
+      <div class="modal-actions" style="margin-top:16px">
+        <button class="button button--ghost" type="button" id="closeCameraLogsBtn">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="weightModal" role="dialog" aria-modal="true" aria-labelledby="weightTitle">
+    <div class="modal-box modal-box--large">
+      <div class="modal-heading"><span class="modal-step">Langkah 2 dari 2</span><h3 id="weightTitle">Konfirmasi berat dan dimensi paket</h3><p>Berat kirim menggunakan nilai tertinggi antara berat aktual dan volumetrik.</p></div>
+      <div class="weight-list-container" id="weightListContainer"></div>
+      <div class="modal-actions"><button class="button button--ghost" type="button" data-action="cancel-weight">Lewati berkas</button><button class="button button--primary" type="button" data-action="save-weight">Simpan & proses</button></div>
+    </div>
+  </div>
+
+  <footer class="dashboard-footer">
+    <a class="footer-brand" href="https://posnew.com/" aria-label="Open PosNew Hub">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5v-9Z"/><path d="m4.5 7.5 7.5 4.2 7.5-4.2M12 12v8.2"/></svg>
+      PosNew Hub
+    </a>
+    <p class="footer-desc">Workspace yang lebih cepat untuk menyiapkan data bulk upload Mile App secara rapi.</p>
+    <a class="footer-creator-badge" href="https://posnew.com/about-me.html">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 9-3 3 3 3M16 9l3 3-3 3M14 5l-4 14"/></svg>
+      Created by <strong>Ikhsan Radiansyah</strong> · 2026
+    </a>
+  </footer>
+
+  <noscript><div class="noscript-message">JavaScript harus diaktifkan untuk menggunakan mile.posnew.com.</div></noscript>
+  <script src="/assets/js/mitigasi-bridge.js?v=20261214-mitigasi-1" defer></script>
+  <script src="/assets/js/vendor-loader.js?v=20260927-26.00-camera-mobile-gallery" defer></script>
+  <script src="/assets/vendor/sheetjs/xlsx.full.min.js?v=20260908-16.23" defer></script>
+  <script src="/assets/js/postcode-zones.js?v=20261028-ocr-models-1" defer></script>
+  <script src="/assets/js/postcode-national.js?v=20261211-cn23-ai-region" defer></script>
+  <script src="/assets/js/app-core.js?v=20261211-cn23-ai-region" defer></script>
+  <script src="/assets/js/ai-pdf-beta-r2.js?v=20261211-cn23-ai-region" defer></script>
+  <script src="/assets/js/camera-store.js?v=20261006-camera-draft-expiry" defer></script>
+  <script src="/assets/js/camera-sync.js?v=20261211-fenrir-fallback" defer></script>
+  <script src="/assets/js/ui.js?v=20261009-camera-update-1" defer></script>
+  <script src="/assets/js/template-picker.js?v=20260927-26.02-customer-template-search" defer></script>
+  <script src="/assets/js/events-v16.js?v=20261016-pn-batam-subservice-1" defer></script>
+</body>
+</html>

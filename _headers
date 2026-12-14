@@ -11,6 +11,10 @@
   Cache-Control: no-store, max-age=0
   Cloudflare-CDN-Cache-Control: no-store
 
+/mitigasi*
+  Cache-Control: no-store, max-age=0
+  Cloudflare-CDN-Cache-Control: no-store
+
 /assets/css/login-v16.css
   Cache-Control: public, max-age=31536000, immutable
 
