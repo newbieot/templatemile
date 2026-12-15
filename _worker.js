@@ -1,4 +1,4 @@
-const APP_VERSION = '20261215-26.77-deepseek-1214';
+const APP_VERSION = '20261212-26.76-mile-kiriman-lokal-helper';
 const COSMOS_ENDPOINT = 'https://api.cosmosin.io/v1/chat/completions';
 const FIREBASE_LOGIN_ENDPOINT = 'https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword';
 const FIREBASE_RESET_ENDPOINT = 'https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode';
@@ -28,7 +28,6 @@ const ANDROID_COOKIE_MAX_AGE = 400 * 24 * 60 * 60;
 const MAX_ANDROID_SESSION_BYTES = 4 * 1024;
 const DEFAULT_ALLOWED_EMAILS = ['ikhsan@posnew.com'];
 const ALLOWED_MODELS = new Set([
-  'deepseek-v4.1-flash-1214',
   'minimax-m4',
   'deepseek-v4.1-flash-abliterated',
   'deepseek-v4.1-flash:fenrir',

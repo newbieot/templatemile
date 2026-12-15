@@ -41,6 +41,6 @@ Pilihan baru: `mimo-v2.6-pro-mod`, `glm-5.3-flash-mod`, `deepseek-v4.1-flash-mod
 
 Alias yang tidak tercantum pada katalog terbaru dihapus: `claude-haiku-5.5`, `claude-sonnet-5`, `claude-opus-4.8`, `claude-fable-5.1`, `claude-opus-5`, `claude-opus-5.5`, `claude-sonnet-5.5`, `qwen-3.8-flash`.
 
-Sejak v26.77, default OCR adalah [DeepSeek V4.1 Flash 1214](https://cosmosin.io/models/deepseek-v4.1-flash-1214), dengan fallback otomatis [DeepSeek V4.1 Flash](https://cosmosin.io/models/deepseek-v4.1-flash). Model lainnya (termasuk Fenrir dan Abliterated) dipilih manual. GPT memakai parameter reasoning/token OpenAI yang sudah tersedia; model manual lainnya memakai pesan gambar dan instruksi JSON tanpa parameter khusus provider.
+Sejak v26.72, default OCR adalah DeepSeek V4.1 Flash, dengan fallback otomatis [DeepSeek V4.1 Flash Fenrir](https://cosmosin.io/models/deepseek-v4.1-flash:fenrir). Model lainnya dipilih manual. GPT memakai parameter reasoning/token OpenAI yang sudah tersedia; model manual lainnya memakai pesan gambar dan instruksi JSON tanpa parameter khusus provider.
 
 Verifikasi otomatis memeriksa kesesuaian katalog app/Beta/review, kedua runtime, dan allowlist gateway; harga serta urutan menaik; penolakan model teks, generasi gambar, dan alias lama; pemilihan manual; payload gambar; serta default/fallback. Respons provider dalam tes disimulasikan, sehingga ini bukan klaim bahwa semua rute telah berhasil menjalankan OCR produksi.

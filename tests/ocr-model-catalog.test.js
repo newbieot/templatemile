@@ -6,11 +6,10 @@ const snapshot = JSON.parse(fs.readFileSync('docs/cosmosin-models-20261115.json'
 const visionModels = snapshot.models.filter(model => model.vision && model.priceUnit === 'million_tokens')
   .sort((a, b) => a.priceIdr - b.priceIdr || a.id.localeCompare(b.id));
 const m4 = JSON.parse(fs.readFileSync('docs/minimax-m4-20261210.json', 'utf8'));
-const defaultModel = 'deepseek-v4.1-flash-1214';
+const defaultModel = 'deepseek-v4.1-flash';
 const abliteratedModel = 'deepseek-v4.1-flash-abliterated';
-const fenrirModel = 'deepseek-v4.1-flash:fenrir';
-const fallbackModel = 'deepseek-v4.1-flash';
-const catalog = [defaultModel, m4.id, abliteratedModel, fenrirModel, ...visionModels.map(model => model.id)];
+const fallbackModel = 'deepseek-v4.1-flash:fenrir';
+const catalog = [m4.id, abliteratedModel, fallbackModel, ...visionModels.map(model => model.id)];
 const removed = [...new Set([...snapshot.models.filter(model => !catalog.includes(model.id)).map(model => model.id),
   'claude-haiku-5.5', 'claude-sonnet-5', 'claude-opus-4.8', 'claude-fable-5.1', 'claude-opus-5', 'claude-opus-5.5', 'claude-sonnet-5.5', 'qwen-3.8-flash',
   'gemini-3.7-flash', 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-3.1-pro',
@@ -18,7 +17,7 @@ const removed = [...new Set([...snapshot.models.filter(model => !catalog.include
 const imageUrl = 'data:image/jpeg;base64,/9j/2Q==';
 
 require('node:test')('OCR catalog, compatible requests and image-only probe', { timeout: 15000 }, async () => {
-  assert.equal(catalog.length, 34);
+  assert.equal(catalog.length, 33);
   assert.equal(new Set(catalog).size, catalog.length);
   assert.ok(m4.inputModalities.includes('image'));
   assert.deepEqual(m4.outputModalities, ['text']);
@@ -59,7 +58,7 @@ require('node:test')('OCR catalog, compatible requests and image-only probe', { 
     }
   } finally { globalThis.fetch = originalFetch; }
 
-  for (const page of ['app.html', 'beta.html', 'review.html', 'mitigasi.html']) {
+  for (const page of ['app.html', 'beta.html', 'review.html']) {
     const dom = new JSDOM(fs.readFileSync(page, 'utf8'), { url: 'https://fixture.test/review', runScripts: 'outside-only' });
     const w = dom.window, d = w.document;
     try {
@@ -75,16 +74,11 @@ require('node:test')('OCR catalog, compatible requests and image-only probe', { 
       const ai = w.MileAI._test;
       const options = [...d.querySelectorAll('#aiModel option')];
       assert.deepEqual(options.map(option => option.value), catalog, page);
-      assert.equal(options[0].value, defaultModel);
-      assert.equal(options[0].hasAttribute('data-price-idr'), false, 'DeepSeek V4.1 Flash 1214 uses separate USD rates, not a combined IDR price');
-      assert.equal(Number(options[0].dataset.inputUsdPerMillion), 0.065);
-      assert.equal(Number(options[0].dataset.cachedInputUsdPerMillion), 0.005);
-      assert.equal(Number(options[0].dataset.outputUsdPerMillion), 0.35);
-      assert.equal(options[1].value, m4.id);
-      assert.equal(options[1].hasAttribute('data-price-idr'), false, 'M4 uses separate USD rates, not a combined IDR price');
-      assert.equal(Number(options[1].dataset.inputUsdPerMillion), m4.pricing.input);
-      assert.equal(Number(options[1].dataset.cachedInputUsdPerMillion), m4.pricing.cachedInput);
-      assert.equal(Number(options[1].dataset.outputUsdPerMillion), m4.pricing.output);
+      assert.equal(options[0].value, m4.id);
+      assert.equal(options[0].hasAttribute('data-price-idr'), false, 'M4 uses separate USD rates, not a combined IDR price');
+      assert.equal(Number(options[0].dataset.inputUsdPerMillion), m4.pricing.input);
+      assert.equal(Number(options[0].dataset.cachedInputUsdPerMillion), m4.pricing.cachedInput);
+      assert.equal(Number(options[0].dataset.outputUsdPerMillion), m4.pricing.output);
       const fallbackOptions = options.filter(option => option.textContent.includes('Fallback otomatis'));
       assert.deepEqual(fallbackOptions.map(option => option.value), [fallbackModel], page);
       const pricedOptions = options.filter(option => option.hasAttribute('data-price-idr'));
@@ -93,7 +87,7 @@ require('node:test')('OCR catalog, compatible requests and image-only probe', { 
         assert.ok(option.textContent.includes(`Rp${visionModels[index].priceIdr.toLocaleString('id-ID')}/1 jt token`));
         if (index) assert.ok(Number(option.dataset.priceIdr) >= Number(pricedOptions[index - 1].dataset.priceIdr));
       }
-      assert.match(d.querySelector('script[src*="ai-pdf-beta-r2.js"]').src, /\?v=20261215-deepseek-1214$/);
+      assert.match(d.querySelector('script[src*="ai-pdf-beta-r2.js"]').src, /\?v=20261211-cn23-ai-region$/);
       assert.equal(ai.getConfig().model, defaultModel);
       assert.equal(ai.getConfig().concurrency, page === 'review.html' ? 7 : 5);
       for (const model of catalog) {
@@ -106,7 +100,7 @@ require('node:test')('OCR catalog, compatible requests and image-only probe', { 
           assert.equal(body.reasoning_effort, 'low');
           assert.ok(body.max_completion_tokens >= 4096);
           for (const key of ['max_tokens', 'temperature', 'top_p']) assert.equal(key in body, false, `${model}: ${key}`);
-        } else if (model === defaultModel || model === fallbackModel || model === fenrirModel || model === abliteratedModel) {
+        } else if (model === defaultModel || model === fallbackModel || model === abliteratedModel) {
           assert.equal(body.response_format.type, 'json_object');
           assert.equal('reasoning_effort' in body, false);
           assert.equal(body.temperature, 0);
@@ -119,7 +113,7 @@ require('node:test')('OCR catalog, compatible requests and image-only probe', { 
       }
       for (const model of removed) {
         d.getElementById('aiModel').value = model;
-        assert.equal(ai.getConfig().model, defaultModel, 'Stale page/camera models return to DeepSeek V4.1 Flash 1214');
+        assert.equal(ai.getConfig().model, defaultModel, 'Stale page/camera models return to DeepSeek V4.1 Flash');
       }
       const probe = ai.createOcrProbe();
       assert.match(probe.code, /^[A-HJ-NP-Z2-9]{6}$/);
@@ -161,5 +155,5 @@ require('node:test')('OCR catalog, compatible requests and image-only probe', { 
       assert.equal('max_tokens' in request, false);
     } finally { w.close(); }
   }
-  console.log('PASS OCR catalog: DeepSeek 1214 default, DeepSeek Flash fallback, sorted snapshot prices, stale defaults reset, compatible image requests and image-only probe');
+  console.log('PASS OCR catalog: DeepSeek default, sorted snapshot prices, stale defaults reset, compatible image requests and image-only probe');
 });

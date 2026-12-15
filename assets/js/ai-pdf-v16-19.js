@@ -33,7 +33,6 @@
   const COSMOS_BASE_URL = 'https://api.cosmosin.io/v1';
   const COSMOS_ENDPOINT = `${COSMOS_BASE_URL}/chat/completions`;
   const COSMOS_MODELS = new Set([
-    'deepseek-v4.1-flash-1214',
     'minimax-m4',
     'deepseek-v4.1-flash-abliterated',
     'deepseek-v4.1-flash:fenrir',
@@ -48,10 +47,10 @@
     'gpt-5.6-terra', 'gpt-6-sol', 'gpt-6.1-sol',
     'gpt-5.6-sol', 'deepseek-v4.1-flash-uncensored', 'gpt-6-astra'
   ]);
-  const DEEPSEEK_MODEL = 'deepseek-v4.1-flash-1214';
+  const DEEPSEEK_MODEL = 'deepseek-v4.1-flash';
   const DEFAULT_MODEL = DEEPSEEK_MODEL;
   const GEMINI_38_MODEL = 'gemini-3.8-flash';
-  const PRIMARY_FALLBACK_MODEL = 'deepseek-v4.1-flash';
+  const PRIMARY_FALLBACK_MODEL = 'deepseek-v4.1-flash:fenrir';
   const OCR_FALLBACK_CHAIN = Object.freeze([DEFAULT_MODEL, PRIMARY_FALLBACK_MODEL]);
   const activeControllers = new Set();
   let cancelled = false;
@@ -873,7 +872,7 @@ Aturan:
       adapted.response_format = { type: 'json_object' };
     } else if (model === GEMINI_38_MODEL) {
       adapted.response_format = { type: 'json_object' };
-    } else if (model === DEEPSEEK_MODEL || model === PRIMARY_FALLBACK_MODEL || model === 'deepseek-v4.1-flash:fenrir' || model === 'deepseek-v4.1-flash-abliterated') {
+    } else if (model === DEEPSEEK_MODEL || model === PRIMARY_FALLBACK_MODEL || model === 'deepseek-v4.1-flash-abliterated') {
       adapted.response_format = { type: 'json_object' };
       adapted.temperature = 0;
       adapted.top_p = 0.1;

@@ -1,10 +1,5 @@
 # Changelog
 
-## v26.77 — Default DeepSeek V4.1 Flash 1214 dengan fallback DeepSeek V4.1 Flash
-
-- Seluruh alur OCR web (`app`, `beta`, `mitigasi`), verifikasi wilayah CN23, dan Mile Camera (`/camera`, `/review`, serta metadata handoff Android) memakai `deepseek-v4.1-flash-1214` sebagai default AI, dengan `deepseek-v4.1-flash` sebagai fallback otomatis.
-- Menambahkan `deepseek-v4.1-flash-1214` (tarif USD $0,065 input / $0,005 cache / $0,35 output per 1 juta token) ke allowlist gateway `_worker.js`, kedua runtime AI, dan katalog model pada seluruh halaman.
-
 ## v26.76 — Mile Kiriman Lokal Helper 0.1.0 (Khusus Kiriman Lokal / Multi-Paket)
 
 - Menambahkan ekstensi Chrome (`downloads/Mile-Kiriman-Lokal-Helper-0.1.0.zip`) dan Userscript Firefox/Violentmonkey (`downloads/Mile-Kiriman-Lokal-Helper.user.js`) khusus untuk halaman `/new-transaction` di Mile.

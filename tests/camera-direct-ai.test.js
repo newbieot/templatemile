@@ -10,7 +10,7 @@ const cameraRuntime = fs.readFileSync(path.join(root, 'assets/js/camera.js'), 'u
 const reviewHtml = fs.readFileSync(path.join(root, 'review.html'), 'utf8');
 
 const values = {
-  aiModel: 'deepseek-v4.1-flash-1214',
+  aiModel: 'deepseek-v4.1-flash',
   aiAccuracyMode: 'auto',
   aiSpeedPreset: 'fast',
   aiPagesPerRequest: '4',
@@ -82,7 +82,6 @@ assert.equal(normalizedCameraImages[0].blob, directJpeg);
 assert.equal(normalizedCameraImages[0].name, '001.jpg');
 
 for (const model of [
-  'deepseek-v4.1-flash-1214',
   'minimax-m4',
   'deepseek-v4.1-flash',
   'kimi-k2.5',
@@ -101,14 +100,13 @@ for (const model of [
 }
 
 element('aiModel').value = 'model-tidak-diizinkan';
-assert.equal(ai.getConfig().model, 'deepseek-v4.1-flash-1214');
+assert.equal(ai.getConfig().model, 'deepseek-v4.1-flash');
 assert.equal(ai.isAutoFallbackEligible({ model: 'glm-5.3-flash-mod', cameraDirect: true }, { status: 503 }), false);
 assert.equal(ai.isAutoFallbackEligible({ model: 'glm-5.3-flash-mod', cameraDirect: true }, { status: 400 }), false);
-assert.equal(ai.isAutoFallbackEligible({ model: 'deepseek-v4.1-flash-1214', cameraDirect: true }, { status: 503 }), true);
-assert.equal(ai.isAutoFallbackEligible({ model: 'deepseek-v4.1-flash-1214', cameraDirect: true }, { status: 400 }), true);
+assert.equal(ai.isAutoFallbackEligible({ model: 'deepseek-v4.1-flash', cameraDirect: true }, { status: 503 }), true);
+assert.equal(ai.isAutoFallbackEligible({ model: 'deepseek-v4.1-flash', cameraDirect: true }, { status: 400 }), true);
 assert.equal(ai.isAutoFallbackEligible({ model: 'mimo-v2.6-pro-mod', cameraDirect: true }, { status: 503 }), false);
 assert.equal(ai.isAutoFallbackEligible({ model: 'kimi-k2.5', cameraDirect: true }, { status: 408 }), false);
-assert.equal(ai.isAutoFallbackEligible({ model: 'deepseek-v4.1-flash', cameraDirect: true }, { status: 408 }), false);
 assert.equal(ai.isAutoFallbackEligible({ model: 'deepseek-v4.1-flash:fenrir', cameraDirect: true }, { status: 408 }), false);
 assert.equal(ai.isAutoFallbackEligible({ model: 'gemini-3.8-flash', cameraDirect: true }, { status: 503 }), false);
 
@@ -148,9 +146,9 @@ assert.match(source, /Foto asli siap · belum mengirim gambar/);
 assert.match(source, /directCameraInput \? null : await pdf\.getPage\(pageNumber\)/);
 assert.match(source, /chunkTimings: publicChunkTimings/);
 assert.doesNotMatch(cameraHtml, /id="(?:aiModelSelect|cameraAiModel)"|Model AI \(Vision\)/);
-assert.match(cameraRuntime, /const DEFAULT_AI_MODEL = 'deepseek-v4\.1-flash-1214'/);
+assert.match(cameraRuntime, /const DEFAULT_AI_MODEL = 'deepseek-v4\.1-flash'/);
 assert.match(cameraRuntime, /aiModel: DEFAULT_AI_MODEL/);
-assert.match(reviewHtml, /value="deepseek-v4\.1-flash-1214"[^>]* selected/);
+assert.match(reviewHtml, /value="deepseek-v4\.1-flash"[^>]* selected/);
 assert.match(reviewHtml, /id="aiPagesPerRequest"><option value="7" selected/);
 assert.match(reviewHtml, /id="aiConcurrency"><option value="7" selected/);
 for (const requiredProgressId of [
@@ -209,7 +207,7 @@ async function runQualityAssertions() {
 }
 
 async function runFallbackAssertions() {
-  const models = ['deepseek-v4.1-flash-1214', 'deepseek-v4.1-flash'];
+  const models = ['deepseek-v4.1-flash', 'deepseek-v4.1-flash:fenrir'];
   const requests = [];
   let responses = ['timeout', 'success', 'success'];
   let clockMs = 1000;
@@ -247,12 +245,12 @@ async function runFallbackAssertions() {
   const payload = await ai.callProxyWithRetry(config, body);
   assert.deepEqual(requests.map(request => request.model), models.slice(0, 2));
   assert.ok(requests.every(request => request.profile === 'camera'));
-  assert.equal(requests[0].timeout,165000,'DeepSeek 1214 gets 150s server time plus 15s transport tolerance');
-  assert.equal(requests[1].timeout,165000,'DeepSeek Flash gets its own 150s server time plus transport tolerance');
+  assert.equal(requests[0].timeout,165000,'DeepSeek gets 150s server time plus 15s transport tolerance');
+  assert.equal(requests[1].timeout,165000,'DeepSeek Fenrir gets its own 150s server time plus transport tolerance');
   assert.equal(payload._mileEffectiveModel, models[1]);
   assert.deepEqual(Array.from(payload._mileFallbackChain), models.slice(0, 2));
   await ai.callProxyWithRetry(config, body);
-  assert.equal(requests.at(-1).model, models[1], 'Queued groups skip timed-out DeepSeek 1214 and use DeepSeek Flash directly');
+  assert.equal(requests.at(-1).model, models[1], 'Queued groups skip timed-out DeepSeek and use DeepSeek Fenrir directly');
 
   responses = ['schema', 'success'];
   const freshConfig = { ...config, cameraModelState: { blocked: new Set(), errors: new Map() } };

@@ -240,9 +240,9 @@ const normalized = (address, options = {}) => ai.normalizeRows([{
   ];
   assert.equal(sandbox.__mileCore.getNationalPostcodeMatch(aiRowsToVerify[0], { destinationMode: 'cn23' }).status, 'needs_review');
   const aiVerifySummary = await ai.verifyNationalRegionsWithAI(aiRowsToVerify, { destinationMode: 'cn23', verifyAllOutside: true });
-  assert.equal(aiProxyCalls.length, 2, 'Falls back from deepseek-v4.1-flash-1214 to deepseek-v4.1-flash');
-  assert.equal(aiProxyCalls[0].body.body.model, 'deepseek-v4.1-flash-1214');
-  assert.equal(aiProxyCalls[1].body.body.model, 'deepseek-v4.1-flash');
+  assert.equal(aiProxyCalls.length, 2, 'Falls back from deepseek-v4.1-flash to deepseek-v4.1-flash:fenrir');
+  assert.equal(aiProxyCalls[0].body.body.model, 'deepseek-v4.1-flash');
+  assert.equal(aiProxyCalls[1].body.body.model, 'deepseek-v4.1-flash:fenrir');
   assert.equal(aiVerifySummary.resolved, 2);
   const resolved0 = sandbox.__mileCore.getNationalPostcodeMatch(aiRowsToVerify[0], { destinationMode: 'cn23' });
   assert.equal(resolved0.status, 'matched');

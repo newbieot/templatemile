@@ -48,7 +48,6 @@
   const COSMOS_BASE_URL = 'https://api.cosmosin.io/v1';
   const COSMOS_ENDPOINT = `${COSMOS_BASE_URL}/chat/completions`;
   const COSMOS_MODELS = new Set([
-    'deepseek-v4.1-flash-1214',
     'minimax-m4',
     'deepseek-v4.1-flash-abliterated',
     'deepseek-v4.1-flash:fenrir',
@@ -65,7 +64,7 @@
   ]);
   const GEMINI_38_MODEL = 'gemini-3.8-flash';
   const MINIMAX_MODEL = 'minimax-m4';
-  const DEEPSEEK_MODEL = 'deepseek-v4.1-flash-1214';
+  const DEEPSEEK_MODEL = 'deepseek-v4.1-flash';
   const DEFAULT_MODEL = DEEPSEEK_MODEL;
   const CAMERA_DEFAULT_MODEL = DEEPSEEK_MODEL;
   const CAMERA_BATCH_SIZE = 7;
@@ -74,7 +73,7 @@
   // New captures are JPEG <= 120 KB. Older large captures are resized only
   // when needed so a seven-image batch still fits the gateway's JSON limit.
   const CAMERA_DIRECT_BATCH_RAW_BYTES = 20 * 1024 * 1024;
-  const PRIMARY_FALLBACK_MODEL = 'deepseek-v4.1-flash';
+  const PRIMARY_FALLBACK_MODEL = 'deepseek-v4.1-flash:fenrir';
   const CAMERA_FALLBACK_CHAIN = Object.freeze([DEFAULT_MODEL, PRIMARY_FALLBACK_MODEL]);
   const OCR_FALLBACK_CHAIN = CAMERA_FALLBACK_CHAIN;
   const activeControllers = new Set();
@@ -170,7 +169,7 @@
       delete adapted.top_p;
       adapted.reasoning_effort = 'low';
       adapted.response_format = { type: 'json_object' };
-    } else if (model === DEEPSEEK_MODEL || model === PRIMARY_FALLBACK_MODEL || model === 'deepseek-v4.1-flash:fenrir' || model === 'deepseek-v4.1-flash-abliterated') {
+    } else if (model === DEEPSEEK_MODEL || model === PRIMARY_FALLBACK_MODEL || model === 'deepseek-v4.1-flash-abliterated') {
       adapted.response_format = { type: 'json_object' };
       adapted.temperature ??= 0;
       adapted.top_p ??= 0.1;
@@ -543,9 +542,8 @@
   function shortModelLabel(model) {
     if (model === MINIMAX_MODEL) return 'MiniMax M4';
     if (model === GEMINI_38_MODEL) return 'Gemini 3.8';
-    if (model === DEEPSEEK_MODEL) return 'DeepSeek V4.1 Flash 1214';
-    if (model === PRIMARY_FALLBACK_MODEL) return 'DeepSeek V4.1 Flash';
-    if (model === 'deepseek-v4.1-flash:fenrir') return 'DeepSeek V4.1 Flash Fenrir';
+    if (model === DEEPSEEK_MODEL) return 'DeepSeek V4.1 Flash';
+    if (model === PRIMARY_FALLBACK_MODEL) return 'DeepSeek V4.1 Flash Fenrir';
     if (model === 'deepseek-v4.1-flash-abliterated') return 'DeepSeek V4.1 Flash Abliterated';
     if (model === 'claude-haiku-5.5') return 'Claude Haiku 5.5';
     if (model === 'claude-sonnet-5') return 'Claude Sonnet 5';
