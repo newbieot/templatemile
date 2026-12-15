@@ -240,7 +240,7 @@
       captureDurationSeconds: Number(details.captureDurationSeconds || 0),
       processingDurationSeconds,
       totalDurationSeconds: Number(details.totalDurationSeconds || 0),
-      model: details.model || document.getElementById('aiModel')?.value || 'deepseek-v4.1-flash',
+      model: details.model || document.getElementById('aiModel')?.value || 'deepseek-v4.1-flash-1214',
       chunkSize: Number(details.chunkSize || 7),
       concurrency: Number(details.concurrency || 7),
       chunkTimings: normalizeChunkTimings(details.chunkTimings),
@@ -336,6 +336,7 @@
   function formatModel(model) {
     const labels = {
       'gemini-3.8-flash': 'Gemini 3.8 Flash',
+      'deepseek-v4.1-flash-1214': 'DeepSeek V4.1 Flash 1214',
       'deepseek-v4.1-flash': 'DeepSeek V4.1 Flash',
       'deepseek-v4.1-flash-abliterated': 'DeepSeek V4.1 Flash Abliterated',
       'deepseek-v4.1-flash:fenrir': 'DeepSeek V4.1 Flash Fenrir',

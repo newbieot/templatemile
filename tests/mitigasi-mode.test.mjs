@@ -9,6 +9,9 @@ const workerSource = await fs.readFile(new URL('_worker.js', root), 'utf8');
 
 assert.doesNotMatch(mitigasiHtml, /session-v16\.js/, 'mitigasi.html must not load session-v16.js');
 assert.doesNotMatch(mitigasiHtml, /\bsk-[A-Za-z0-9_-]{10,}/, 'mitigasi.html must never embed API secrets');
+assert.match(mitigasiHtml, /data-pdf-default-model="deepseek-v4\.1-flash-1214"/);
+assert.match(mitigasiHtml, /<option value="deepseek-v4\.1-flash-1214"[^>]* selected>DeepSeek V4\.1 Flash 1214 · Default OCR<\/option>/);
+assert.match(mitigasiHtml, /<option value="deepseek-v4\.1-flash" data-price-idr="450">DeepSeek V4\.1 Flash · Rp450\/1 jt token · Fallback otomatis<\/option>/);
 assert.match(mitigasiHtml, /id="mitigasiKeyForm"/);
 assert.match(mitigasiHtml, /id="mitigasiApiKey"[^>]*type="password"[^>]*autocomplete="off"/);
 assert.match(mitigasiHtml, /id="mitigasiToggleKey"[^>]*aria-pressed="false"/);
@@ -111,7 +114,7 @@ assert.equal(healthBefore.ok, true);
 assert.equal(healthBefore.cosmosConfigured, false);
 assert.equal(healthBefore.betaImagesConfigured, false);
 
-const missingRes = await sandbox.fetch('/api/ai-proxy', { method: 'POST', body: JSON.stringify({ body: { model: 'deepseek-v4.1-flash' } }) });
+const missingRes = await sandbox.fetch('/api/ai-proxy', { method: 'POST', body: JSON.stringify({ body: { model: 'deepseek-v4.1-flash-1214' } }) });
 assert.equal(missingRes.status, 503);
 assert.equal((await missingRes.json()).error.code, 'MISSING_API_KEY');
 
@@ -127,7 +130,7 @@ assert.equal(healthAfter.cosmosConfigured, true);
 const proxyRes = await sandbox.fetch('/api/ai-proxy', {
   method: 'POST',
   credentials: 'same-origin',
-  body: JSON.stringify({ body: { model: 'deepseek-v4.1-flash', requestProfile: 'document', messages: [] } })
+  body: JSON.stringify({ body: { model: 'deepseek-v4.1-flash-1214', requestProfile: 'document', messages: [] } })
 });
 assert.equal(proxyRes.status, 200);
 assert.equal(proxyRes.headers.get('x-mile-transport'), 'mitigasi-direct-cosmos');
@@ -140,7 +143,7 @@ assert.equal(JSON.parse(fetchCalls[0].init.body).requestProfile, undefined);
 nextFetchResponse = { status: 401, body: JSON.stringify({ error: { message: 'Invalid API key' } }) };
 const rejectedRes = await sandbox.fetch('/api/ai-proxy', {
   method: 'POST',
-  body: JSON.stringify({ body: { model: 'deepseek-v4.1-flash', messages: [] } })
+  body: JSON.stringify({ body: { model: 'deepseek-v4.1-flash-1214', messages: [] } })
 });
 assert.equal(rejectedRes.status, 502);
 assert.equal((await rejectedRes.json()).error.code, 'UPSTREAM_AUTH_ERROR');
@@ -150,7 +153,7 @@ xhr.open('POST', '/api/ai-proxy', true);
 xhr.withCredentials = true;
 xhr.setRequestHeader('content-type', 'application/json');
 xhr.setRequestHeader('x-custom-ignored', 'nope');
-xhr.send(JSON.stringify({ body: { model: 'deepseek-v4.1-flash', requestProfile: 'document', messages: [] } }));
+xhr.send(JSON.stringify({ body: { model: 'deepseek-v4.1-flash-1214', requestProfile: 'document', messages: [] } }));
 assert.equal(xhr.opened.url, 'https://api.cosmosin.io/v1/chat/completions');
 assert.equal(xhr.withCredentials, false);
 assert.equal(xhr._headers.authorization, 'Bearer sk-test-user-key-999');
