@@ -1,5 +1,12 @@
 # Changelog
 
+## v26.77 — Akurasi kode pos resmi Pos Indonesia / MileApp untuk seluruh Kota Batam
+
+- Menyelaraskan seluruh 64 kelurahan di 12 kecamatan Kota Batam pada `assets/data/postcodes-indonesia.json` dan `assets/js/postcode-national.js` ke kode pos resmi PT Pos Indonesia / MileApp (termasuk Batam Kota `29411`–`29415`, Nongsa `29416`–`29419`, Batu Ampar `29421`–`29424`, Bengkong `29426`–`29429`, Lubuk Baja `29431`/`29433`–`29436`, Batu Aji `29441`–`29444`, Sekupang `29445`–`29449`, Sagulung `29451`–`29456`, Sei Beduk `29461`–`29464`, Bulang `29471`–`29476`, Galang `29481`–`29488`, dan Belakang Padang `29491`–`29496`), menggantikan kode lama non-MileApp yang sebelumnya membuat tujuan Batam salah terbaca di laporan resi MileApp.
+- Mencegah bentrokan nama kelurahan berakhiran `KOTA` dengan prefiks `KOTA BATAM` (`KEC. LUBUK BAJA KOTA BATAM` dan `KEC. SAGULUNG KOTA BATAM`) baik di mode Campuran/CN23 maupun mode Lokal Batam, sehingga `Baloi Indah`, `Batu Selicin`, dan `Tembesi` tidak tertimpa `Lubuk Baja Kota` atau `Sagulung Kota`.
+- Menambahkan dukungan alias `SEI` ↔ `SUNGAI`, `TJ`/`TG`/`TJG` ↔ `TANJUNG`, `KP` ↔ `KAMPUNG`, nama kelurahan ber-kurung (`Mangsang`, `Sembulang`, `Galang Baru`, `Karas`), ejaan `Duriangkang`/`Duriangka`, `Pulau Terung`/`Pulau Terong`, prefiks `KOTAMADYA`, serta lokasi terverifikasi `Rutan Batam` / `Lapas Batam` (Tembesi, Sagulung `29452`).
+- Memastikan kelurahan Batam yang terbaca mengalahkan kode pos lama/bertentangan yang tercetak pada label di mode Lokal Batam maupun Campuran, serta memperbarui versi matcher dan cache aset (`20261217-batam-pos-1`) agar batch kamera lama otomatis dihitung ulang.
+
 ## v26.76 — Mile Kiriman Lokal Helper 0.1.0 (Khusus Kiriman Lokal / Multi-Paket)
 
 - Menambahkan ekstensi Chrome (`downloads/Mile-Kiriman-Lokal-Helper-0.1.0.zip`) dan Userscript Firefox/Violentmonkey (`downloads/Mile-Kiriman-Lokal-Helper.user.js`) khusus untuk halaman `/new-transaction` di Mile.

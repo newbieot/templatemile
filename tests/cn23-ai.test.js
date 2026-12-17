@@ -173,7 +173,7 @@ const normalized = (address, options = {}) => ai.normalizeRows([{
   assert.equal(screenshot.postcodeSource, 'database');
   assert.equal(sandbox.__mileCore.getShipmentRoute(screenshot), 'cn23');
   const tiban = normalized('PERUM TIBAN RIAU BERTUAH THP II BLOK F NO 19', { destinationMode: 'mixed' });
-  assert.equal(tiban.zip, '29427');
+  assert.equal(tiban.zip, '29447');
   assert.equal(tiban.outsideBatam, false, 'Validated destination overrides a mistaken AI outside-Batam flag.');
   assert.equal(sandbox.__mileCore.getNationalPostcodeMatch(tiban).selected.village, 'PATAM LESTARI');
   assert.equal(sandbox.__mileCore.getShipmentRoute(tiban), 'batam');
@@ -200,7 +200,7 @@ const normalized = (address, options = {}) => ai.normalizeRows([{
     { page: 3, nama_penerima: 'PERLU DIPERIKSA', alamat_penerima: 'SUKAMAJU', di_luar_batam: true }
   ], 'MANUAL', 0, { destinationMode: 'mixed', expectedPages: [1, 2, 3] });
   assert.equal(mixedRows.length, 3, 'A mixed batch retains local, outside, and ambiguous captures');
-  assert.equal(mixedRows[0].zip, '29464');
+  assert.equal(mixedRows[0].zip, '29414');
   assert.equal(mixedRows[0].outsideBatam, false);
   assert.deepEqual([mixedRows[0].p, mixedRows[0].l, mixedRows[0].t], [10, 10, 10]);
   assert.equal(mixedRows[1].zip, '29274');

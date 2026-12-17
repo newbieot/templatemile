@@ -1,4 +1,4 @@
-# mile.posnew.com Secure Gateway v26.76
+# mile.posnew.com Secure Gateway v26.77
 
 Versi ini mempertahankan seluruh fungsi aplikasi persiapan data untuk Mile App pada v15, lalu menambahkan autentikasi Firebase yang diproses **di Cloudflare Pages Function (`_worker.js`)**, bukan melalui Firebase SDK di browser.
 
@@ -26,9 +26,9 @@ Halaman utama memakai DeepSeek V4.1 Flash dengan profil 15 halaman × 5 jalur. D
 
 ## Persiapan dokumen luar Batam dan batch campuran
 
-Nama kompleks/gedung dipisahkan dari wilayah administratif menggunakan pemisah alamat, blok/nomor/tahap, dan penanda kelurahan/kecamatan/kota/provinsi. Kata Riau di dalam nama kompleks serta II di THP II tidak menjadi petunjuk provinsi/desa. Tiban Riau Bertuah memakai Patam Lestari–Sekupang–Batam berdasarkan [Pemko Batam](https://mediacenter.batam.go.id/2023/04/12/jefridin-ajak-masyarakat-terus-dukung-pembangunan-batam/) dan [Kemendikdasmen](https://referensi.data.kemendikdasmen.go.id/pendidikan/npsn/11003106), dengan kode 29427 dari database nasional aplikasi. Gemini yang sudah terhubung menyalin alamat dan mempertahankan pemisahnya; hasil database menentukan tujuan akhir. Default untuk alamat yang kurang lengkap adalah kebijakan routing, bukan bukti alamat tersebut pasti berada di Batam. AI/database tidak menjamin akurasi 100% untuk semua alamat yang tidak lengkap atau salah terbaca.
+Nama kompleks/gedung dipisahkan dari wilayah administratif menggunakan pemisah alamat, blok/nomor/tahap, dan penanda kelurahan/kecamatan/kota/provinsi. Kata Riau di dalam nama kompleks serta II di THP II tidak menjadi petunjuk provinsi/desa. Tiban Riau Bertuah memakai Patam Lestari–Sekupang–Batam berdasarkan [Pemko Batam](https://mediacenter.batam.go.id/2023/04/12/jefridin-ajak-masyarakat-terus-dukung-pembangunan-batam/) dan [Kemendikdasmen](https://referensi.data.kemendikdasmen.go.id/pendidikan/npsn/11003106), dengan kode 29447 resmi PT Pos Indonesia / MileApp. Gemini yang sudah terhubung menyalin alamat dan mempertahankan pemisahnya; hasil database menentukan tujuan akhir. Default untuk alamat yang kurang lengkap adalah kebijakan routing, bukan bukti alamat tersebut pasti berada di Batam. AI/database tidak menjamin akurasi 100% untuk semua alamat yang tidak lengkap atau salah terbaca.
 
-Pencocokan memakai nama wilayah utuh lintas tingkat administrasi. Kata “Batu” di dalam Batu Aji/Batu Ampar/Batu Besar tidak menjadi Kota Batu; ejaan gabung/pisah seperti BATUAJI dan Batu Licin juga didukung. Kecamatan lengkap yang memiliki satu kota induk memakai kota dari database, dan wilayah Batam yang terbaca tetap memakai kode rinci. Artha Indah Batu Aji memakai Batam–Batu Aji 29438. Penyebutan Kota Batu yang berdiri sendiri tetap valid. Log Kamera lama dihitung ulang saat dimuat.
+Pencocokan memakai nama wilayah utuh lintas tingkat administrasi. Kata “Batu” di dalam Batu Aji/Batu Ampar/Batu Besar tidak menjadi Kota Batu; ejaan gabung/pisah seperti BATUAJI dan Batu Licin juga didukung. Kecamatan lengkap yang memiliki satu kota induk memakai kota dari database, dan wilayah Batam yang terbaca tetap memakai kode rinci. Artha Indah Batu Aji memakai Batam–Batu Aji 29441. Penyebutan Kota Batu yang berdiri sendiri tetap valid. Log Kamera lama dihitung ulang saat dimuat.
 
 Pilihan **Tujuan kiriman** pada app, review, beta, dan Camera web membagi ekspor Batam dan CN23. Untuk tujuan administratif di luar Kota Batam, Mile mencocokkan desa/kelurahan, kecamatan, kabupaten/kota, provinsi, dan kode pos secara lengkap pada referensi nasional 81.248 baris (termasuk normalisasi nama kecamatan, ekspansi singkatan wilayah, dan peringkat ejaan terdekat), lalu memverifikasi dan melengkapi wilayah luar kota secara otomatis memakai **DeepSeek V4.1 Flash** (fallback Fenrir) yang divalidasi silang ke database resmi agar tidak ada kolom kelurahan/kecamatan kosong pada **CN23 gabungan.xlsx**. Jika suatu alamat masih belum pasti dalam kondisi offline, Mile menampilkan **Tujuan perlu dicek** dengan saran pilihan terdekat sebelum ekspor. Satu klik **Unduh Excel** memvalidasi seluruh kiriman dan mengunduh Excel unggah Batam dan/atau **CN23 gabungan.xlsx** sesuai kelompok yang berisi kiriman. Sesi kamera dan hasil sinkronisasi menyimpan mode tujuan.
 
@@ -217,7 +217,7 @@ Hasil yang benar:
 {
   "ok": true,
   "service": "mile-posnew-secure-gateway",
-  "version": "20261212-26.76-mile-kiriman-lokal-helper",
+  "version": "20261217-26.77-batam-postcode-accuracy",
   "cosmosConfigured": true,
   "firebaseConfigured": true,
   "sessionConfigured": true,

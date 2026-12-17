@@ -58,7 +58,7 @@ const pause = () => new Promise(resolve => setTimeout(resolve, 20));
       choice.dispatchEvent(new w.Event('change', { bubbles: true }));
       await pause();
       assert.equal(get('resultTable').querySelectorAll('.national-postcode-query, .national-postcode-choice').length, 0, 'Matched addresses need no manual region search');
-      assert.deepEqual(Array.from(rows, row => row.zip), ['29273', '29255', '29273', '29464']);
+      assert.deepEqual(Array.from(rows, row => row.zip), ['29273', '29255', '29273', '29414']);
       assert.equal(get('batamRouteCount').textContent, '1');
       assert.equal(get('cn23RouteCount').textContent, '3');
       await w.downloadLocalExcel();

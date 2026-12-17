@@ -3448,7 +3448,7 @@ ${clipped}`
       '2. Perbaiki salah ketik atau singkatan pada label alamat (contoh: Bukit Datu -> BUKIT DATUK, Sedamau -> SEDANAU, Pamalak -> PAMAK, Tjg -> TANJUNG, Kp. -> KAMPUNG, Tuahmadani -> TUAH MADANI).',
       '3. Jika alamat mencantumkan dua nama desa/kelurahan atau nama instansi/sekolah/jalan (contoh: MTSN 1 Bengkalis di Jl. H.R. Subrantas Wonosari Kelemantan), pilih kelurahan/desa yang paling akurat sesuai lokasi resmi penerima dan alamat jalannya.',
       '4. Jika label belum mencantumkan kelurahan atau memakai wilayah pemekaran baru (misal Tuah Madani Pekanbaru), tentukan kelurahan, kecamatan, dan kode pos 5 digit paling akurat sesuai alamat jalan dan nama instansi penerima di kota/kabupaten tersebut.',
-      '5. Jangan memindahkan city/province ke kota/kabupaten lain yang bertentangan dengan alamat label.',
+      '5. Jangan memindahkan city/province ke kota/kabupaten lain yang bertentangan dengan alamat label. Untuk tujuan Kota Batam yang belum mencantumkan kelurahan/kecamatan, tentukan kelurahan dan kecamatan resmi di Kota Batam berdasarkan jalan/gedung/instansi tersebut.',
       '6. Utamakan nilai resmi dari db_candidates bila cocok. Jika db_current sudah tepat dan lengkap, pertahankan.',
       '7. Balas HANYA JSON valid tanpa markdown: {"regions":[{"idx":0,"village":"...","district":"...","city":"...","province":"...","postcode":"28711"}]}.'
     ].join('\n');
@@ -3526,9 +3526,10 @@ ${clipped}`
       const match = core.getNationalPostcodeMatch(row, destinationOptions);
       if (match?.confirmed) return;
       const isLocalBatam = match?.status === 'matched' && match.selected && window.MilePostalZones?.isLocalBatam?.(match.selected) && !match.defaulted;
-      if (isLocalBatam) return;
+      const batamNeedsLocality = isLocalBatam && !match.selected.village && !match.selected.district && !row._printedPostcode;
+      if (isLocalBatam && !(verifyAllOutside && batamNeedsLocality)) return;
       if (!verifyAllOutside && match?.status !== 'needs_review') return;
-      targets.push({ row, match });
+      targets.push({ row, match, batamNeedsLocality });
     });
     if (!targets.length) return { attempted: 0, resolved: 0, skipped: false };
 
@@ -3562,9 +3563,10 @@ ${clipped}`
       result.regions.forEach(entry => {
         const idx = Number(entry.idx ?? entry.index);
         if (!Number.isInteger(idx) || idx < 0 || idx >= batch.length) return;
-        const { row, match } = batch[idx];
+        const { row, match, batamNeedsLocality } = batch[idx];
         const validated = national.resolveAiRegion(entry, row.address, { recipientName: row.name });
         if (!validated || !core.hasCompleteCn23Region?.(validated)) return;
+        if (batamNeedsLocality && (!validated.dbMatched || national.normalize(validated.city || '') !== 'BATAM')) return;
         // Preserve already-verified database matches unless AI resolves an unresolved row,
         // refines a fuzzy/ambiguous match, or returns a verified database village in the same city.
         const currentCity = national.normalize(match?.selected?.city || '');

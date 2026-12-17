@@ -109,12 +109,12 @@ assert.equal(zones.isLocalBatam({ city: 'DELI SERDANG', district: 'GALANG' }), f
       }
 
       downloads.length = 0;
-      core.uploadedFilesManager[0].rows.push({ name: 'BELUM DIPADANKAN', address: 'KEL. TANJUNG PIAYU KEC. SUNGAI BEDUK BATAM 29437', phone: '0', cw: '0.20' });
+      core.uploadedFilesManager[0].rows.push({ name: 'TANJUNG PIAYU', address: 'KEL. TANJUNG PIAYU KEC. SUNGAI BEDUK BATAM 29437', phone: '0', cw: '0.20' });
       core.updateInterface();
       await w.downloadFinalExcel();
-      assert.equal(downloads.length, 2, 'Missing 294xx mappings use the explicitly authorized Batam zone');
+      assert.equal(downloads.length, 2, 'Tanjung Piayu resolves to official Pos Indonesia code 29464 and zone 29400');
       const fallbackRow = downloads.find(item => item.filename.startsWith('Upload_')).rows.at(-1);
-      assert.equal(fallbackRow.destination_data_customer_zip_code, '29437');
+      assert.equal(fallbackRow.destination_data_customer_zip_code, '29464');
       assert.equal(fallbackRow.destination_data_zone_code, '29400');
       assert.deepEqual(alerts, []);
       downloads.length = 0;

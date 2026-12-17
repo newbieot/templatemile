@@ -202,7 +202,7 @@ async function run() {
   assert.equal(core.getShipmentRoute(actualOutside), 'cn23');
   assert.equal(core.getNationalPostcodeMatch(actualOutside).postcode, '29274');
   assert.equal(core.getShipmentRoute(actualLocal), 'batam');
-  assert.equal(core.getNationalPostcodeMatch(actualLocal).postcode, '29464', 'Mode campuran menampilkan dan mempertahankan nilai database nasional meskipun tabel Batam lama berbeda');
+  assert.equal(core.getNationalPostcodeMatch(actualLocal).postcode, '29414', 'Mode campuran menggunakan kode pos resmi Pos Indonesia / MileApp untuk Batam');
   assert.equal(core.getShipmentRoute({ address: 'KERITANG' }), 'batam', 'Missing outer region uses the configured Batam default.');
   const oldAddress = 'Gedung Sahid Sudirman Center Jl. Jend. Sudirman Kav. 86 Jakarta 10220';
   const oldMatch = { status: 'matched', postcode: '90553', selected: { city: 'MAROS', postcode: '90553' },
@@ -236,12 +236,12 @@ async function run() {
   const actualLocalRows = realSheetJs.utils.sheet_to_json(actualExports[0].book.Sheets.Sheet1);
   assert.equal(actualLocalRows.length, 1);
   assert.equal(actualLocalRows[0].destination_data_customer_name, 'SITI');
-  assert.equal(actualLocalRows[0].destination_data_customer_zip_code, '29464');
+  assert.equal(actualLocalRows[0].destination_data_customer_zip_code, '29414');
   actualExports.length = 0;
   elements.get('destinationMode').value = 'cn23';
   await sandbox.downloadFinalExcel();
   assert.equal(actualExports.length, 2, 'CN23 also exports a default/local Batam group without asking the operator to change destination mode.');
-  assert.equal(realSheetJs.utils.sheet_to_json(actualExports[0].book.Sheets.Sheet1)[0].destination_data_customer_zip_code, '29464', 'National Batam matches retain their precise postcode in CN23 mode too.');
+  assert.equal(realSheetJs.utils.sheet_to_json(actualExports[0].book.Sheets.Sheet1)[0].destination_data_customer_zip_code, '29414', 'National Batam matches retain their official Pos Indonesia postcode in CN23 mode too.');
   elements.get('destinationMode').value = 'mixed';
   assert.equal(actualExports[1].filename, 'CN23 gabungan.xlsx');
   const actualOutsideRows = realSheetJs.utils.sheet_to_json(actualExports[1].book.Sheets.CN23_ANTREAN);

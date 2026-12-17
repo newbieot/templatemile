@@ -75,11 +75,11 @@
                     && /\bBELAKANG[\s.-]*PADANG\b/i.test(recipientName)) {
                     match = window.MilePostalNational.match(`${address} ${query} KEC BELAKANG PADANG`, queryZip || printedZip);
                 }
-                // The new reference lists Belakang Padang 29491–29496, absent
-                // from the older geographic database. Retain a printed code
-                // inside that district, without overriding another clear area.
+                // Retain a printed Belakang Padang code (29491–29496) if village was not resolved,
+                // without overriding a different clear area or wiping an already matched village.
                 const postalHint = queryZip || printedZip || address.match(/\b2949[1-6]\b/)?.[0];
                 if (window.MilePostalZones?.isBelakangPadang({ postcode: postalHint }) && match.selected?.city === 'BATAM'
+                    && !match.selected.village
                     && (!match.selected.district || window.MilePostalZones.isBelakangPadang(match.selected))) {
                     const selected = { id: `zone-postal-${postalHint}`, postcode: postalHint, village: '', district: 'BELAKANG PADANG',
                         city: 'BATAM', province: 'KEPULAUAN RIAU', label: `BELAKANG PADANG — BATAM, KEPULAUAN RIAU (${postalHint})` };
@@ -158,51 +158,128 @@
         window.isCn23Mode = isCn23Mode;
         window.handleDestinationModeChange = handleDestinationModeChange;
 
-        // ================= DATABASE BATAM =================
+        // ================= DATABASE BATAM (Resmi PT Pos Indonesia / MileApp) =================
         const batamKelurahanMapping = [
-            { keyword: 'TELUK TERING', code: '29411' }, { keyword: 'SUNGAI PANAS', code: '29412' },
-            { keyword: 'BALOI PERMAI', code: '29413' }, { keyword: 'TAMAN BALOI', code: '29413' },
-            { keyword: 'BELIAN', code: '29414' }, { keyword: 'SUKAJADI', code: '29415' },
-            { keyword: 'BATU BESAR', code: '29416' }, { keyword: 'NGENANG', code: '29416' },
-            { keyword: 'KABIL', code: '29417' }, { keyword: 'SAMBAU', code: '29419' },
-            { keyword: 'TANJUNG SENGKUANG', code: '29421' }, { keyword: 'BATU MERAH', code: '29422' },
-            { keyword: 'SUNGAI JODOH', code: '29423' }, { keyword: 'KAMPUNG SERAYA', code: '29424' },
-            { keyword: 'SADAI', code: '29426' }, { keyword: 'BENGKONG INDAH', code: '29427' },
-            { keyword: 'BENGKONG LAUT', code: '29428' }, { keyword: 'TANJUNG BUNTUNG', code: '29429' },
-            { keyword: 'BATU SELICIN', code: '29431' }, { keyword: 'KAMPUNG PELITA', code: '29433' },
-            { keyword: 'LUBUK BAJA KOTA', code: '29434' }, { keyword: 'TANJUNG UMA', code: '29435' },
-            { keyword: 'BALOI INDAH', code: '29436' }, { keyword: 'BULIANG', code: '29441' },
-            { keyword: 'KIBING', code: '29442' }, { keyword: 'BUKIT TEMPAYAN', code: '29443' },
-            { keyword: 'TANJUNG UNCANG', code: '29444' }, { keyword: 'TANJUNG RIAU', code: '29445' },
-            { keyword: 'TIBAN LAMA', code: '29445' }, { keyword: 'TIBAN INDAH', code: '29446' },
-            { keyword: 'PATAM LESTARI', code: '29447' }, { keyword: 'TANJUNG PINGGIR', code: '29448' },
-            { keyword: 'SUNGAI HARAPAN', code: '29448' }, { keyword: 'TIBAN BARU', code: '29449' },
-            { keyword: 'SAGULUNG KOTA', code: '29451' }, { keyword: 'TEMBESI', code: '29452' },
-            { keyword: 'SUNGAI BINTI', code: '29453' }, { keyword: 'SUNGAI LEKOP', code: '29454' },
-            { keyword: 'SUNGAI LANGKAI', code: '29455' }, { keyword: 'SUNGAI PELUNGGUT', code: '29456' },
-            { keyword: 'DURIANGKANG', code: '29461' }, { keyword: 'MANGSANG', code: '29462' },
-            { keyword: 'MUKA KUNING', code: '29463' }, { keyword: 'TANJUNG PIAYU', code: '29464' },
-            { keyword: 'BULANG LINTANG', code: '29471' }, { keyword: 'PULAU BULUH', code: '29472' },
-            { keyword: 'PANTAI GELAM', code: '29473' }, { keyword: 'BATU LEGONG', code: '29474' },
-            { keyword: 'TEMOYONG', code: '29475' }, { keyword: 'PULAU SETOKOK', code: '29476' },
-            { keyword: 'SEMBULANG', code: '29481' }, { keyword: 'REMPANG CATE', code: '29482' },
-            { keyword: 'SUBANG MAS', code: '29483' }, { keyword: 'AIR RAJA', code: '29483' },
-            { keyword: 'GALANG BARU', code: '29484' }, { keyword: 'SIJANTUNG', code: '29485' },
-            { keyword: 'KARAS', code: '29486' }, { keyword: 'PULAU ABANG', code: '29487' },
-            { keyword: 'TANJUNG SARI', code: '29491' }, { keyword: 'PEMPING', code: '29492' },
-            { keyword: 'KASU', code: '29493' }, { keyword: 'PECONG', code: '29494' },
-            { keyword: 'SEKANAK RAYA', code: '29495' }, { keyword: 'PULAU TERUNG', code: '29496' }
+            { keyword: 'TELUK TERING', code: '29411', district: 'BATAM KOTA' },
+            { keyword: 'SUNGAI PANAS', code: '29412', district: 'BATAM KOTA' },
+            { keyword: 'SEI PANAS', code: '29412', district: 'BATAM KOTA' },
+            { keyword: 'BALOI PERMAI', code: '29413', district: 'BATAM KOTA' },
+            { keyword: 'TAMAN BALOI', code: '29413', district: 'BATAM KOTA' },
+            { keyword: 'BELIAN', code: '29414', district: 'BATAM KOTA' },
+            { keyword: 'SUKAJADI', code: '29415', district: 'BATAM KOTA' },
+            { keyword: 'BATU BESAR', code: '29416', district: 'NONGSA' },
+            { keyword: 'KABIL', code: '29417', district: 'NONGSA' },
+            { keyword: 'NGENANG', code: '29418', district: 'NONGSA' },
+            { keyword: 'SAMBAU', code: '29419', district: 'NONGSA' },
+            { keyword: 'TANJUNG SENGKUANG', code: '29421', district: 'BATU AMPAR' },
+            { keyword: 'BATU MERAH', code: '29422', district: 'BATU AMPAR' },
+            { keyword: 'SUNGAI JODOH', code: '29423', district: 'BATU AMPAR' },
+            { keyword: 'SEI JODOH', code: '29423', district: 'BATU AMPAR' },
+            { keyword: 'KAMPUNG SERAYA', code: '29424', district: 'BATU AMPAR' },
+            { keyword: 'SADAI', code: '29426', district: 'BENGKONG' },
+            { keyword: 'BENGKONG INDAH', code: '29427', district: 'BENGKONG' },
+            { keyword: 'BENGKONG LAUT', code: '29428', district: 'BENGKONG' },
+            { keyword: 'TANJUNG BUNTUNG', code: '29429', district: 'BENGKONG' },
+            { keyword: 'BATU SELICIN', code: '29431', district: 'LUBUK BAJA' },
+            { keyword: 'KAMPUNG PELITA', code: '29433', district: 'LUBUK BAJA' },
+            { keyword: 'LUBUK BAJA KOTA', code: '29434', district: 'LUBUK BAJA' },
+            { keyword: 'TANJUNG UMA', code: '29435', district: 'LUBUK BAJA' },
+            { keyword: 'BALOI INDAH', code: '29436', district: 'LUBUK BAJA' },
+            { keyword: 'BULIANG', code: '29441', district: 'BATU AJI' },
+            { keyword: 'KIBING', code: '29442', district: 'BATU AJI' },
+            { keyword: 'BUKIT TEMPAYAN', code: '29443', district: 'BATU AJI' },
+            { keyword: 'TANJUNG UNCANG', code: '29444', district: 'BATU AJI' },
+            { keyword: 'TANJUNG RIAU', code: '29445', district: 'SEKUPANG' },
+            { keyword: 'TIBAN LAMA', code: '29445', district: 'SEKUPANG' },
+            { keyword: 'TIBAN INDAH', code: '29446', district: 'SEKUPANG' },
+            { keyword: 'PATAM LESTARI', code: '29447', district: 'SEKUPANG' },
+            { keyword: 'TIBAN RIAU BERTUAH', code: '29447', district: 'SEKUPANG', landmark: true },
+            { keyword: 'TIBAN RIAUBERTUAH', code: '29447', district: 'SEKUPANG', landmark: true },
+            { keyword: 'TANJUNG PINGGIR', code: '29448', district: 'SEKUPANG' },
+            { keyword: 'SUNGAI HARAPAN', code: '29448', district: 'SEKUPANG' },
+            { keyword: 'SEI HARAPAN', code: '29448', district: 'SEKUPANG' },
+            { keyword: 'TIBAN BARU', code: '29449', district: 'SEKUPANG' },
+            { keyword: 'SAGULUNG KOTA', code: '29451', district: 'SAGULUNG' },
+            { keyword: 'TEMBESI', code: '29452', district: 'SAGULUNG' },
+            { keyword: 'RUTAN BATAM', code: '29452', district: 'SAGULUNG', landmark: true },
+            { keyword: 'RUTAN KELAS II A BATAM', code: '29452', district: 'SAGULUNG', landmark: true },
+            { keyword: 'RUTAN KELAS IIA BATAM', code: '29452', district: 'SAGULUNG', landmark: true },
+            { keyword: 'RUMAH TAHANAN NEGARA BATAM', code: '29452', district: 'SAGULUNG', landmark: true },
+            { keyword: 'RUMAH TAHANAN NEGARA KELAS II A BATAM', code: '29452', district: 'SAGULUNG', landmark: true },
+            { keyword: 'RUMAH TAHANAN NEGARA KELAS IIA BATAM', code: '29452', district: 'SAGULUNG', landmark: true },
+            { keyword: 'LAPAS BATAM', code: '29452', district: 'SAGULUNG', landmark: true },
+            { keyword: 'LAPAS KELAS II A BATAM', code: '29452', district: 'SAGULUNG', landmark: true },
+            { keyword: 'LAPAS KELAS IIA BATAM', code: '29452', district: 'SAGULUNG', landmark: true },
+            { keyword: 'LEMBAGA PEMASYARAKATAN BATAM', code: '29452', district: 'SAGULUNG', landmark: true },
+            { keyword: 'LEMBAGA PEMASYARAKATAN KELAS II A BATAM', code: '29452', district: 'SAGULUNG', landmark: true },
+            { keyword: 'LEMBAGA PEMASYARAKATAN KELAS IIA BATAM', code: '29452', district: 'SAGULUNG', landmark: true },
+            { keyword: 'SUNGAI BINTI', code: '29453', district: 'SAGULUNG' },
+            { keyword: 'SEI BINTI', code: '29453', district: 'SAGULUNG' },
+            { keyword: 'SUNGAI LEKOP', code: '29454', district: 'SAGULUNG' },
+            { keyword: 'SEI LEKOP', code: '29454', district: 'SAGULUNG' },
+            { keyword: 'SUNGAI LANGKAI', code: '29455', district: 'SAGULUNG' },
+            { keyword: 'SEI LANGKAI', code: '29455', district: 'SAGULUNG' },
+            { keyword: 'SUNGAI PELUNGGUT', code: '29456', district: 'SAGULUNG' },
+            { keyword: 'SUNGAI PELENGGUT', code: '29456', district: 'SAGULUNG' },
+            { keyword: 'SEI PELUNGGUT', code: '29456', district: 'SAGULUNG' },
+            { keyword: 'SEI PELENGGUT', code: '29456', district: 'SAGULUNG' },
+            { keyword: 'DURIANGKANG', code: '29461', district: 'SEI BEDUK' },
+            { keyword: 'DURIANGKA', code: '29461', district: 'SEI BEDUK' },
+            { keyword: 'DURI ANGKANG', code: '29461', district: 'SEI BEDUK' },
+            { keyword: 'MANGSANG', code: '29462', district: 'SEI BEDUK' },
+            { keyword: 'MUKA KUNING', code: '29463', district: 'SEI BEDUK' },
+            { keyword: 'MUKAKUNING', code: '29463', district: 'SEI BEDUK' },
+            { keyword: 'TANJUNG PIAYU', code: '29464', district: 'SEI BEDUK' },
+            { keyword: 'BULANG LINTANG', code: '29471', district: 'BULANG' },
+            { keyword: 'PULAU BULUH', code: '29472', district: 'BULANG' },
+            { keyword: 'PANTAI GELAM', code: '29473', district: 'BULANG' },
+            { keyword: 'BATU LEGONG', code: '29474', district: 'BULANG' },
+            { keyword: 'TEMOYONG', code: '29475', district: 'BULANG' },
+            { keyword: 'PULAU SETOKOK', code: '29476', district: 'BULANG' },
+            { keyword: 'SEMBULANG', code: '29481', district: 'GALANG' },
+            { keyword: 'REMPANG CATE', code: '29482', district: 'GALANG' },
+            { keyword: 'SUBANG MAS', code: '29483', district: 'GALANG' },
+            { keyword: 'GALANG BARU', code: '29484', district: 'GALANG' },
+            { keyword: 'SIJANTUNG', code: '29485', district: 'GALANG' },
+            { keyword: 'KARAS', code: '29486', district: 'GALANG' },
+            { keyword: 'PULAU ABANG', code: '29487', district: 'GALANG' },
+            { keyword: 'AIR RAJA', code: '29488', district: 'GALANG' },
+            { keyword: 'TANJUNG SARI', code: '29491', district: 'BELAKANG PADANG' },
+            { keyword: 'PEMPING', code: '29492', district: 'BELAKANG PADANG' },
+            { keyword: 'KASU', code: '29493', district: 'BELAKANG PADANG' },
+            { keyword: 'PECONG', code: '29494', district: 'BELAKANG PADANG' },
+            { keyword: 'SEKANAK RAYA', code: '29495', district: 'BELAKANG PADANG' },
+            { keyword: 'PULAU TERUNG', code: '29496', district: 'BELAKANG PADANG' },
+            { keyword: 'PULAU TERONG', code: '29496', district: 'BELAKANG PADANG' }
         ];
 
         const batamKecamatanMapping = [
-            { keyword: 'BATAM KOTA', code: '29411' }, { keyword: 'NONGSA', code: '29416' },
-            { keyword: 'BATU AMPAR', code: '29421' }, { keyword: 'BENGKONG', code: '29426' },
-            { keyword: 'LUBUK BAJA', code: '29431' }, { keyword: 'BATU AJI', code: '29441' },
-            { keyword: 'BATUAJI', code: '29441' }, { keyword: 'SEKUPANG', code: '29445' },
-            { keyword: 'SAGULUNG', code: '29451' }, { keyword: 'SEI BEDUK', code: '29461' },
-            { keyword: 'BULANG', code: '29471' }, { keyword: 'GALANG', code: '29481' },
-            { keyword: 'BELAKANG PADANG', code: '29491' }
+            { keyword: 'BATAM KOTA', code: '29411', district: 'BATAM KOTA' },
+            { keyword: 'BATAMKOTA', code: '29411', district: 'BATAM KOTA' },
+            { keyword: 'NONGSA', code: '29416', district: 'NONGSA' },
+            { keyword: 'BATU AMPAR', code: '29421', district: 'BATU AMPAR' },
+            { keyword: 'BATUAMPAR', code: '29421', district: 'BATU AMPAR' },
+            { keyword: 'BENGKONG', code: '29426', district: 'BENGKONG' },
+            { keyword: 'LUBUK BAJA', code: '29431', district: 'LUBUK BAJA' },
+            { keyword: 'LUBUKBAJA', code: '29431', district: 'LUBUK BAJA' },
+            { keyword: 'BATU AJI', code: '29441', district: 'BATU AJI' },
+            { keyword: 'BATUAJI', code: '29441', district: 'BATU AJI' },
+            { keyword: 'SEKUPANG', code: '29445', district: 'SEKUPANG' },
+            { keyword: 'SAGULUNG', code: '29451', district: 'SAGULUNG' },
+            { keyword: 'SEI BEDUK', code: '29461', district: 'SEI BEDUK' },
+            { keyword: 'SEIBEDUK', code: '29461', district: 'SEI BEDUK' },
+            { keyword: 'SUNGAI BEDUK', code: '29461', district: 'SEI BEDUK' },
+            { keyword: 'BULANG', code: '29471', district: 'BULANG' },
+            { keyword: 'GALANG', code: '29481', district: 'GALANG' },
+            { keyword: 'BELAKANG PADANG', code: '29491', district: 'BELAKANG PADANG' },
+            { keyword: 'BELAKANGPADANG', code: '29491', district: 'BELAKANG PADANG' }
         ];
+
+        const batamDistrictCodeSets = batamKelurahanMapping.reduce((acc, item) => {
+            if (!acc[item.district]) acc[item.district] = new Set();
+            acc[item.district].add(item.code);
+            return acc;
+        }, {});
 
         // ================= DATABASE TANJUNG PINANG (Khusus MENSA) =================
         const tpiKelurahanMapping = [
@@ -1030,22 +1107,130 @@
             return str;
         }
 
+        function normalizeLocalGeo(value) {
+            return String(value || '')
+                .normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
+                .toUpperCase()
+                .replace(/[^A-Z0-9]+/g, ' ')
+                .replace(/\s+/g, ' ')
+                .trim()
+                .replace(/\b(?:TJG|TJ|TG)\b(?=\s+(?:SENGKUANG|BUNTUNG|UMA|UNCANG|RIAU|PINGGIR|PIAYU|SARI|PINANG|UNGGAT|AYUN)\b)/g, 'TANJUNG')
+                .replace(/\bKP\b(?=\s+(?:SERAYA|PELITA|BULANG|BUGIS|BARU)\b)/g, 'KAMPUNG');
+        }
+
+        function matchBatamLocalAddress(address) {
+            const raw = String(address || '');
+            const text = normalizeLocalGeo(raw);
+            if (!text) return null;
+            const padded = ` ${text} `;
+
+            const componentEnds = [];
+            let cursor = 0;
+            raw.split(/[,;\r\n]+/).map(normalizeLocalGeo).filter(Boolean).forEach(part => {
+                const start = padded.indexOf(` ${part} `, cursor);
+                if (start < 0) return;
+                componentEnds.push(start + part.length + 1);
+                cursor = start + part.length + 1;
+            });
+
+            const kelMarker = /\b(?:KEL|KELURAHAN|DESA|DS)\s*$/;
+            const kecMarker = /\b(?:KEC|KECAMATAN)\s*$/;
+            const streetMarker = /\b(?:JL|JLN|JALAN)(?:\s+(?:JEND|JENDERAL|JENDRAL|H|HJ|KH))?\s*$/;
+
+            function isBatamCityPrefixCollision(keyword, pos) {
+                if (!/\bKOTA$/.test(keyword)) return false;
+                if (kelMarker.test(padded.slice(0, pos))) return false;
+                const after = padded.slice(pos + keyword.length + 1);
+                if (!after.startsWith(' BATAM ')) return false;
+                const suffixStart = pos + keyword.length - 4;
+                const compEnd = componentEnds.find(end => end > suffixStart) ?? padded.length;
+                return compEnd >= pos + keyword.length + 1 + 'BATAM'.length;
+            }
+
+            // First find kecamatan mentions (explicit and unmarked) to aid disambiguation.
+            let bestExplicitKec = null;
+            let bestAnyKec = null;
+            for (const item of batamKecamatanMapping) {
+                const kw = item.keyword;
+                let pos = padded.lastIndexOf(` ${kw} `);
+                while (pos >= 0) {
+                    const before = padded.slice(0, pos);
+                    if (!streetMarker.test(before)) {
+                        const explicit = kecMarker.test(before);
+                        const hit = { ...item, pos, explicit, len: kw.length };
+                        if (explicit && (!bestExplicitKec || hit.pos > bestExplicitKec.pos || (hit.pos === bestExplicitKec.pos && hit.len > bestExplicitKec.len))) {
+                            bestExplicitKec = hit;
+                        }
+                        if (!bestAnyKec || hit.pos > bestAnyKec.pos || (hit.pos === bestAnyKec.pos && hit.len > bestAnyKec.len)) {
+                            bestAnyKec = hit;
+                        }
+                    }
+                    if (pos === 0) break;
+                    pos = padded.lastIndexOf(` ${kw} `, pos - 1);
+                }
+            }
+            const targetDistrict = bestExplicitKec?.district || bestAnyKec?.district || '';
+
+            const kelHits = [];
+            for (const item of batamKelurahanMapping) {
+                const kw = item.keyword;
+                let pos = padded.lastIndexOf(` ${kw} `);
+                while (pos >= 0) {
+                    const before = padded.slice(0, pos);
+                    const isStreet = !item.landmark && streetMarker.test(before);
+                    const isCollision = isBatamCityPrefixCollision(kw, pos);
+                    if (!isStreet && !isCollision) {
+                        kelHits.push({
+                            ...item,
+                            pos,
+                            len: kw.length,
+                            explicit: kelMarker.test(before),
+                            inDistrict: Boolean(targetDistrict && item.district === targetDistrict)
+                        });
+                    }
+                    if (pos === 0) break;
+                    pos = padded.lastIndexOf(` ${kw} `, pos - 1);
+                }
+            }
+
+            if (kelHits.length) {
+                const explicitHits = kelHits.filter(hit => hit.explicit);
+                const pool = explicitHits.length
+                    ? (explicitHits.some(hit => hit.inDistrict) ? explicitHits.filter(hit => hit.inDistrict) : explicitHits)
+                    : (bestExplicitKec && kelHits.some(hit => hit.inDistrict && !hit.landmark)
+                        ? kelHits.filter(hit => hit.inDistrict && !hit.landmark)
+                        : (kelHits.some(hit => !hit.landmark)
+                            ? (kelHits.some(hit => hit.inDistrict && !hit.landmark) ? kelHits.filter(hit => hit.inDistrict && !hit.landmark) : kelHits.filter(hit => !hit.landmark))
+                            : kelHits));
+                pool.sort((a, b) => b.pos - a.pos || b.len - a.len);
+                const best = pool[0];
+                return { code: best.code, level: 'kelurahan', district: best.district, keyword: best.keyword };
+            }
+
+            const chosenKec = bestExplicitKec || bestAnyKec;
+            if (chosenKec) {
+                return { code: chosenKec.code, level: 'kecamatan', district: chosenKec.district, keyword: chosenKec.keyword };
+            }
+            return null;
+        }
+
         function getZipCodeFromAddress(address, template, options = {}) {
             if (isCn23Mode(options)) {
                 const match = window.MilePostalNational?.match?.(String(address || ''));
                 return match?.status === 'matched' ? match.postcode : '';
             }
-            const addrUpper = String(address).toUpperCase();
+            if (template !== 'MENSA') {
+                return matchBatamLocalAddress(address)?.code || '29411';
+            }
 
-            let activeKelMapping = (template === 'MENSA') ? tpiKelurahanMapping : batamKelurahanMapping;
-            let activeKecMapping = (template === 'MENSA') ? tpiKecamatanMapping : batamKecamatanMapping;
-            let defaultZip = (template === 'MENSA') ? "29111" : "29411";
-
+            const text = normalizeLocalGeo(address);
+            const padded = ` ${text} `;
             let bestKelurahanCode = null;
             let highestKelIndex = -1;
 
-            for (let item of activeKelMapping) {
-                let matchIndex = addrUpper.lastIndexOf(item.keyword);
+            for (let item of tpiKelurahanMapping) {
+                const kw = normalizeLocalGeo(item.keyword);
+                let matchIndex = padded.lastIndexOf(` ${kw} `);
                 if (matchIndex > -1 && matchIndex > highestKelIndex) {
                     highestKelIndex = matchIndex;
                     bestKelurahanCode = item.code;
@@ -1056,8 +1241,9 @@
             let bestKecamatanCode = null;
             let highestKecIndex = -1;
 
-            for (let item of activeKecMapping) {
-                let matchIndex = addrUpper.lastIndexOf(item.keyword);
+            for (let item of tpiKecamatanMapping) {
+                const kw = normalizeLocalGeo(item.keyword);
+                let matchIndex = padded.lastIndexOf(` ${kw} `);
                 if (matchIndex > -1 && matchIndex > highestKecIndex) {
                     highestKecIndex = matchIndex;
                     bestKecamatanCode = item.code;
@@ -1065,7 +1251,7 @@
             }
             if (bestKecamatanCode) return bestKecamatanCode;
 
-            return defaultZip;
+            return '29111';
         }
 
         function resolveZipCode(address, template, currentZip = '', options = {}) {
@@ -1074,19 +1260,28 @@
                 return match?.status === 'matched' ? match.postcode : '';
             }
             const addressText = String(address || '');
-            const addressUpper = addressText.toUpperCase();
-
-            // Tier 1: pertahankan kode pos yang benar-benar tercetak pada alamat.
             const printedZipCodes = addressText.match(/\b\d{5}\b/g) || [];
             const printedZip = printedZipCodes.find(code => /^(?:29|28)\d{3}$/.test(code)) || printedZipCodes[0];
-            // Koreksi data lama: kode pos 29457 yang tercetak untuk Kelurahan Sadai
-            // (Kecamatan Bengkong) harus diekspor sebagai kode resmi 29426.
-            if (template !== 'MENSA' && printedZip === '29457' && /\bSADAI\b/.test(addressUpper)) return '29426';
-            if (printedZip) return printedZip;
 
-            // Tier 2: kelurahan → kecamatan → fallback kota dari database lokal.
+            if (template !== 'MENSA') {
+                const localMatch = matchBatamLocalAddress(addressText);
+                // Kelurahan Batam resmi (Pos Indonesia / MileApp) mengalahkan kode pos lama
+                // atau kode pos yang bertentangan pada label (misal 29457/29432 untuk Sadai,
+                // 29461 untuk Teluk Tering, 29464 untuk Belian, 29444 untuk Lubuk Baja Kota).
+                if (localMatch?.level === 'kelurahan') return localMatch.code;
+                if (localMatch?.level === 'kecamatan') {
+                    if (printedZip && batamDistrictCodeSets[localMatch.district]?.has(printedZip)) {
+                        return printedZip;
+                    }
+                    return localMatch.code;
+                }
+                if (printedZip) return printedZip;
+                return String(currentZip || '').trim() || '29411';
+            }
+
+            if (printedZip) return printedZip;
             const mappedZip = getZipCodeFromAddress(address, template);
-            return mappedZip || String(currentZip || '').trim() || (template === 'MENSA' ? '29111' : '29411');
+            return mappedZip || String(currentZip || '').trim() || '29111';
         }
 
         function containsReviewMarker(value) {

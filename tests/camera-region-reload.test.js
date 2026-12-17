@@ -51,7 +51,7 @@ const data = JSON.parse(fs.readFileSync('assets/data/postcodes-indonesia.json', 
     const local = core.uploadedFilesManager[0].rows[0];
     assert.equal(core.getNationalPostcodeMatch(local).selected.city, 'BATAM');
     assert.equal(core.getNationalPostcodeMatch(local).selected.district, 'BATU AJI');
-    assert.equal(local.zip, '29438');
+    assert.equal(local.zip, '29441');
     assert.equal(local._confirmedNationalPostcode, undefined, 'A stale Kota Batu selection is invalidated.');
     assert.equal(core.getShipmentRoute(local), 'batam', 'The stale outsideBatam flag cannot route this address into CN23.');
     assert.equal(d.getElementById('pendingRouteCount').textContent, '0');
@@ -61,13 +61,13 @@ const data = JSON.parse(fs.readFileSync('assets/data/postcodes-indonesia.json', 
     assert.equal(saved.localBatamCount, 1);
     assert.equal(saved.cn23Count, 0);
     assert.equal(saved.destinationPendingCount, 0);
-    assert.equal(saved.rows[0].zip, '29438');
+    assert.equal(saved.rows[0].zip, '29441');
     const xlsx = require('../assets/vendor/sheetjs/xlsx.full.min.js'), downloads = [];
     w.XLSX = { ...xlsx, writeFile(book, filename) { downloads.push({ filename, rows: xlsx.utils.sheet_to_json(book.Sheets[book.SheetNames[0]]) }); } };
     await w.downloadFinalExcel();
     assert.equal(downloads.length, 1, 'Only a local Batam workbook is downloaded.');
     assert.equal(downloads[0].filename, 'Upload_MileApp_Ritel.xlsx');
-    assert.equal(downloads[0].rows[0].destination_data_customer_zip_code, '29438');
+    assert.equal(downloads[0].rows[0].destination_data_customer_zip_code, '29441');
     const housingAddress = 'PERUM TIBAN RIAU BERTUAH THP II BLOK F NO 19';
     const wrongRiau = { city: 'INDRAGIRI HULU', province: 'RIAU', district: 'LIRIK', village: 'LAMBANG SARI I / II / III', postcode: '29353' };
     batch.rows = [{ name: 'PENERIMA TIBAN', address: housingAddress, cw: '1.50', phone: '0', zip: '29353', outsideBatam: true,
@@ -81,17 +81,17 @@ const data = JSON.parse(fs.readFileSync('assets/data/postcodes-indonesia.json', 
     assert.equal(housingMatch.selected.city, 'BATAM');
     assert.equal(housingMatch.selected.district, 'SEKUPANG');
     assert.equal(housingMatch.selected.village, 'PATAM LESTARI');
-    assert.equal(housing.zip, '29427');
+    assert.equal(housing.zip, '29447');
     assert.equal(housing._confirmedNationalPostcode, undefined);
     assert.equal(core.getShipmentRoute(housing), 'batam');
     await w.MileCameraSync.saveBatchResults('CAM-TIBAN-REGION', 1, Date.now(), 'Fixture', 3);
     assert.equal(saved.localBatamCount, 1);
     assert.equal(saved.cn23Count, 0);
-    assert.equal(saved.rows[0].zip, '29427');
+    assert.equal(saved.rows[0].zip, '29447');
     await w.downloadFinalExcel();
     assert.equal(downloads.length, 2);
     assert.equal(downloads[1].filename, 'Upload_MileApp_Ritel.xlsx');
-    assert.equal(downloads[1].rows[0].destination_data_customer_zip_code, '29427');
+    assert.equal(downloads[1].rows[0].destination_data_customer_zip_code, '29447');
     assert.equal(downloads[1].rows[0].koli_data_koli_weight, 1.5);
     console.log('PASS camera-region-reload: delayed database, Jakarta/Batu Aji/Tiban stale logs recalculated, stale manual/outside flags overridden, local summary and correct Excel export');
   } finally { w.close(); }

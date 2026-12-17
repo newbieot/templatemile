@@ -84,7 +84,7 @@ function service(fetch) {
     assert.equal(result.status, 'matched', address);
     assert.equal(result.selected.city, 'BATAM', address);
     assert.equal(result.selected.district, 'BATU AJI', 'Retain the actual district, not just a Batam default: ' + address);
-    assert.equal(result.postcode, '29438', address);
+    assert.equal(result.postcode, '29441', address);
     assert.equal(result.defaulted, undefined, address);
   }
   for (const [address, city, district] of [
@@ -153,7 +153,7 @@ function service(fetch) {
     assert.equal(result.selected.city, 'INDRAGIRI HILIR');
   }
   assert.equal(api.match('PULAU KIJANG INHIL', '28463').postcode, '29273', 'A conflicting number cannot route a known village into another city.');
-  assert.equal(api.match('BELIAN BATAM KOTA BATAM KEPRI').postcode, '29464');
+  assert.equal(api.match('BELIAN BATAM KOTA BATAM KEPRI').postcode, '29414');
   for (const address of ['PULAU', 'KERITANG', 'SUKAMAJU', 'Kel. Sukamaju', 'Sekolah tidak teridentifikasi', 'Jl. Sudirman No. 86', 'Jl. Surabaya No. 12', 'Gedung Sahid Sudirman Center']) {
     const result = api.match(address);
     assert.equal(result.status, 'matched', address);
@@ -205,7 +205,7 @@ function service(fetch) {
   assert.equal(api.match('Gedung Gambir, Karet Tengsin, Tanah Abang, Jakarta').postcode, '10220', 'Later district wins over an earlier building name.');
   assert.equal(api.match('Sudirman Tanralili Maros Sulawesi Selatan').postcode, '90553', 'The real village Sudirman remains valid in its own region.');
   assert.equal(api.match('Gedung Gumanti Tegineneng Pesawaran Lampung').postcode, '35363');
-  assert.equal(api.match('Belian Batam Kota').postcode, '29464', 'KOTA is not an alias for Lima Puluh Kota.');
+  assert.equal(api.match('Belian Batam Kota').postcode, '29414', 'KOTA is not an alias for Lima Puluh Kota.');
   const limaPuluh = api.match('Harau Lima Puluh Kota Sumatera Barat');
   assert.ok(limaPuluh.candidates.every(candidate => candidate.city === 'LIMA PULUH KOTO / KOTA'));
 
@@ -239,10 +239,11 @@ function service(fetch) {
     assert.equal(result.selected.district, '', address);
   }
   assert.equal(api.match('Jl. Sudirman Batam').postcode, '29411');
+  assert.equal(api.match('Jl. Sudirman Batam').regionScope, 'CITY_POSTCODE');
   assert.equal(api.match('Batam 29411').postcode, '29411');
-  assert.equal(api.match('Batam 29411').regionScope, 'CITY_POSTCODE');
-  assert.equal(api.match('Belian Batam Kota 29411').postcode, '29464', 'A generic printed city code yields to a known village.');
-  assert.equal(api.match('Belian Batam Kota').postcode, '29464', 'A known village keeps its actual code.');
+  assert.equal(api.match('Batam 29411').selected.village, 'TELUK TERING', 'Official Pos Indonesia code 29411 uniquely identifies Teluk Tering, Batam Kota.');
+  assert.equal(api.match('Belian Batam Kota 29411').postcode, '29414', 'A generic printed city code yields to a known village.');
+  assert.equal(api.match('Belian Batam Kota').postcode, '29414', 'A known village keeps its actual code.');
   assert.equal(api.match('Kec. Tanah Abang Jakarta Pusat').status, 'matched', 'District evidence routes automatically.');
   assert.equal(api.match('Kec. Tanah Abang Jakarta Pusat').regionScope, 'DISTRICT_POSTCODE');
   assert.equal(api.match('Kel. Karet Tengsin Kec. Tanah Abang Jakarta Pusat').postcode, '10220');

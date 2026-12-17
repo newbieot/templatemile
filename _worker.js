@@ -1,4 +1,4 @@
-const APP_VERSION = '20261212-26.76-mile-kiriman-lokal-helper';
+const APP_VERSION = '20261217-26.77-batam-postcode-accuracy';
 const COSMOS_ENDPOINT = 'https://api.cosmosin.io/v1/chat/completions';
 const FIREBASE_LOGIN_ENDPOINT = 'https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword';
 const FIREBASE_RESET_ENDPOINT = 'https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode';

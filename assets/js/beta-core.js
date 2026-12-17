@@ -6,50 +6,110 @@
         let currentHeaders = [];
         let tempExtractedRows = []; 
 
-        // ================= DATABASE BATAM =================
+        // ================= DATABASE BATAM (Resmi PT Pos Indonesia / MileApp) =================
         const batamKelurahanMapping = [
-            { keyword: 'TELUK TERING', code: '29411' }, { keyword: 'SUNGAI PANAS', code: '29412' },
-            { keyword: 'BALOI PERMAI', code: '29413' }, { keyword: 'TAMAN BALOI', code: '29413' },
-            { keyword: 'BELIAN', code: '29414' }, { keyword: 'SUKAJADI', code: '29415' },
-            { keyword: 'BATU BESAR', code: '29416' }, { keyword: 'NGENANG', code: '29416' },
-            { keyword: 'KABIL', code: '29417' }, { keyword: 'SAMBAU', code: '29419' },
-            { keyword: 'TANJUNG SENGKUANG', code: '29421' }, { keyword: 'BATU MERAH', code: '29422' },
-            { keyword: 'SUNGAI JODOH', code: '29423' }, { keyword: 'KAMPUNG SERAYA', code: '29424' },
-            { keyword: 'SADAI', code: '29426' }, { keyword: 'BENGKONG INDAH', code: '29427' },
-            { keyword: 'BENGKONG LAUT', code: '29428' }, { keyword: 'TANJUNG BUNTUNG', code: '29429' },
-            { keyword: 'BATU SELICIN', code: '29431' }, { keyword: 'KAMPUNG PELITA', code: '29433' },
-            { keyword: 'LUBUK BAJA KOTA', code: '29434' }, { keyword: 'TANJUNG UMA', code: '29435' },
-            { keyword: 'BALOI INDAH', code: '29436' }, { keyword: 'BULIANG', code: '29441' },
-            { keyword: 'KIBING', code: '29442' }, { keyword: 'BUKIT TEMPAYAN', code: '29443' },
-            { keyword: 'TANJUNG UNCANG', code: '29444' }, { keyword: 'TANJUNG RIAU', code: '29445' },
-            { keyword: 'TIBAN LAMA', code: '29445' }, { keyword: 'TIBAN INDAH', code: '29446' },
-            { keyword: 'PATAM LESTARI', code: '29447' }, { keyword: 'TANJUNG PINGGIR', code: '29448' },
-            { keyword: 'SUNGAI HARAPAN', code: '29448' }, { keyword: 'TIBAN BARU', code: '29449' },
-            { keyword: 'SAGULUNG KOTA', code: '29451' }, { keyword: 'TEMBESI', code: '29452' },
-            { keyword: 'SUNGAI BINTI', code: '29453' }, { keyword: 'SUNGAI LEKOP', code: '29454' },
-            { keyword: 'SUNGAI LANGKAI', code: '29455' }, { keyword: 'SUNGAI PELUNGGUT', code: '29456' },
-            { keyword: 'DURIANGKANG', code: '29461' }, { keyword: 'MANGSANG', code: '29462' },
-            { keyword: 'MUKA KUNING', code: '29463' }, { keyword: 'TANJUNG PIAYU', code: '29464' },
-            { keyword: 'BULANG LINTANG', code: '29471' }, { keyword: 'PULAU BULUH', code: '29472' },
-            { keyword: 'PANTAI GELAM', code: '29473' }, { keyword: 'BATU LEGONG', code: '29474' },
-            { keyword: 'TEMOYONG', code: '29475' }, { keyword: 'PULAU SETOKOK', code: '29476' },
-            { keyword: 'SEMBULANG', code: '29481' }, { keyword: 'REMPANG CATE', code: '29482' },
-            { keyword: 'SUBANG MAS', code: '29483' }, { keyword: 'AIR RAJA', code: '29483' },
-            { keyword: 'GALANG BARU', code: '29484' }, { keyword: 'SIJANTUNG', code: '29485' },
-            { keyword: 'KARAS', code: '29486' }, { keyword: 'PULAU ABANG', code: '29487' },
-            { keyword: 'TANJUNG SARI', code: '29491' }, { keyword: 'PEMPING', code: '29492' },
-            { keyword: 'KASU', code: '29493' }, { keyword: 'PECONG', code: '29494' },
-            { keyword: 'SEKANAK RAYA', code: '29495' }, { keyword: 'PULAU TERUNG', code: '29496' }
+            { keyword: 'TELUK TERING', code: '29411', district: 'BATAM KOTA' },
+            { keyword: 'SUNGAI PANAS', code: '29412', district: 'BATAM KOTA' },
+            { keyword: 'SEI PANAS', code: '29412', district: 'BATAM KOTA' },
+            { keyword: 'BALOI PERMAI', code: '29413', district: 'BATAM KOTA' },
+            { keyword: 'TAMAN BALOI', code: '29413', district: 'BATAM KOTA' },
+            { keyword: 'BELIAN', code: '29414', district: 'BATAM KOTA' },
+            { keyword: 'SUKAJADI', code: '29415', district: 'BATAM KOTA' },
+            { keyword: 'BATU BESAR', code: '29416', district: 'NONGSA' },
+            { keyword: 'KABIL', code: '29417', district: 'NONGSA' },
+            { keyword: 'NGENANG', code: '29418', district: 'NONGSA' },
+            { keyword: 'SAMBAU', code: '29419', district: 'NONGSA' },
+            { keyword: 'TANJUNG SENGKUANG', code: '29421', district: 'BATU AMPAR' },
+            { keyword: 'BATU MERAH', code: '29422', district: 'BATU AMPAR' },
+            { keyword: 'SUNGAI JODOH', code: '29423', district: 'BATU AMPAR' },
+            { keyword: 'SEI JODOH', code: '29423', district: 'BATU AMPAR' },
+            { keyword: 'KAMPUNG SERAYA', code: '29424', district: 'BATU AMPAR' },
+            { keyword: 'SADAI', code: '29426', district: 'BENGKONG' },
+            { keyword: 'BENGKONG INDAH', code: '29427', district: 'BENGKONG' },
+            { keyword: 'BENGKONG LAUT', code: '29428', district: 'BENGKONG' },
+            { keyword: 'TANJUNG BUNTUNG', code: '29429', district: 'BENGKONG' },
+            { keyword: 'BATU SELICIN', code: '29431', district: 'LUBUK BAJA' },
+            { keyword: 'KAMPUNG PELITA', code: '29433', district: 'LUBUK BAJA' },
+            { keyword: 'LUBUK BAJA KOTA', code: '29434', district: 'LUBUK BAJA' },
+            { keyword: 'TANJUNG UMA', code: '29435', district: 'LUBUK BAJA' },
+            { keyword: 'BALOI INDAH', code: '29436', district: 'LUBUK BAJA' },
+            { keyword: 'BULIANG', code: '29441', district: 'BATU AJI' },
+            { keyword: 'KIBING', code: '29442', district: 'BATU AJI' },
+            { keyword: 'BUKIT TEMPAYAN', code: '29443', district: 'BATU AJI' },
+            { keyword: 'TANJUNG UNCANG', code: '29444', district: 'BATU AJI' },
+            { keyword: 'TANJUNG RIAU', code: '29445', district: 'SEKUPANG' },
+            { keyword: 'TIBAN LAMA', code: '29445', district: 'SEKUPANG' },
+            { keyword: 'TIBAN INDAH', code: '29446', district: 'SEKUPANG' },
+            { keyword: 'PATAM LESTARI', code: '29447', district: 'SEKUPANG' },
+            { keyword: 'TIBAN RIAU BERTUAH', code: '29447', district: 'SEKUPANG', landmark: true },
+            { keyword: 'TIBAN RIAUBERTUAH', code: '29447', district: 'SEKUPANG', landmark: true },
+            { keyword: 'TANJUNG PINGGIR', code: '29448', district: 'SEKUPANG' },
+            { keyword: 'SUNGAI HARAPAN', code: '29448', district: 'SEKUPANG' },
+            { keyword: 'SEI HARAPAN', code: '29448', district: 'SEKUPANG' },
+            { keyword: 'TIBAN BARU', code: '29449', district: 'SEKUPANG' },
+            { keyword: 'SAGULUNG KOTA', code: '29451', district: 'SAGULUNG' },
+            { keyword: 'TEMBESI', code: '29452', district: 'SAGULUNG' },
+            { keyword: 'RUTAN BATAM', code: '29452', district: 'SAGULUNG', landmark: true },
+            { keyword: 'LAPAS BATAM', code: '29452', district: 'SAGULUNG', landmark: true },
+            { keyword: 'SUNGAI BINTI', code: '29453', district: 'SAGULUNG' },
+            { keyword: 'SEI BINTI', code: '29453', district: 'SAGULUNG' },
+            { keyword: 'SUNGAI LEKOP', code: '29454', district: 'SAGULUNG' },
+            { keyword: 'SEI LEKOP', code: '29454', district: 'SAGULUNG' },
+            { keyword: 'SUNGAI LANGKAI', code: '29455', district: 'SAGULUNG' },
+            { keyword: 'SEI LANGKAI', code: '29455', district: 'SAGULUNG' },
+            { keyword: 'SUNGAI PELUNGGUT', code: '29456', district: 'SAGULUNG' },
+            { keyword: 'SUNGAI PELENGGUT', code: '29456', district: 'SAGULUNG' },
+            { keyword: 'SEI PELUNGGUT', code: '29456', district: 'SAGULUNG' },
+            { keyword: 'SEI PELENGGUT', code: '29456', district: 'SAGULUNG' },
+            { keyword: 'DURIANGKANG', code: '29461', district: 'SEI BEDUK' },
+            { keyword: 'DURIANGKA', code: '29461', district: 'SEI BEDUK' },
+            { keyword: 'MANGSANG', code: '29462', district: 'SEI BEDUK' },
+            { keyword: 'MUKA KUNING', code: '29463', district: 'SEI BEDUK' },
+            { keyword: 'MUKAKUNING', code: '29463', district: 'SEI BEDUK' },
+            { keyword: 'TANJUNG PIAYU', code: '29464', district: 'SEI BEDUK' },
+            { keyword: 'BULANG LINTANG', code: '29471', district: 'BULANG' },
+            { keyword: 'PULAU BULUH', code: '29472', district: 'BULANG' },
+            { keyword: 'PANTAI GELAM', code: '29473', district: 'BULANG' },
+            { keyword: 'BATU LEGONG', code: '29474', district: 'BULANG' },
+            { keyword: 'TEMOYONG', code: '29475', district: 'BULANG' },
+            { keyword: 'PULAU SETOKOK', code: '29476', district: 'BULANG' },
+            { keyword: 'SEMBULANG', code: '29481', district: 'GALANG' },
+            { keyword: 'REMPANG CATE', code: '29482', district: 'GALANG' },
+            { keyword: 'SUBANG MAS', code: '29483', district: 'GALANG' },
+            { keyword: 'GALANG BARU', code: '29484', district: 'GALANG' },
+            { keyword: 'SIJANTUNG', code: '29485', district: 'GALANG' },
+            { keyword: 'KARAS', code: '29486', district: 'GALANG' },
+            { keyword: 'PULAU ABANG', code: '29487', district: 'GALANG' },
+            { keyword: 'AIR RAJA', code: '29488', district: 'GALANG' },
+            { keyword: 'TANJUNG SARI', code: '29491', district: 'BELAKANG PADANG' },
+            { keyword: 'PEMPING', code: '29492', district: 'BELAKANG PADANG' },
+            { keyword: 'KASU', code: '29493', district: 'BELAKANG PADANG' },
+            { keyword: 'PECONG', code: '29494', district: 'BELAKANG PADANG' },
+            { keyword: 'SEKANAK RAYA', code: '29495', district: 'BELAKANG PADANG' },
+            { keyword: 'PULAU TERUNG', code: '29496', district: 'BELAKANG PADANG' },
+            { keyword: 'PULAU TERONG', code: '29496', district: 'BELAKANG PADANG' }
         ];
 
         const batamKecamatanMapping = [
-            { keyword: 'BATAM KOTA', code: '29411' }, { keyword: 'NONGSA', code: '29416' },
-            { keyword: 'BATU AMPAR', code: '29421' }, { keyword: 'BENGKONG', code: '29426' },
-            { keyword: 'LUBUK BAJA', code: '29431' }, { keyword: 'BATU AJI', code: '29441' },
-            { keyword: 'BATUAJI', code: '29441' }, { keyword: 'SEKUPANG', code: '29445' },
-            { keyword: 'SAGULUNG', code: '29451' }, { keyword: 'SEI BEDUK', code: '29461' },
-            { keyword: 'BULANG', code: '29471' }, { keyword: 'GALANG', code: '29481' },
-            { keyword: 'BELAKANG PADANG', code: '29491' }
+            { keyword: 'BATAM KOTA', code: '29411', district: 'BATAM KOTA' },
+            { keyword: 'BATAMKOTA', code: '29411', district: 'BATAM KOTA' },
+            { keyword: 'NONGSA', code: '29416', district: 'NONGSA' },
+            { keyword: 'BATU AMPAR', code: '29421', district: 'BATU AMPAR' },
+            { keyword: 'BATUAMPAR', code: '29421', district: 'BATU AMPAR' },
+            { keyword: 'BENGKONG', code: '29426', district: 'BENGKONG' },
+            { keyword: 'LUBUK BAJA', code: '29431', district: 'LUBUK BAJA' },
+            { keyword: 'LUBUKBAJA', code: '29431', district: 'LUBUK BAJA' },
+            { keyword: 'BATU AJI', code: '29441', district: 'BATU AJI' },
+            { keyword: 'BATUAJI', code: '29441', district: 'BATU AJI' },
+            { keyword: 'SEKUPANG', code: '29445', district: 'SEKUPANG' },
+            { keyword: 'SAGULUNG', code: '29451', district: 'SAGULUNG' },
+            { keyword: 'SEI BEDUK', code: '29461', district: 'SEI BEDUK' },
+            { keyword: 'SEIBEDUK', code: '29461', district: 'SEI BEDUK' },
+            { keyword: 'SUNGAI BEDUK', code: '29461', district: 'SEI BEDUK' },
+            { keyword: 'BULANG', code: '29471', district: 'BULANG' },
+            { keyword: 'GALANG', code: '29481', district: 'GALANG' },
+            { keyword: 'BELAKANG PADANG', code: '29491', district: 'BELAKANG PADANG' },
+            { keyword: 'BELAKANGPADANG', code: '29491', district: 'BELAKANG PADANG' }
         ];
 
         // ================= DATABASE TANJUNG PINANG (Khusus MENSA) =================
@@ -588,21 +648,37 @@ const response = await fetch("http://127.0.0.1:8000/extract", {
 
         // ALGORITMA MULTI-CITY (BATAM vs TANJUNG PINANG)
         function getZipCodeFromAddress(address, template) {
-            const addrUpper = String(address).toUpperCase();
+            const raw = String(address || '');
+            const text = raw.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z0-9]+/g, ' ').replace(/\s+/g, ' ').trim();
+            const padded = ` ${text} `;
 
-            // Tentukan Database yang Aktif
             let activeKelMapping = (template === 'MENSA') ? tpiKelurahanMapping : batamKelurahanMapping;
             let activeKecMapping = (template === 'MENSA') ? tpiKecamatanMapping : batamKecamatanMapping;
             let defaultZip = (template === 'MENSA') ? "29111" : "29411";
 
+            const kelMarker = /\b(?:KEL|KELURAHAN|DESA|DS)\s*$/;
+            const streetMarker = /\b(?:JL|JLN|JALAN)\s*$/;
             let bestKelurahanCode = null;
+            let bestKelExplicit = false;
             let highestKelIndex = -1;
 
             for (let item of activeKelMapping) {
-                let matchIndex = addrUpper.lastIndexOf(item.keyword);
-                if (matchIndex > -1 && matchIndex > highestKelIndex) {
-                    highestKelIndex = matchIndex;
-                    bestKelurahanCode = item.code;
+                const kw = item.keyword.toUpperCase().replace(/[^A-Z0-9]+/g, ' ').trim();
+                let pos = padded.lastIndexOf(` ${kw} `);
+                while (pos >= 0) {
+                    const before = padded.slice(0, pos);
+                    const explicit = kelMarker.test(before);
+                    const isKotaBatamCollision = template !== 'MENSA' && /\bKOTA$/.test(kw) && !explicit && padded.slice(pos + kw.length + 1).startsWith(' BATAM ');
+                    if (!isKotaBatamCollision && (item.landmark || !streetMarker.test(before))) {
+                        if ((explicit && !bestKelExplicit) || (explicit === bestKelExplicit && pos > highestKelIndex)) {
+                            bestKelExplicit = explicit;
+                            highestKelIndex = pos;
+                            bestKelurahanCode = item.code;
+                        }
+                        break;
+                    }
+                    if (pos === 0) break;
+                    pos = padded.lastIndexOf(` ${kw} `, pos - 1);
                 }
             }
             if (bestKelurahanCode) return bestKelurahanCode;
@@ -611,7 +687,8 @@ const response = await fetch("http://127.0.0.1:8000/extract", {
             let highestKecIndex = -1;
 
             for (let item of activeKecMapping) {
-                let matchIndex = addrUpper.lastIndexOf(item.keyword);
+                const kw = item.keyword.toUpperCase().replace(/[^A-Z0-9]+/g, ' ').trim();
+                let matchIndex = padded.lastIndexOf(` ${kw} `);
                 if (matchIndex > -1 && matchIndex > highestKecIndex) {
                     highestKecIndex = matchIndex;
                     bestKecamatanCode = item.code;

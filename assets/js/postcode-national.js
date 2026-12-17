@@ -1,14 +1,103 @@
 (function (root) {
   'use strict';
-  const DATA_URL = '/assets/data/postcodes-indonesia.json?v=20261001-cn23-4';
+  const DATA_URL = '/assets/data/postcodes-indonesia.json?v=20261217-batam-pos-1';
   const MAX_CANDIDATES = 100;
-  const MATCHER_VERSION = '20261211-cn23-ai-region';
+  const MATCHER_VERSION = '20261217-batam-pos-1';
+  // Official PT Pos Indonesia / MileApp postal codes for Kota Batam (all 64 kelurahan).
+  // Verified against live MileApp (expos.mile.app) and Mapping Padanan Kode Pos Zona.xlsx.
+  const BATAM_OFFICIAL_POSTCODES = Object.freeze({
+    'BATAM KOTA|TELUK TERING': '29411',
+    'BATAM KOTA|SUNGAI PANAS': '29412',
+    'BATAM KOTA|BALOI PERMAI': '29413',
+    'BATAM KOTA|TAMAN BALOI': '29413',
+    'BATAM KOTA|BELIAN': '29414',
+    'BATAM KOTA|SUKAJADI': '29415',
+    'NONGSA|BATU BESAR': '29416',
+    'NONGSA|KABIL': '29417',
+    'NONGSA|NGENANG': '29418',
+    'NONGSA|SAMBAU': '29419',
+    'BATU AMPAR|TANJUNG SENGKUANG': '29421',
+    'BATU AMPAR|BATU MERAH': '29422',
+    'BATU AMPAR|SUNGAI JODOH': '29423',
+    'BATU AMPAR|KAMPUNG SERAYA': '29424',
+    'BENGKONG|SADAI': '29426',
+    'BENGKONG|BENGKONG INDAH': '29427',
+    'BENGKONG|BENGKONG LAUT': '29428',
+    'BENGKONG|TANJUNG BUNTUNG': '29429',
+    'LUBUK BAJA|BATU SELICIN': '29431',
+    'LUBUK BAJA|KAMPUNG PELITA': '29433',
+    'LUBUK BAJA|LUBUK BAJA KOTA': '29434',
+    'LUBUK BAJA|TANJUNG UMA': '29435',
+    'LUBUK BAJA|BALOI INDAH': '29436',
+    'BATU AJI|BULIANG': '29441',
+    'BATU AJI|KIBING': '29442',
+    'BATU AJI|BUKIT TEMPAYAN': '29443',
+    'BATU AJI|TANJUNG UNCANG': '29444',
+    'SEKUPANG|TANJUNG RIAU': '29445',
+    'SEKUPANG|TIBAN LAMA': '29445',
+    'SEKUPANG|TIBAN INDAH': '29446',
+    'SEKUPANG|PATAM LESTARI': '29447',
+    'SEKUPANG|SUNGAI HARAPAN': '29448',
+    'SEKUPANG|TANJUNG PINGGIR': '29448',
+    'SEKUPANG|TIBAN BARU': '29449',
+    'SAGULUNG|SAGULUNG KOTA': '29451',
+    'SAGULUNG|TEMBESI': '29452',
+    'SAGULUNG|SUNGAI BINTI': '29453',
+    'SAGULUNG|SUNGAI LEKOP': '29454',
+    'SAGULUNG|SUNGAI LANGKAI': '29455',
+    'SAGULUNG|SUNGAI PELENGGUT / PELUNGGUT': '29456',
+    'SEI / SUNGAI BEDUK|DURIANGKA': '29461',
+    'SEI / SUNGAI BEDUK|MANGSANG (MANGSA)': '29462',
+    'SEI / SUNGAI BEDUK|MUKA KUNING': '29463',
+    'SEI / SUNGAI BEDUK|TANJUNG PIAYU': '29464',
+    'BULANG|BULANG LINTANG': '29471',
+    'BULANG|PULAU BULUH': '29472',
+    'BULANG|PANTAI GELAM': '29473',
+    'BULANG|BATU LEGONG': '29474',
+    'BULANG|TEMOYONG': '29475',
+    'BULANG|PULAU SETOKOK': '29476',
+    'GALANG|SEMBULANG (PULAU REMPANG)': '29481',
+    'GALANG|REMPANG CATE': '29482',
+    'GALANG|SUBANG MAS': '29483',
+    'GALANG|GALANG BARU (PULAU)': '29484',
+    'GALANG|SIJANTUNG': '29485',
+    'GALANG|KARAS (PULAU KARAS)': '29486',
+    'GALANG|PULAU ABANG': '29487',
+    'GALANG|AIR RAJA': '29488',
+    'BELAKANG PADANG|TANJUNG SARI': '29491',
+    'BELAKANG PADANG|PEMPING': '29492',
+    'BELAKANG PADANG|KASU': '29493',
+    'BELAKANG PADANG|PECONG': '29494',
+    'BELAKANG PADANG|SEKANAK RAYA': '29495',
+    'BELAKANG PADANG|PULAU TERONG': '29496'
+  });
+  const BATAM_DISTRICT_DEFAULTS = Object.freeze({
+    'BATAM KOTA': '29411',
+    'NONGSA': '29416',
+    'BATU AMPAR': '29421',
+    'BENGKONG': '29426',
+    'LUBUK BAJA': '29431',
+    'BATU AJI': '29441',
+    'SEKUPANG': '29445',
+    'SAGULUNG': '29451',
+    'SEI / SUNGAI BEDUK': '29461',
+    'BULANG': '29471',
+    'GALANG': '29481',
+    'BELAKANG PADANG': '29491'
+  });
   // The national snapshot predates the Tampan split. Tuah Madani is 14.71.13.1004.
   // https://pos.hanifmu.com/kecamatan/14.71.13
   const REGION_ADDITIONS = [['28298', 'TUAH MADANI', 'TUAH MADANI', 'PEKANBARU', 'RIAU']];
   const VILLAGE_ALIASES = {
     'NATUNA|BUNGURAN BARAT|SEDANAU': ['SEDAMAU'],
-    'KARIMUN|TEBING|PAMAK': ['PAMALAK']
+    'KARIMUN|TEBING|PAMAK': ['PAMALAK'],
+    'BATAM|SEI / SUNGAI BEDUK|DURIANGKA': ['DURIANGKANG', 'DURI ANGKANG'],
+    'BATAM|SEI / SUNGAI BEDUK|MANGSANG (MANGSA)': ['MANGSANG'],
+    'BATAM|SEI / SUNGAI BEDUK|MUKA KUNING': ['MUKAKUNING'],
+    'BATAM|BELAKANG PADANG|PULAU TERONG': ['PULAU TERUNG'],
+    'BATAM|GALANG|SEMBULANG (PULAU REMPANG)': ['SEMBULANG'],
+    'BATAM|GALANG|GALANG BARU (PULAU)': ['GALANG BARU'],
+    'BATAM|GALANG|KARAS (PULAU KARAS)': ['KARAS']
   };
   // Match the recipient and its street/locality together. A school name alone
   // does not establish the destination of a different label or campus.
@@ -41,6 +130,15 @@
     // Kemendikdasmen NPSN 11000373: JALAN KASU BARAT, Kasu.
     names: ['JL KASU BARAT', 'JLN KASU BARAT', 'JALAN KASU BARAT'], village: 'KASU',
     district: 'BELAKANG PADANG', city: 'BATAM', province: 'KEPULAUAN RIAU'
+  }, {
+    // Ditjenpas / rutanbatam.id: Jl. Raya Trans Barelang Km. 2, Tembesi, Sagulung.
+    names: [
+      'RUTAN BATAM', 'RUTAN KELAS II A BATAM', 'RUTAN KELAS IIA BATAM',
+      'RUMAH TAHANAN NEGARA BATAM', 'RUMAH TAHANAN NEGARA KELAS II A BATAM', 'RUMAH TAHANAN NEGARA KELAS IIA BATAM',
+      'LAPAS BATAM', 'LAPAS KELAS II A BATAM', 'LAPAS KELAS IIA BATAM',
+      'LEMBAGA PEMASYARAKATAN BATAM', 'LEMBAGA PEMASYARAKATAN KELAS II A BATAM', 'LEMBAGA PEMASYARAKATAN KELAS IIA BATAM'
+    ],
+    village: 'TEMBESI', district: 'SAGULUNG', city: 'BATAM', province: 'KEPULAUAN RIAU'
   }];
   let records = [];
   let tokenIndex = new Map();
@@ -189,12 +287,26 @@
             .sort((a, b) => b.length - a.length)[0];
           return prefix ? `${prefix} ${word.slice(prefix.length)}` : word;
         }).join(' ');
-        return [name, name.replace(/ /g, ''), spaced];
+        const forms = [name, name.replace(/ /g, ''), spaced];
+        if (/\bSUNGAI\b/.test(name)) {
+          const sei = name.replace(/\bSUNGAI\b/g, 'SEI');
+          forms.push(sei, sei.replace(/ /g, ''));
+        }
+        if (/\bSEI\b/.test(name)) {
+          const sungai = name.replace(/\bSEI\b/g, 'SUNGAI');
+          forms.push(sungai, sungai.replace(/ /g, ''));
+        }
+        if (/^TANJUNG\s+/.test(name)) {
+          const rest = name.slice('TANJUNG '.length);
+          forms.push(`TJ ${rest}`, `TG ${rest}`, `TJG ${rest}`);
+        }
+        return forms;
       }))];
     }
     const unique = new Set();
-    function addRecord([postcode, village, sourceDistrict, city, province], sourceIndex) {
+    function addRecord([sourcePostcode, village, sourceDistrict, city, province], sourceIndex) {
       const district = cleanDistrictName(sourceDistrict);
+      const postcode = (city === 'BATAM' && BATAM_OFFICIAL_POSTCODES[`${district}|${village}`]) || sourcePostcode;
       if (!/^\d{5}$/.test(postcode) || ![village, district, city, province].every(v => typeof v === 'string' && v.trim())) {
         throw new Error('Ada baris database kode pos yang tidak valid.');
       }
@@ -205,7 +317,12 @@
         id: `postal-${sourceIndex}`, postcode, village, district, city, province,
         label: `${district} — ${village} — ${city}, ${province} (${postcode})`
       };
-      const fields = [lowerAliases(village), lowerAliases(district), aliases(city), aliases(province)];
+      const cleanedVillage = cleanDistrictName(village);
+      const villageAliasList = [...lowerAliases(village)];
+      if (cleanedVillage !== village) {
+        villageAliasList.push(...lowerAliases(cleanedVillage));
+      }
+      const fields = [[...new Set(villageAliasList)], lowerAliases(district), aliases(city), aliases(province)];
       if (district !== sourceDistrict) {
         for (const hit of String(sourceDistrict || '').matchAll(/\(([^)]+)\)/g)) {
           const parenAlias = normalize(hit[1]);
@@ -216,7 +333,7 @@
       VERIFIED_PLACES.filter(place => [village, district, city, province].every((name, field) =>
         name === [place.village, place.district, place.city, place.province][field]))
         .forEach(place => fields[0].push(...place.names.flatMap(lowerAliases)));
-      fields[0].sort((a, b) => b.length - a.length);
+      fields[0] = [...new Set(fields[0])].sort((a, b) => b.length - a.length);
       // Keep joined/separated spellings tied to the same source record.
       fields.slice(0, 2).forEach((names, field) => {
         names.filter(name => name.includes(' ')).forEach(name => {
@@ -310,10 +427,11 @@
     // the generic city suffix. A known district keeps its own postal range.
     const counts = new Map();
     cityMatches.forEach(item => counts.set(item.postcode, (counts.get(item.postcode) || 0) + 1));
-    const postcode = [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0][0];
     const sameDistrict = new Set(cityMatches.map(item => item.district)).size === 1;
     const { city, province } = cityMatches[0];
     const district = sameDistrict ? cityMatches[0].district : '';
+    const batamDistrictCode = (city === 'BATAM' && district) ? BATAM_DISTRICT_DEFAULTS[district] : '';
+    const postcode = batamDistrictCode || [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0][0];
     const selected = { id: `routing-${cityMatches[0].id}`, postcode, village: '', district, city, province,
       label: `${district ? `${district} — ` : ''}${city}, ${province} (${postcode}) — kode pos otomatis` };
     return { ...outcome('matched', [selected]), regionScope: district ? 'DISTRICT_POSTCODE' : 'CITY_POSTCODE', automatic: true, routingDefault: true };
@@ -340,8 +458,9 @@
     if (matches.length && context.cityKnown && context.lowerKnown && districts.size === 1) {
       const counts = new Map();
       matches.forEach(item => counts.set(item.postcode, (counts.get(item.postcode) || 0) + 1));
-      const postcode = [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0][0];
       const { district, city, province } = matches[0];
+      const batamDistrictCode = (city === 'BATAM' && postcodes.size > 1) ? BATAM_DISTRICT_DEFAULTS[district] : '';
+      const postcode = batamDistrictCode || [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0][0];
       const selected = { id: `district-${matches[0].id}`, postcode, village: '', district, city, province,
         label: `${district} — ${city}, ${province} (${postcode})` };
       return { ...outcome('matched', [selected]), regionScope: 'DISTRICT_POSTCODE', automatic: true,
@@ -373,25 +492,15 @@
     const evidence = [];
     for (const index of pool) {
       const record = records[index];
-      const matchedAliases = record.fields.map(field => field.find(alias => padded.includes(` ${alias} `)) || '');
-      if (!matchedAliases.some(Boolean)) continue;
-      evidence.push({ index, matchedAliases });
+      const matchedAliasSets = record.fields.map(field => field.filter(alias => padded.includes(` ${alias} `)));
+      if (!matchedAliasSets.some(list => list.length > 0)) continue;
+      evidence.push({ index, matchedAliasSets });
     }
     // Consider whole phrases across administrative levels. A city named
     // BATU inside the district BATU AJI is not a separate city mention.
-    const namesByField = [0, 1, 2, 3].map(field => [...new Set(evidence.map(item => item.matchedAliases[field]).filter(Boolean))]);
-    const spansByField = namesByField.map((names, field) => names.flatMap(name => {
-      const spans = [];
-      let start = padded.indexOf(` ${name} `);
-      while (start >= 0) {
-        spans.push({ start, end: start + name.length, field });
-        start = padded.indexOf(` ${name} `, start + 1);
-      }
-      return spans;
-    }));
+    const namesByField = [0, 1, 2, 3].map(field => [...new Set(evidence.flatMap(item => item.matchedAliasSets[field]))]);
     const markers = [/\b(?:KEL|KELURAHAN|DESA|DS)\s*$/, /\b(?:KEC|KECAMATAN)\s*$/,
-      /\b(?:KOTA|KAB|KABUPATEN)\s*$/, /\b(?:PROV|PROVINSI)\s*$/];
-    const allSpans = spansByField.flat();
+      /\b(?:KOTA|KOTAMADYA|KODYA|KAB|KABUPATEN)\s*$/, /\b(?:PROV|PROVINSI)\s*$/];
     // Keep the name of a complex/building separate from the administrative
     // suffix. RIAU in PERUM ... RIAU BERTUAH and BANDUNG in GEDUNG BANDUNG
     // INDAH are names, not destination boundaries. Lower-area phrases remain
@@ -404,10 +513,32 @@
       componentEnds.push(start + part.length + 1);
       componentCursor = start + part.length + 1;
     });
+    const spansByField = namesByField.map((names, field) => names.flatMap(name => {
+      const spans = [];
+      let start = padded.indexOf(` ${name} `);
+      while (start >= 0) {
+        spans.push({ start, end: start + name.length, field, name });
+        start = padded.indexOf(` ${name} `, start + 1);
+      }
+      return spans;
+    }));
+    // Prevent "<DISTRICT> KOTA <CITY>" (e.g. "KEC. LUBUK BAJA KOTA BATAM" or
+    // "KEC. SAGULUNG KOTA BATAM") from fabricating a village named "... KOTA"
+    // out of the district name plus the city's "KOTA" prefix.
+    function isCityPrefixCollision(name, position, field) {
+      if (field !== 0 || !/\b(?:KOTA|KAB|KABUPATEN)$/.test(name)) return false;
+      if (markers[0].test(padded.slice(0, position))) return false;
+      const nextPos = position + name.length + 1;
+      const suffixStart = position + name.length - 4;
+      const componentEnd = componentEnds.find(end => end > suffixStart) ?? padded.length;
+      return spansByField[2].some(span => span.start === nextPos && componentEnd >= span.end);
+    }
+    spansByField[0] = spansByField[0].filter(span => !isCityPrefixCollision(span.name, span.start, 0));
+    const allSpans = spansByField.flat();
     const propertySpans = [...padded.matchAll(/\b(?:PERUM(?:AHAN)?|KOMP(?:LEK|LEKS)?|KOMPLEKS|CLUSTER|RESIDENCE|RUKO|GEDUNG|BUILDING|MENARA|TOWER|APARTEMEN)\s+/g)].map(hit => {
       const start = hit.index + hit[0].length;
       const rest = padded.slice(start);
-      const boundary = rest.search(/\b(?:BLOK|BLK|BLOCK|NO|NOMOR|RT|RW|KAV|LANTAI|LT|TAHAP|THP|KEL|KELURAHAN|DESA|DS|KEC|KECAMATAN|KOTA|KAB|KABUPATEN|PROV|PROVINSI)\b/);
+      const boundary = rest.search(/\b(?:BLOK|BLK|BLOCK|NO|NOMOR|RT|RW|KAV|LANTAI|LT|TAHAP|THP|KEL|KELURAHAN|DESA|DS|KEC|KECAMATAN|KOTA|KOTAMADYA|KODYA|KAB|KABUPATEN|PROV|PROVINSI)\b/);
       const componentEnd = componentEnds.find(end => end > start) ?? padded.length;
       return { start: start - 1, end: Math.min(boundary < 0 ? padded.length : start + boundary, componentEnd) };
     });
@@ -416,9 +547,11 @@
         .replace(/\b\d{5}\b/g, '').replace(/\bINDONESIA\b/g, '').trim();
       return !rest || (field === 2 && namesByField[3].includes(rest));
     }
-    function areaPosition(name, field) {
-      if (!name) return -1;
+    function areaPositions(name, field) {
+      if (!name) return { position: -1, explicitPos: -1 };
       let position = padded.lastIndexOf(` ${name} `);
+      let lastValid = -1;
+      let lastExplicit = -1;
       while (position >= 0) {
         const before = padded.slice(0, position);
         const street = /\b(?:JL|JLN|JALAN)(?:\s+(?:JEND|JENDERAL|JENDRAL|H|HJ|KH))?\s*$/.test(before);
@@ -429,6 +562,7 @@
           (span.end - span.start > name.length || field + offset + 1 >= 2) &&
           span.start <= position && span.end >= position + name.length));
         const explicitlyNamed = markers[field].test(before);
+        const cityPrefixCollision = isCityPrefixCollision(name, position, field);
         const propertyName = field >= 2 && !explicitlyNamed && propertySpans.some(span =>
           position >= span.start && position + name.length < span.end) && !administrativeSuffix(name, position, field);
         // Do not splice a new village out of two overlapping name fragments:
@@ -445,27 +579,43 @@
           (!explicitlyNamed || markers[span.field].test(padded.slice(0, span.start))));
         // Test each occurrence separately: a later standalone "Kota Batu"
         // remains valid even if "Batu Aji" appeared earlier in the label.
-        if (!street && !building && !propertyName && !propertyOverlap && !parent && !insideLongerName) return position;
+        if (!street && !building && !cityPrefixCollision && !propertyName && !propertyOverlap && !parent && !insideLongerName) {
+          if (lastValid < 0) lastValid = position;
+          if (explicitlyNamed && lastExplicit < 0) lastExplicit = position;
+          if (lastValid >= 0 && lastExplicit >= 0) break;
+        }
         if (position === 0) break;
         position = padded.lastIndexOf(` ${name} `, position - 1);
       }
-      return -1;
+      return { position: lastValid, explicitPos: lastExplicit };
     }
     let geographic = [];
     for (const item of evidence) {
       const { index } = item;
-      const positions = item.matchedAliases.map(areaPosition);
-      const matchedAliases = item.matchedAliases.map((name, field) => positions[field] >= 0 ? name : '');
+      const positions = [-1, -1, -1, -1];
+      const explicitMatchPositions = [-1, -1, -1, -1];
+      const matchedAliases = ['', '', '', ''];
+      for (let field = 0; field < 4; field++) {
+        for (const alias of item.matchedAliasSets[field]) {
+          const { position, explicitPos } = areaPositions(alias, field);
+          if (position < 0) continue;
+          if (explicitPos > explicitMatchPositions[field]) explicitMatchPositions[field] = explicitPos;
+          if (position > positions[field] || (position === positions[field] && alias.length > matchedAliases[field].length)) {
+            positions[field] = position;
+            matchedAliases[field] = alias;
+          }
+        }
+      }
       const hits = matchedAliases.map(Boolean);
       if (!hits.some(Boolean)) continue;
       // A single name repeated in village/district/city is still one piece of evidence.
       const count = new Set(matchedAliases.filter(Boolean)).size;
       const score = hits.reduce((total, hit, i) => total + (hit ? [4, 3, 2, 1][i] : 0), 0);
-      geographic.push({ index, count, score, matchedAliases, positions });
+      geographic.push({ index, count, score, matchedAliases, positions, explicitMatchPositions });
     }
     const explicitPositions = markers.map((marker, field) => geographic.reduce((last, item) => {
-      const position = item.positions[field];
-      return position >= 0 && marker.test(padded.slice(0, position)) ? Math.max(last, position) : last;
+      const position = item.explicitMatchPositions[field];
+      return position >= 0 ? Math.max(last, position) : last;
     }, -1));
     const lowerCities = [new Map(), new Map()];
     geographic.forEach(item => {
@@ -480,10 +630,7 @@
       const lower = item.matchedAliases.slice(0, 2).filter(Boolean);
       // A complete compound area unique to one city supplies its parent
       // city from the database even when the label omits Batam/etc.
-      return item.matchedAliases.slice(0, 2).some((name, field) => lowerCities[field].get(name)?.size === 1) || new Set(lower).size >= 2 || item.matchedAliases.slice(0, 2).some((name, field) => {
-        if (!name) return false;
-        return markers[field].test(padded.slice(0, item.positions[field]));
-      });
+      return item.matchedAliases.slice(0, 2).some((name, field) => lowerCities[field].get(name)?.size === 1) || new Set(lower).size >= 2 || item.explicitMatchPositions.slice(0, 2).some(pos => pos >= 0);
     }
     // Read the address from its tail: the last city/province establishes the
     // outer boundary before village or district names can compete. A province
@@ -539,7 +686,7 @@
     const destinationGeography = geographic;
     for (const [field, position] of explicitPositions.entries()) {
       if (position < 0) continue;
-      const compatible = geographic.filter(item => item.positions[field] === position);
+      const compatible = geographic.filter(item => item.explicitMatchPositions[field] === position || item.positions[field] === position);
       // An earlier administrative name outside the final city/province is
       // discarded. Still evaluate a compatible printed postcode afterwards.
       if (!compatible.length) continue;
@@ -550,11 +697,12 @@
       const review = candidates => outcome('needs_review', candidates,
         'Wilayah belum pasti. Pilih wilayah yang sesuai atau lengkapi desa/kelurahan, kecamatan, dan kabupaten/kota pada alamat.');
       const conflictingLocalities = explicitPositions.slice(0, 2).some((position, field) => position >= 0 &&
-        destinationGeography.some(item => item.positions[field] === position) && !geographic.some(item => item.positions[field] === position));
+        destinationGeography.some(item => item.explicitMatchPositions[field] === position || item.positions[field] === position) &&
+        !geographic.some(item => item.explicitMatchPositions[field] === position || item.positions[field] === position));
       if (conflictingLocalities) return review([]);
       const named = normalize(recipientName).replace(/^KEPALA /, '');
       const verified = VERIFIED_RECIPIENTS.find(([name, street]) => name.test(named) && street.test(text));
-      const explicitlyVillage = item => markers[0].test(padded.slice(0, item.positions[0]));
+      const explicitlyVillage = item => item.explicitMatchPositions[0] >= 0;
       // An isolated occurrence at the same position as its district/city
       // can name either level. A second occurrence or a marker fixes its role.
       const villages = geographic.filter(item => item.positions[0] >= 0 && (
@@ -638,7 +786,8 @@
       const hinted = new Set(postcodeIndex.get(hint) || []);
       // Intersect postal evidence with the geographic boundary and the known
       // lower area, so a stray number cannot erase a readable district/village.
-      const postalPool = strongLower.length ? strongLower : (tail >= 0 ? (lowerKnown ? best : geographic) : []);
+      const bestStrong = best.filter(hasStrongLower);
+      const postalPool = bestStrong.length ? bestStrong : (strongLower.length ? strongLower : (tail >= 0 ? (lowerKnown ? best : geographic) : []));
       const intersection = postalPool.filter(item => hinted.has(item.index));
       if (intersection.length) best = intersection;
       else if (postalPool.length) {
@@ -725,7 +874,10 @@
     // within a real Indonesian city from the database when all 5 fields are complete.
     const canonicalCity = cityMatches[0].candidate.city;
     const canonicalProvince = cityMatches[0].candidate.province;
-    const fallbackPostcode = postcode ||
+    const batamDistrictFallback = canonicalCity === 'BATAM'
+      ? (BATAM_DISTRICT_DEFAULTS[districtMatches[0]?.candidate?.district || ''] || '29411')
+      : '';
+    const fallbackPostcode = batamDistrictFallback || postcode ||
       districtMatches[0]?.candidate?.postcode ||
       cityDefault(cityMatches.map(item => item.candidate))?.postcode || '';
     if (!/^\d{5}$/.test(fallbackPostcode)) return null;
