@@ -10,11 +10,11 @@ Katalog OCR v26.78 memakai **35 model vision** yang menerima gambar (`image`) da
 | 2 | `glm-5.3-flash:eco` | $0.03 | $0.003 | $0.10 |
 | 3 | `deepseek-v4.1-flash:eco` | $0.03 | $0.003 | $0.12 |
 | 4 | `minimax-m3.1-flash:eco` | $0.03 | $0.003 | $0.12 |
-| 5 | `gpt-6-luna` | $0.035 | $0.0035 | $0.10 |
+| 5 | `gpt-6-luna` *(Fallback otomatis)* | $0.035 | $0.0035 | $0.10 |
 | 6 | `qwen3.8-27b` | $0.05 | $0.0125 | $1.57 |
-| 7 | `gpt-6-luna-fast` | $0.053 | $0.0053 | $0.15 |
+| 7 | `gpt-6-luna-fast` *(Default OCR)* | $0.053 | $0.0053 | $0.15 |
 | 8 | `kimi-k3.2-flash:eco` | $0.06 | $0.006 | $0.24 |
-| 9 | `deepseek-v4.1-flash` *(Default OCR)* | $0.065 | $0.005 | $0.35 |
+| 9 | `deepseek-v4.1-flash` | $0.065 | $0.005 | $0.35 |
 | 10 | `deepseek-v4.1-flash-1214` | $0.065 | $0.005 | $0.35 |
 | 11 | `qwen4-35b-abliterated` | $0.07 | $0.011 | $0.23 |
 | 12 | `hy4-flash` | $0.07 | $0.004 | $0.28 |
@@ -25,7 +25,7 @@ Katalog OCR v26.78 memakai **35 model vision** yang menerima gambar (`image`) da
 | 17 | `minimax-m4:eco` | $0.13 | $0.013 | $0.50 |
 | 18 | `deepseek-v4-pro:eco` | $0.16 | $0.016 | $0.48 |
 | 19 | `glm-5.3-flash-abliterated` | $0.17 | $0.036 | $0.68 |
-| 20 | `deepseek-v4.1-flash:fenrir` *(Fallback otomatis)* | $0.17 | $0.004 | $0.70 |
+| 20 | `deepseek-v4.1-flash:fenrir` | $0.17 | $0.004 | $0.70 |
 | 21 | `gpt-6.1-terra-fast` | $0.18 | $0.018 | $0.54 |
 | 22 | `glm-5.3:eco` | $0.21 | $0.021 | $0.66 |
 | 23 | `glm-5.4:eco` | $0.21 | $0.021 | $0.66 |
@@ -49,4 +49,4 @@ Model yang tidak dipakai untuk OCR (7 model):
 
 Alias lama yang sudah tidak ada di katalog CosmosIn dihapus (`minimax-m4`, `minimax-m3.1-flash`, `minimax-m3`, `kimi-k2.5`, `kimi-k2.6`, `kimi-k2.7-code`, `kimi-k3`, `kimi-k3-mod`, `kimi-k3.1-pro`, `mimo-v2.6-pro`, `mimo-v2.6-pro-mod`, `step-5-preview`, `glm-5.3-flash-mod`, `glm-5v-turbo`, `glm-5.3-flashx`, `glm-5.3-flashx-mod`, `deepseek-v4.1-flash-mod`, `deepseek-v4.1-flash-uncensored`, `qwen-3.8-max`, `qwen-3.8-max-0902`, `gpt-5.6-luna`, `gpt-5.6-terra`, `gpt-5.6-sol`, `gpt-6-sol`, `gpt-6.1-sol`, `gpt-6-astra`).
 
-Default OCR tetap `deepseek-v4.1-flash` dengan fallback otomatis `deepseek-v4.1-flash:fenrir`. Seluruh 35 model vision dapat dipilih manual di **Pengaturan AI** (`/app`, `/beta`, `/mitigasi`) dan diuji satu per satu menggunakan **Tes layanan AI** maupun pemrosesan PDF.
+Mulai v26.79, default OCR memakai `gpt-6-luna-fast` dengan fallback otomatis `gpt-6-luna`. Seluruh 35 model vision tetap dapat dipilih manual di **Pengaturan AI** (`/app`, `/beta`, `/mitigasi`) dan diuji satu per satu menggunakan **Tes layanan AI** maupun pemrosesan PDF.

@@ -6,8 +6,8 @@ const snapshot = JSON.parse(fs.readFileSync('docs/cosmosin-models-20261223.json'
 const visionModels = snapshot.models
   .filter(model => model.vision && model.pricing?.unit === 'million_tokens')
   .sort((a, b) => (a.pricing.input - b.pricing.input) || ((a.pricing.output ?? 0) - (b.pricing.output ?? 0)) || a.id.localeCompare(b.id));
-const defaultModel = 'deepseek-v4.1-flash';
-const fallbackModel = 'deepseek-v4.1-flash:fenrir';
+const defaultModel = 'gpt-6-luna-fast';
+const fallbackModel = 'gpt-6-luna';
 const catalog = visionModels.map(model => model.id);
 const removed = [...new Set([
   ...snapshot.models.filter(model => !catalog.includes(model.id)).map(model => model.id),
@@ -99,7 +99,7 @@ require('node:test')('OCR catalog, compatible requests and image-only probe', { 
         assert.equal(Number(option.dataset.outputUsdPerMillion), modelMeta.pricing.output, `${page}: ${modelMeta.id} output USD`);
         if (index) assert.ok(Number(option.dataset.inputUsdPerMillion) >= Number(options[index - 1].dataset.inputUsdPerMillion), `${page}: ascending USD input price`);
       }
-      assert.match(d.querySelector('script[src*="ai-pdf-beta-r2.js"]').src, /\?v=20261223-cosmosin-models-1$/);
+      assert.match(d.querySelector('script[src*="ai-pdf-beta-r2.js"]').src, /\?v=20261223-gpt6-luna-fast-1$/);
       assert.equal(ai.getConfig().model, defaultModel);
       assert.equal(ai.getConfig().concurrency, page === 'review.html' ? 7 : 5);
       for (const model of catalog) {
@@ -126,7 +126,7 @@ require('node:test')('OCR catalog, compatible requests and image-only probe', { 
       }
       for (const model of removed) {
         d.getElementById('aiModel').value = model;
-        assert.equal(ai.getConfig().model, defaultModel, 'Stale or non-OCR models return to DeepSeek V4.1 Flash');
+        assert.equal(ai.getConfig().model, defaultModel, 'Stale or non-OCR models return to GPT-6 Luna Fast');
       }
       const probe = ai.createOcrProbe();
       assert.match(probe.code, /^[A-HJ-NP-Z2-9]{6}$/);
@@ -160,11 +160,14 @@ require('node:test')('OCR catalog, compatible requests and image-only probe', { 
       reply = 'correct';
       await w.MileAI.testConnection();
       assert.match(d.getElementById('aiConfigFeedback').textContent, /Gambar berhasil dibaca/);
+      assert.equal(request.max_completion_tokens, 4096);
+      assert.equal(request.reasoning_effort, 'low');
+      assert.equal('max_tokens' in request, false);
       d.getElementById('aiModel').value = 'subq-savant-1.4';
       await w.MileAI.testConnection();
       assert.match(d.getElementById('aiConfigFeedback').textContent, /Gambar berhasil dibaca/);
       assert.equal(request.max_tokens, 2048);
-      d.getElementById('aiModel').value = 'gpt-6.2-sol';
+      d.getElementById('aiModel').value = fallbackModel;
       await w.MileAI.testConnection();
       assert.match(d.getElementById('aiConfigFeedback').textContent, /Gambar berhasil dibaca/);
       assert.equal(request.max_completion_tokens, 4096);
@@ -172,5 +175,5 @@ require('node:test')('OCR catalog, compatible requests and image-only probe', { 
       assert.equal('max_tokens' in request, false);
     } finally { w.close(); }
   }
-  console.log('PASS OCR catalog: 35 CosmosIn vision models, USD sorted prices, DeepSeek default, stale/non-OCR models rejected, compatible requests and image-only probe');
+  console.log('PASS OCR catalog: 35 CosmosIn vision models, USD sorted prices, GPT-6 Luna Fast default -> GPT-6 Luna fallback, stale/non-OCR models rejected, compatible requests and image-only probe');
 });

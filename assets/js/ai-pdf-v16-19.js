@@ -47,9 +47,11 @@
     'kimi-k3.1-pro-abliterated'
   ]);
   const DEEPSEEK_MODEL = 'deepseek-v4.1-flash';
-  const DEFAULT_MODEL = DEEPSEEK_MODEL;
+  const GPT_LUNA_FAST_MODEL = 'gpt-6-luna-fast';
+  const GPT_LUNA_MODEL = 'gpt-6-luna';
+  const DEFAULT_MODEL = GPT_LUNA_FAST_MODEL;
   const GEMINI_38_MODEL = 'gemini-3.8-flash';
-  const PRIMARY_FALLBACK_MODEL = 'deepseek-v4.1-flash:fenrir';
+  const PRIMARY_FALLBACK_MODEL = GPT_LUNA_MODEL;
   const OCR_FALLBACK_CHAIN = Object.freeze([DEFAULT_MODEL, PRIMARY_FALLBACK_MODEL]);
   const activeControllers = new Set();
   let cancelled = false;

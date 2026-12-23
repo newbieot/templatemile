@@ -193,7 +193,7 @@ Format Wajib:
         mappedRows = await attemptExtraction();
       } catch (err) {
         const currentModel = getSelectedModel();
-        const fallbackModel = 'deepseek-v4.1-flash';
+        const fallbackModel = 'gpt-6-luna';
         
         if (currentModel !== fallbackModel) {
           console.warn(`Model ${currentModel} gagal, mencoba fallback ke ${fallbackModel}...`, err);

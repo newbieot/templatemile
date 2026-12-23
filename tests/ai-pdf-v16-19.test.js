@@ -67,12 +67,12 @@ const ai = sandbox.MileAI._test;
 sandbox.navigator.onLine = false;
 assert.equal(ai.resolveNetworkProfile('normal').key, 'normal');
 assert.doesNotMatch(aiRuntimeSource, /while \(navigator\.onLine === false\)/);
-assert.match(aiRuntimeSource, /const DEFAULT_MODEL = DEEPSEEK_MODEL/);
-assert.match(aiRuntimeSource, /const PRIMARY_FALLBACK_MODEL = 'deepseek-v4\.1-flash:fenrir'/);
+assert.match(aiRuntimeSource, /const DEFAULT_MODEL = GPT_LUNA_FAST_MODEL/);
+assert.match(aiRuntimeSource, /const PRIMARY_FALLBACK_MODEL = GPT_LUNA_MODEL/);
 assert.match(aiRuntimeSource, /Object\.freeze\(\[DEFAULT_MODEL, PRIMARY_FALLBACK_MODEL\]\)/);
 assert.doesNotMatch(aiRuntimeSource, /AUTO_FALLBACK_MODEL = 'qwen/);
-assert.match(appHtmlSource, /<option value="deepseek-v4\.1-flash:fenrir"[^>]*>DeepSeek V4\.1 Flash Fenrir · \$0\.17\/\$0\.70 · Fallback otomatis<\/option>/);
-assert.match(appHtmlSource, /<option value="deepseek-v4\.1-flash" data-input-usd-per-million="0\.065" data-cached-input-usd-per-million="0\.005" data-output-usd-per-million="0\.35" selected>DeepSeek V4\.1 Flash · \$0\.065\/\$0\.35 · Default OCR<\/option>/);
+assert.match(appHtmlSource, /<option value="gpt-6-luna"[^>]*>GPT-6 Luna · \$0\.035\/\$0\.10 · Fallback otomatis<\/option>/);
+assert.match(appHtmlSource, /<option value="gpt-6-luna-fast" data-input-usd-per-million="0\.053" data-cached-input-usd-per-million="0\.0053" data-output-usd-per-million="0\.15" selected>GPT-6 Luna Fast · \$0\.053\/\$0\.15 · Default OCR<\/option>/);
 assert.doesNotMatch(appHtmlSource, /value="gemini-3\.[1567]/);
 sandbox.navigator.onLine = true;
 
@@ -222,12 +222,13 @@ const gemini38RepairBody = ai.buildJsonRepairBody(
 assert.equal('temperature' in gemini38RepairBody, false);
 assert.equal('top_p' in gemini38RepairBody, false);
 
-assert.equal(ai.isAutoFallbackEligible({ model: 'deepseek-v4.1-flash' }, { status: 429 }), true);
-assert.equal(ai.isAutoFallbackEligible({ model: 'deepseek-v4.1-flash' }, { status: 503 }), true);
-assert.equal(ai.isAutoFallbackEligible({ model: 'deepseek-v4.1-flash' }, { status: 404 }), true);
-assert.equal(ai.isAutoFallbackEligible({ model: 'deepseek-v4.1-flash' }, { status: 401 }), false);
+assert.equal(ai.isAutoFallbackEligible({ model: 'gpt-6-luna-fast' }, { status: 429 }), true);
+assert.equal(ai.isAutoFallbackEligible({ model: 'gpt-6-luna-fast' }, { status: 503 }), true);
+assert.equal(ai.isAutoFallbackEligible({ model: 'gpt-6-luna-fast' }, { status: 404 }), true);
+assert.equal(ai.isAutoFallbackEligible({ model: 'gpt-6-luna-fast' }, { status: 401 }), false);
 assert.equal(ai.isAutoFallbackEligible({ model: 'kimi-k3.2-flash:eco' }, { status: 503 }), false);
-assert.equal(ai.isAutoFallbackEligible({ model: 'deepseek-v4.1-flash:fenrir' }, { status: 503 }), false);
+assert.equal(ai.isAutoFallbackEligible({ model: 'gpt-6-luna' }, { status: 503 }), false);
+assert.equal(ai.isAutoFallbackEligible({ model: 'deepseek-v4.1-flash' }, { status: 503 }), false);
 assert.equal(ai.isAutoFallbackEligible({ model: 'gemini-3.8-flash' }, { status: 503 }), false);
 assert.equal(ai.isAutoFallbackEligible({ model: 'glm-5.3-flash:eco' }, { status: 503 }), false);
 assert.equal(ai.isAutoFallbackEligible({ model: 'qwen-3.7-flash' }, { status: 503 }), false);
@@ -255,8 +256,11 @@ async function runFallbackAssertions() {
       const request = JSON.parse(rawBody);
       requestedModels.push(request.body.model);
       assert.equal(request.body.response_format?.type, 'json_object');
-      assert.equal(request.body.temperature, 0);
-      assert.equal(request.body.top_p, 0.1);
+      assert.equal(request.body.reasoning_effort, 'low');
+      assert.ok(request.body.max_completion_tokens >= 4096);
+      assert.equal('temperature' in request.body, false);
+      assert.equal('top_p' in request.body, false);
+      assert.equal('max_tokens' in request.body, false);
       const response = responses.shift();
       setTimeout(() => {
         this.upload.onloadstart?.();
@@ -271,27 +275,27 @@ async function runFallbackAssertions() {
     }
   };
 
-  const config = { model: 'deepseek-v4.1-flash', protocol: 'openai' };
+  const config = { model: 'gpt-6-luna-fast', protocol: 'openai' };
   const body = ai.buildApiBody(config, 'uji fallback utama', [], 1200);
   let fallbackEvents = 0;
   const firstPayload = await ai.callProxyWithRetry(config, body, 'kelompok pertama', {
     onFallback() { fallbackEvents++; }
   });
-  assert.equal(firstPayload._mileEffectiveModel, 'deepseek-v4.1-flash:fenrir');
-  assert.deepEqual(Array.from(firstPayload._mileFallbackChain), ['deepseek-v4.1-flash', 'deepseek-v4.1-flash:fenrir']);
+  assert.equal(firstPayload._mileEffectiveModel, 'gpt-6-luna');
+  assert.deepEqual(Array.from(firstPayload._mileFallbackChain), ['gpt-6-luna-fast', 'gpt-6-luna']);
   assert.equal(fallbackEvents, 1);
 
   const secondPayload = await ai.callProxyWithRetry(config, body, 'kelompok kedua');
-  assert.equal(secondPayload._mileEffectiveModel, 'deepseek-v4.1-flash:fenrir');
+  assert.equal(secondPayload._mileEffectiveModel, 'gpt-6-luna');
   assert.deepEqual(requestedModels, [
-    'deepseek-v4.1-flash', 'deepseek-v4.1-flash:fenrir', 'deepseek-v4.1-flash:fenrir'
+    'gpt-6-luna-fast', 'gpt-6-luna', 'gpt-6-luna'
   ]);
 
   for (const address of ['BELAKANG PADANG KOTA BATAM 29491', 'BELAKANGPADANG BATAM', '29492']) {
     assert.equal(ai.classifyOutsideBatam(address, false).outside, true, address);
   }
   assert.equal(ai.classifyOutsideBatam('SEMBULANG GALANG BATAM 29481', true).outside, false);
-  console.log('PASS ai-pdf-v16-19: extraction, manual vision compatibility, DeepSeek → DeepSeek Fenrir fallback');
+  console.log('PASS ai-pdf-v16-19: extraction, manual vision compatibility, GPT-6 Luna Fast → GPT-6 Luna fallback');
 }
 
 runFallbackAssertions().catch(error => {

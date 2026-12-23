@@ -1,5 +1,11 @@
 # Changelog
 
+## v26.79 — Default GPT-6 Luna Fast dengan fallback otomatis GPT-6 Luna
+
+- Menjadikan `gpt-6-luna-fast` (GPT-6 Luna Fast, USD $0.053/$0.15 per 1 juta token) sebagai default AI untuk seluruh alur OCR web (`/app`, `/beta`, `/mitigasi`), Mile Camera (`/camera`, `/review`, dan metadata handoff Android), serta verifikasi wilayah luar kota CN23, dengan `gpt-6-luna` (GPT-6 Luna, USD $0.035/$0.10) sebagai fallback otomatis ketika permintaan mengalami error.
+- Menyesuaikan payload verifikasi wilayah CN23 (`buildNationalRegionVerificationBody`) agar kompatibel penuh dengan parameter OpenAI/GPT (`max_completion_tokens`, `reasoning_effort: low`, `response_format: json_object`, tanpa `temperature`/`max_tokens`).
+- Memperbarui versi gateway (`20261223-26.79-gpt6-luna-fast-default`) dan cache-busting aset (`20261223-gpt6-luna-fast-1`) agar seluruh browser langsung memakai default baru.
+
 ## v26.78 — Sinkronisasi katalog 35 model vision CosmosIn (23 Desember 2026)
 
 - Memperbarui allowlist gateway `_worker.js`, kedua runtime AI (`ai-pdf-beta-r2.js` dan `ai-pdf-v16-19.js`), pemformatan label Log Kamera (`camera-sync.js`), serta pilihan `#aiModel` pada `/app`, `/beta`, `/mitigasi`, dan `/review` ke seluruh **35 model vision aktif** dari katalog CosmosIn 23 Desember 2026 (diurutkan menaik dari tarif input USD per 1 juta token mulai dari `subq-savant-1.4` gratis hingga `kimi-k3.1-pro-abliterated`), lengkap dengan `deepseek-v4.1-flash-1214`, `deepseek-v4.1-flash:eco`, `deepseek-v4.1-flash:netra`, `deepseek-v4.1-flash-abliterated-fast`, `deepseek-v4-pro:eco`, `gemini-4-hydrogen`, `gemini-helium`, seri `gpt-6*` & `*-fast`, seri `glm-5.3*`/`glm-5.4:eco`, `hy4-flash`, seri `kimi-k3*`, seri `minimax-m3/m3.1/m4:eco`, serta `qwen3.8-27b` & `qwen4-35b-abliterated`.

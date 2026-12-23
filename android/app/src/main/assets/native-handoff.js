@@ -42,7 +42,7 @@
       images,
       inputFormat: 'direct-image',
       deviceName: manifest.deviceName,
-      aiModel: 'deepseek-v4.1-flash',
+      aiModel: 'gpt-6-luna-fast',
       captureDurationSeconds: Math.max(0, (Date.now() - Date.parse(manifest.startedAt)) / 1000)
     });
     sessionStorage.setItem('mile_camera_active', '1');

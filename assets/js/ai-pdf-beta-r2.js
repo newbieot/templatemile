@@ -64,15 +64,17 @@
   const GEMINI_38_MODEL = 'gemini-3.8-flash';
   const MINIMAX_MODEL = 'minimax-m4:eco';
   const DEEPSEEK_MODEL = 'deepseek-v4.1-flash';
-  const DEFAULT_MODEL = DEEPSEEK_MODEL;
-  const CAMERA_DEFAULT_MODEL = DEEPSEEK_MODEL;
+  const GPT_LUNA_FAST_MODEL = 'gpt-6-luna-fast';
+  const GPT_LUNA_MODEL = 'gpt-6-luna';
+  const DEFAULT_MODEL = GPT_LUNA_FAST_MODEL;
+  const CAMERA_DEFAULT_MODEL = GPT_LUNA_FAST_MODEL;
   const CAMERA_BATCH_SIZE = 7;
   const CAMERA_AI_CONCURRENCY = 7;
   const CAMERA_DIRECT_IMAGE_MAX_BYTES = 4 * 1024 * 1024;
   // New captures are JPEG <= 120 KB. Older large captures are resized only
   // when needed so a seven-image batch still fits the gateway's JSON limit.
   const CAMERA_DIRECT_BATCH_RAW_BYTES = 20 * 1024 * 1024;
-  const PRIMARY_FALLBACK_MODEL = 'deepseek-v4.1-flash:fenrir';
+  const PRIMARY_FALLBACK_MODEL = GPT_LUNA_MODEL;
   const CAMERA_FALLBACK_CHAIN = Object.freeze([DEFAULT_MODEL, PRIMARY_FALLBACK_MODEL]);
   const OCR_FALLBACK_CHAIN = CAMERA_FALLBACK_CHAIN;
   const activeControllers = new Set();
@@ -539,13 +541,15 @@
   }
 
   function shortModelLabel(model) {
+    if (model === GPT_LUNA_FAST_MODEL) return 'GPT-6 Luna Fast';
+    if (model === GPT_LUNA_MODEL) return 'GPT-6 Luna';
     if (model === MINIMAX_MODEL) return 'MiniMax M4 Eco';
     if (model === GEMINI_38_MODEL) return 'Gemini 3.8';
     if (model === 'gemini-4-hydrogen') return 'Gemini 4 Hydrogen';
     if (model === 'gemini-helium') return 'Gemini Helium';
     if (model === DEEPSEEK_MODEL) return 'DeepSeek V4.1 Flash';
     if (model === 'deepseek-v4.1-flash-1214') return 'DeepSeek V4.1 Flash 1214';
-    if (model === PRIMARY_FALLBACK_MODEL) return 'DeepSeek V4.1 Flash Fenrir';
+    if (model === 'deepseek-v4.1-flash:fenrir') return 'DeepSeek V4.1 Flash Fenrir';
     if (model === 'deepseek-v4.1-flash:eco') return 'DeepSeek V4.1 Flash Eco';
     if (model === 'deepseek-v4.1-flash:netra') return 'DeepSeek V4.1 Flash Netra';
     if (model === 'deepseek-v4.1-flash-abliterated') return 'DeepSeek V4.1 Flash Abliterated';
@@ -3289,8 +3293,8 @@ ${clipped}`
       const partial = failedPages.size > 0 || auditFailedPages.size > 0;
       mergedRows.sort((a, b) => Number(a.sourcePage || 0) - Number(b.sourcePage || 0));
       if (isNationalDestinationMode(config.destinationMode) && !cancelled && window.MilePostalNational?.isLoaded?.()) {
-        setProgress(95, 'Verifikasi wilayah luar kota', 'Memverifikasi kelurahan, kecamatan, kabupaten/kota, dan kode pos luar Batam dengan DeepSeek AI…', formatUsage(totalUsage));
-        setTransferProgress(95, 'Verifikasi wilayah luar kota dengan DeepSeek AI…', { waiting: true });
+        setProgress(95, 'Verifikasi wilayah luar kota', 'Memverifikasi kelurahan, kecamatan, kabupaten/kota, dan kode pos luar Batam dengan AI…', formatUsage(totalUsage));
+        setTransferProgress(95, 'Verifikasi wilayah luar kota dengan AI…', { waiting: true });
         try {
           await verifyNationalRegionsWithAI(mergedRows, { destinationMode: config.destinationMode, verifyAllOutside: true });
         } catch (_) {}
@@ -3456,13 +3460,26 @@ ${clipped}`
       '6. Utamakan nilai resmi dari db_candidates bila cocok. Jika db_current sudah tepat dan lengkap, pertahankan.',
       '7. Balas HANYA JSON valid tanpa markdown: {"regions":[{"idx":0,"village":"...","district":"...","city":"...","province":"...","postcode":"28711"}]}.'
     ].join('\n');
+    const maxTokens = Math.min(4096, Math.max(800, items.length * 140));
+    if (String(model || '').startsWith('gpt-')) {
+      return {
+        model,
+        messages: [
+          { role: 'system', content: systemPrompt },
+          { role: 'user', content: JSON.stringify({ items }) }
+        ],
+        max_completion_tokens: Math.max(4096, maxTokens + 2048),
+        reasoning_effort: 'low',
+        response_format: { type: 'json_object' }
+      };
+    }
     return {
       model,
       messages: [
         { role: 'system', content: systemPrompt },
         { role: 'user', content: JSON.stringify({ items }) }
       ],
-      max_tokens: Math.min(4096, Math.max(800, items.length * 140)),
+      max_tokens: maxTokens,
       temperature: 0.1
     };
   }
@@ -3486,7 +3503,7 @@ ${clipped}`
   async function callNationalRegionProxy(items) {
     const fetchFn = typeof window.fetch === 'function' ? window.fetch.bind(window) : (typeof fetch === 'function' ? fetch : null);
     if (!fetchFn) return null;
-    const models = [DEEPSEEK_MODEL, PRIMARY_FALLBACK_MODEL];
+    const models = [DEFAULT_MODEL, PRIMARY_FALLBACK_MODEL];
     for (const model of models) {
       if (cancelled) return null;
       const controller = typeof AbortController === 'function' ? new AbortController() : null;

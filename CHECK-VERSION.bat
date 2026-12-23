@@ -3,36 +3,36 @@ setlocal
 cd /d "%~dp0"
 set "FAIL=0"
 
-echo Memeriksa mile.posnew.com Secure Gateway v26.78...
+echo Memeriksa mile.posnew.com Secure Gateway v26.79...
 echo.
 
-findstr /c:"20261223-26.78-cosmosin-models-sync" "_worker.js" >nul && echo [OK] Gateway v26.78 aktif || (echo [GAGAL] Worker bukan versi terbaru & set "FAIL=1")
+findstr /c:"20261223-26.79-gpt6-luna-fast-default" "_worker.js" >nul && echo [OK] Gateway v26.79 aktif || (echo [GAGAL] Worker bukan versi terbaru & set "FAIL=1")
 findstr /c:"https://api.cosmosin.io/v1/chat/completions" "_worker.js" >nul && echo [OK] Endpoint CosmosIn aktif || (echo [GAGAL] Endpoint CosmosIn belum diperbarui & set "FAIL=1")
 findstr /c:"const CAMERA_BATCH_SIZE = 7" "assets\js\ai-pdf-beta-r2.js" >nul && echo [OK] Kamera mengirim 7 gambar per permintaan || (echo [GAGAL] Ukuran request kamera tidak sesuai & set "FAIL=1")
 findstr /c:"const CAMERA_AI_CONCURRENCY = 7" "assets\js\ai-pdf-beta-r2.js" >nul && echo [OK] Kamera memakai maksimal 7 request paralel || (echo [GAGAL] Concurrency kamera tidak sesuai & set "FAIL=1")
 findstr /c:"const AUDIT_AI_CONCURRENCY = 2" "assets\js\ai-pdf-beta-r2.js" >nul && echo [OK] Audit memakai maksimal 2 request paralel || (echo [GAGAL] Concurrency audit tidak sesuai & set "FAIL=1")
-findstr /c:"const CAMERA_DEFAULT_MODEL = DEEPSEEK_MODEL" "assets\js\ai-pdf-beta-r2.js" >nul && echo [OK] DeepSeek V4.1 Flash menjadi default kamera || (echo [GAGAL] Default DeepSeek tidak ditemukan & set "FAIL=1")
+findstr /c:"const CAMERA_DEFAULT_MODEL = GPT_LUNA_FAST_MODEL" "assets\js\ai-pdf-beta-r2.js" >nul && echo [OK] GPT-6 Luna Fast menjadi default kamera || (echo [GAGAL] Default GPT-6 Luna Fast tidak ditemukan & set "FAIL=1")
 findstr /c:"CAMERA_FALLBACK_CHAIN = Object.freeze([DEFAULT_MODEL, PRIMARY_FALLBACK_MODEL])" "assets\js\ai-pdf-beta-r2.js" >nul && echo [OK] Rantai fallback kamera aktif || (echo [GAGAL] Rantai fallback kamera tidak sesuai & set "FAIL=1")
 findstr /c:"v16.42 Secure Gateway" "index.html" >nul && echo [OK] Login v16.42 || (echo [GAGAL] Versi login tidak sesuai & set "FAIL=1")
-findstr /c:"v26.78" "app.html" >nul && echo [OK] Workspace v26.78 || (echo [GAGAL] Versi workspace tidak sesuai & set "FAIL=1")
-findstr /r /c:"DeepSeek V4.1 Flash .* Default" "app.html" >nul && echo [OK] DeepSeek V4.1 Flash menjadi default || (echo [GAGAL] Default DeepSeek V4.1 Flash tidak ditemukan & set "FAIL=1")
+findstr /c:"v26.79" "app.html" >nul && echo [OK] Workspace v26.79 || (echo [GAGAL] Versi workspace tidak sesuai & set "FAIL=1")
+findstr /r /c:"GPT-6 Luna Fast .* Default" "app.html" >nul && echo [OK] GPT-6 Luna Fast menjadi default || (echo [GAGAL] Default GPT-6 Luna Fast tidak ditemukan & set "FAIL=1")
 findstr /c:"gemini-3.8-flash" "assets\js\ai-pdf-beta-r2.js" >nul && echo [OK] Gemini 3.8 diizinkan browser || (echo [GAGAL] Allowlist Gemini 3.8 browser tidak ditemukan & set "FAIL=1")
 findstr /c:"gemini-3.8-flash" "_worker.js" >nul && echo [OK] Gemini 3.8 diizinkan gateway || (echo [GAGAL] Allowlist Gemini 3.8 gateway tidak ditemukan & set "FAIL=1")
-findstr /c:"deepseek-v4.1-flash" "assets\js\ai-pdf-beta-r2.js" >nul && echo [OK] DeepSeek V4.1 Flash diizinkan browser || (echo [GAGAL] DeepSeek V4.1 Flash browser tidak ditemukan & set "FAIL=1")
-findstr /c:"deepseek-v4.1-flash" "_worker.js" >nul && echo [OK] DeepSeek V4.1 Flash diizinkan gateway || (echo [GAGAL] DeepSeek V4.1 Flash gateway tidak ditemukan & set "FAIL=1")
-findstr /c:"PRIMARY_FALLBACK_MODEL = 'deepseek-v4.1-flash:fenrir'" "assets\js\ai-pdf-beta-r2.js" >nul && echo [OK] DeepSeek V4.1 Flash Fenrir menjadi fallback || (echo [GAGAL] Model fallback tidak ditemukan & set "FAIL=1")
-findstr /c:"OCR_FALLBACK_CHAIN = CAMERA_FALLBACK_CHAIN" "assets\js\ai-pdf-beta-r2.js" >nul && echo [OK] Rantai fallback PDF aktif || (echo [GAGAL] Rantai fallback DeepSeek tidak ditemukan & set "FAIL=1")
+findstr /c:"gpt-6-luna-fast" "assets\js\ai-pdf-beta-r2.js" >nul && echo [OK] GPT-6 Luna Fast diizinkan browser || (echo [GAGAL] GPT-6 Luna Fast browser tidak ditemukan & set "FAIL=1")
+findstr /c:"gpt-6-luna-fast" "_worker.js" >nul && echo [OK] GPT-6 Luna Fast diizinkan gateway || (echo [GAGAL] GPT-6 Luna Fast gateway tidak ditemukan & set "FAIL=1")
+findstr /c:"PRIMARY_FALLBACK_MODEL = GPT_LUNA_MODEL" "assets\js\ai-pdf-beta-r2.js" >nul && echo [OK] GPT-6 Luna menjadi fallback || (echo [GAGAL] Model fallback tidak ditemukan & set "FAIL=1")
+findstr /c:"OCR_FALLBACK_CHAIN = CAMERA_FALLBACK_CHAIN" "assets\js\ai-pdf-beta-r2.js" >nul && echo [OK] Rantai fallback PDF aktif || (echo [GAGAL] Rantai fallback PDF tidak ditemukan & set "FAIL=1")
 findstr /c:"delete adapted.temperature" "assets\js\ai-pdf-beta-r2.js" >nul && echo [OK] Payload Gemini bebas parameter sampling lama || (echo [GAGAL] Kompatibilitas payload Gemini tidak ditemukan & set "FAIL=1")
 findstr /c:"const GEMINI_REASONING_EFFORT = 'medium'" "assets\js\ai-pdf-beta-r2.js" >nul && echo [OK] Reasoning effort Gemini medium || (echo [GAGAL] Reasoning effort Gemini medium tidak ditemukan & set "FAIL=1")
 findstr /c:"type: 'json_schema'" "assets\js\ai-pdf-beta-r2.js" >nul && echo [OK] JSON schema Gemini aktif || (echo [GAGAL] JSON schema Gemini tidak ditemukan & set "FAIL=1")
 findstr /c:"onStructuredFallback" "assets\js\ai-pdf-beta-r2.js" >nul && echo [OK] Fallback kompatibilitas schema aktif || (echo [GAGAL] Fallback schema tidak ditemukan & set "FAIL=1")
 findstr /c:"SubQ Savant 1.4" "app.html" >nul && echo [OK] Model vision termurah tersedia || (echo [GAGAL] Model vision termurah tidak ditemukan & set "FAIL=1")
 
-findstr /c:"value=\"15\" selected" "app.html" >nul && echo [OK] Default DeepSeek 15 halaman || (echo [GAGAL] Default DeepSeek 15 halaman tidak ditemukan & set "FAIL=1")
-findstr /c:"value=\"5\" selected" "app.html" >nul && echo [OK] Default DeepSeek 5 jalur || (echo [GAGAL] Default DeepSeek 5 jalur tidak ditemukan & set "FAIL=1")
+findstr /c:"value=\"15\" selected" "app.html" >nul && echo [OK] Default GPT-6 Luna Fast 15 halaman || (echo [GAGAL] Default 15 halaman tidak ditemukan & set "FAIL=1")
+findstr /c:"value=\"5\" selected" "app.html" >nul && echo [OK] Default GPT-6 Luna Fast 5 jalur || (echo [GAGAL] Default 5 jalur tidak ditemukan & set "FAIL=1")
 findstr /c:"const GEMINI_MAX_PAGES_PER_REQUEST = 15" "assets\js\ai-pdf-beta-r2.js" >nul && echo [OK] Batas Gemini 15 halaman || (echo [GAGAL] Batas Gemini 15 halaman tidak ditemukan & set "FAIL=1")
 findstr /c:"const GEMINI_MAX_AI_CONCURRENCY = 3" "assets\js\ai-pdf-beta-r2.js" >nul && echo [OK] Batas Gemini 3 jalur || (echo [GAGAL] Batas Gemini 3 jalur tidak ditemukan & set "FAIL=1")
-findstr /c:"pagesPerRequest: 15, concurrency: 5" "assets\js\ai-pdf-beta-r2.js" >nul && echo [OK] Preset DeepSeek tetap 15 halaman x 5 jalur || (echo [GAGAL] Preset DeepSeek tidak sesuai & set "FAIL=1")
+findstr /c:"pagesPerRequest: 15, concurrency: 5" "assets\js\ai-pdf-beta-r2.js" >nul && echo [OK] Preset Turbo tetap 15 halaman x 5 jalur || (echo [GAGAL] Preset Turbo tidak sesuai & set "FAIL=1")
 findstr /c:"DEFAULT_NETWORK_MODE = 'normal'" "assets\js\ai-pdf-beta-r2.js" >nul && echo [OK] Profil normal menjadi default || (echo [GAGAL] Default profil normal tidak ditemukan & set "FAIL=1")
 findstr /c:"mile-ai-config-beta-r2-v10" "assets\js\ai-pdf-beta-r2.js" >nul && echo [OK] Storage key konfigurasi baru aktif || (echo [GAGAL] Storage key konfigurasi baru tidak ditemukan & set "FAIL=1")
 findstr /c:"aiNetworkMode" "app.html" >nul && echo [OK] Pilihan profil koneksi tersedia || (echo [GAGAL] Profil koneksi tidak ditemukan & set "FAIL=1")

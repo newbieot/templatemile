@@ -10,7 +10,7 @@ const cameraRuntime = fs.readFileSync(path.join(root, 'assets/js/camera.js'), 'u
 const reviewHtml = fs.readFileSync(path.join(root, 'review.html'), 'utf8');
 
 const values = {
-  aiModel: 'deepseek-v4.1-flash',
+  aiModel: 'gpt-6-luna-fast',
   aiAccuracyMode: 'auto',
   aiSpeedPreset: 'fast',
   aiPagesPerRequest: '4',
@@ -101,14 +101,15 @@ for (const model of [
 }
 
 element('aiModel').value = 'model-tidak-diizinkan';
-assert.equal(ai.getConfig().model, 'deepseek-v4.1-flash');
+assert.equal(ai.getConfig().model, 'gpt-6-luna-fast');
 assert.equal(ai.isAutoFallbackEligible({ model: 'glm-5.3-flash:eco', cameraDirect: true }, { status: 503 }), false);
 assert.equal(ai.isAutoFallbackEligible({ model: 'glm-5.3-flash:eco', cameraDirect: true }, { status: 400 }), false);
-assert.equal(ai.isAutoFallbackEligible({ model: 'deepseek-v4.1-flash', cameraDirect: true }, { status: 503 }), true);
-assert.equal(ai.isAutoFallbackEligible({ model: 'deepseek-v4.1-flash', cameraDirect: true }, { status: 400 }), true);
+assert.equal(ai.isAutoFallbackEligible({ model: 'gpt-6-luna-fast', cameraDirect: true }, { status: 503 }), true);
+assert.equal(ai.isAutoFallbackEligible({ model: 'gpt-6-luna-fast', cameraDirect: true }, { status: 400 }), true);
 assert.equal(ai.isAutoFallbackEligible({ model: 'subq-savant-1.4', cameraDirect: true }, { status: 503 }), false);
 assert.equal(ai.isAutoFallbackEligible({ model: 'kimi-k3.2-flash:eco', cameraDirect: true }, { status: 408 }), false);
-assert.equal(ai.isAutoFallbackEligible({ model: 'deepseek-v4.1-flash:fenrir', cameraDirect: true }, { status: 408 }), false);
+assert.equal(ai.isAutoFallbackEligible({ model: 'gpt-6-luna', cameraDirect: true }, { status: 408 }), false);
+assert.equal(ai.isAutoFallbackEligible({ model: 'deepseek-v4.1-flash', cameraDirect: true }, { status: 503 }), false);
 assert.equal(ai.isAutoFallbackEligible({ model: 'gemini-3.8-flash', cameraDirect: true }, { status: 503 }), false);
 
 const sources = Array.from({ length: 49 }, (_, index) => ({
@@ -137,7 +138,7 @@ assert.match(source, /const AUDIT_AI_CONCURRENCY = 2/);
 assert.match(source, /const CAMERA_DIRECT_BATCH_RAW_BYTES = 20 \* 1024 \* 1024/);
 assert.match(source, /onError\(\{ error \}\)[\s\S]*?activeAiLimit = 1/);
 assert.match(source, /config\.cameraDirect && \[429, 520\]\.includes\(timing\.errorStatus\)/);
-assert.match(source, /const CAMERA_DEFAULT_MODEL = DEEPSEEK_MODEL/);
+assert.match(source, /const CAMERA_DEFAULT_MODEL = GPT_LUNA_FAST_MODEL/);
 assert.match(source, /CAMERA_FALLBACK_CHAIN = Object\.freeze\(\[DEFAULT_MODEL, PRIMARY_FALLBACK_MODEL\]\)/);
 assert.match(source, /const CAMERA_REQUEST_TIMEOUT_MS = 165 \* 1000/);
 assert.match(source, /const CAMERA_MODEL_MAX_ATTEMPTS = 1/);
@@ -147,9 +148,9 @@ assert.match(source, /Foto asli siap · belum mengirim gambar/);
 assert.match(source, /directCameraInput \? null : await pdf\.getPage\(pageNumber\)/);
 assert.match(source, /chunkTimings: publicChunkTimings/);
 assert.doesNotMatch(cameraHtml, /id="(?:aiModelSelect|cameraAiModel)"|Model AI \(Vision\)/);
-assert.match(cameraRuntime, /const DEFAULT_AI_MODEL = 'deepseek-v4\.1-flash'/);
+assert.match(cameraRuntime, /const DEFAULT_AI_MODEL = 'gpt-6-luna-fast'/);
 assert.match(cameraRuntime, /aiModel: DEFAULT_AI_MODEL/);
-assert.match(reviewHtml, /value="deepseek-v4\.1-flash"[^>]* selected/);
+assert.match(reviewHtml, /value="gpt-6-luna-fast"[^>]* selected/);
 assert.match(reviewHtml, /id="aiPagesPerRequest"><option value="7" selected/);
 assert.match(reviewHtml, /id="aiConcurrency"><option value="7" selected/);
 for (const requiredProgressId of [
@@ -208,7 +209,7 @@ async function runQualityAssertions() {
 }
 
 async function runFallbackAssertions() {
-  const models = ['deepseek-v4.1-flash', 'deepseek-v4.1-flash:fenrir'];
+  const models = ['gpt-6-luna-fast', 'gpt-6-luna'];
   const requests = [];
   let responses = ['timeout', 'success', 'success'];
   let clockMs = 1000;
@@ -246,12 +247,12 @@ async function runFallbackAssertions() {
   const payload = await ai.callProxyWithRetry(config, body);
   assert.deepEqual(requests.map(request => request.model), models.slice(0, 2));
   assert.ok(requests.every(request => request.profile === 'camera'));
-  assert.equal(requests[0].timeout,165000,'DeepSeek gets 150s server time plus 15s transport tolerance');
-  assert.equal(requests[1].timeout,165000,'DeepSeek Fenrir gets its own 150s server time plus transport tolerance');
+  assert.equal(requests[0].timeout,165000,'GPT-6 Luna Fast gets 150s server time plus 15s transport tolerance');
+  assert.equal(requests[1].timeout,165000,'GPT-6 Luna gets its own 150s server time plus transport tolerance');
   assert.equal(payload._mileEffectiveModel, models[1]);
   assert.deepEqual(Array.from(payload._mileFallbackChain), models.slice(0, 2));
   await ai.callProxyWithRetry(config, body);
-  assert.equal(requests.at(-1).model, models[1], 'Queued groups skip timed-out DeepSeek and use DeepSeek Fenrir directly');
+  assert.equal(requests.at(-1).model, models[1], 'Queued groups skip timed-out GPT-6 Luna Fast and use GPT-6 Luna directly');
 
   responses = ['schema', 'success'];
   const freshConfig = { ...config, cameraModelState: { blocked: new Set(), errors: new Map() } };

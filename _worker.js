@@ -1,4 +1,4 @@
-const APP_VERSION = '20261223-26.78-cosmosin-models-sync';
+const APP_VERSION = '20261223-26.79-gpt6-luna-fast-default';
 const COSMOS_ENDPOINT = 'https://api.cosmosin.io/v1/chat/completions';
 const FIREBASE_LOGIN_ENDPOINT = 'https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword';
 const FIREBASE_RESET_ENDPOINT = 'https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode';
