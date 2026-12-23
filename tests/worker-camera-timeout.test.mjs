@@ -5,9 +5,11 @@ const source = await fs.readFile(new URL('../_worker.js', import.meta.url), 'utf
 const worker = await import(`data:text/javascript;base64,${Buffer.from(`${source}\nexport { createSessionToken, aiUpstreamTimeoutMs };`).toString('base64')}`);
 const secret = 'camera-timeout-test-secret-1234567890';
 const token = await worker.createSessionToken({ v: 1, email: 'ikhsan@posnew.com', uid: 'timeout-test', exp: Math.floor(Date.now() / 1000) + 600 }, secret);
-const models = ['gemini-3.8-flash', 'minimax-m4', 'minimax-m3.1-flash', 'deepseek-v4.1-flash', 'mimo-v2.6-pro-mod', 'kimi-k2.5', 'glm-5.3-flash-mod'];
+const models = ['gemini-3.8-flash', 'gemini-4-hydrogen', 'gemini-helium', 'minimax-m4:eco', 'minimax-m3.1-flash:eco', 'deepseek-v4.1-flash', 'subq-savant-1.4', 'kimi-k3.2-flash:eco', 'glm-5.3-flash:eco'];
 assert.equal(worker.aiUpstreamTimeoutMs(models[0], 'document'), 120000);
-assert.equal(worker.aiUpstreamTimeoutMs(models[3], 'document'), 150000);
+assert.equal(worker.aiUpstreamTimeoutMs(models[1], 'document'), 120000);
+assert.equal(worker.aiUpstreamTimeoutMs(models[2], 'document'), 120000);
+assert.equal(worker.aiUpstreamTimeoutMs(models[5], 'document'), 150000);
 
 const originalFetch = globalThis.fetch;
 const originalTimeout = globalThis.setTimeout;
@@ -29,7 +31,7 @@ try {
   };
   for (const model of models) {
     responseCancelled = false;
-    const expected=model==='gemini-3.8-flash'?120000:150000;
+    const expected = model.startsWith('gemini-') ? 120000 : 150000;
     assert.equal(worker.aiUpstreamTimeoutMs(model, 'camera'), expected);
     const response = await worker.default.fetch(new Request('https://mile.posnew.com/api/ai-proxy', {
       method: 'POST',

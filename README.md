@@ -1,4 +1,4 @@
-# mile.posnew.com Secure Gateway v26.77
+# mile.posnew.com Secure Gateway v26.78
 
 Versi ini mempertahankan seluruh fungsi aplikasi persiapan data untuk Mile App pada v15, lalu menambahkan autentikasi Firebase yang diproses **di Cloudflare Pages Function (`_worker.js`)**, bukan melalui Firebase SDK di browser.
 
@@ -69,7 +69,7 @@ Kolom **Kg** berada di sebelah nomor urut, sebelum Nama, dan dapat diubah per ki
 
 ## Eksperimen PC lawas di `/beta`
 
-Halaman `/beta` memakai `deepseek-v4.1-flash` sebagai default OCR, dengan DeepSeek V4.1 Flash Fenrir sebagai fallback otomatis. Katalog berisi model vision dari snapshot CosmosIn 15 November 2026, MiniMax M4, DeepSeek V4.1 Flash Abliterated, dan DeepSeek V4.1 Flash Fenrir. Ketiga model tersebut memakai tarif USD terpisah untuk input, cache, dan output. Pilihan bertarif Rupiah mengikuti urutan harga snapshot November, dengan MiniMax M3.1 Flash sebagai pilihan termurah pada snapshot tersebut. Spesifikasi dan tarif M4 ada pada [catatan default MiniMax M4](docs/minimax-m4-20261210.md). Spesifikasi dan tarif rute Fenrir tersedia di [katalog CosmosIn](https://cosmosin.io/models/deepseek-v4.1-flash:fenrir). Daftar lengkap, harga, dan sumber ada pada [katalog vision CosmosIn](docs/vision-models-20261115.md). PDF dirender sebagai JPEG 1150 px dengan kualitas 72% dan maksimal dua pekerjaan render bersamaan. Gemini memakai profil 15 halaman × 3 jalur; Model lain dapat memakai hingga 5 jalur. Preset Turbo melewati audit kedua, sedangkan Sedang tersedia untuk dokumen sulit.
+Halaman `/beta` memakai `deepseek-v4.1-flash` sebagai default OCR, dengan DeepSeek V4.1 Flash Fenrir sebagai fallback otomatis. Katalog berisi 35 model vision dari snapshot CosmosIn 23 Desember 2026 yang seluruhnya bertarif USD terpisah untuk input, cache, dan output (diurutkan menaik mulai dari `subq-savant-1.4` gratis). Daftar lengkap, harga, dan sumber ada pada [katalog vision CosmosIn](docs/vision-models-20261223.md). PDF dirender sebagai JPEG 1150 px dengan kualitas 72% dan maksimal dua pekerjaan render bersamaan. Gemini memakai profil 15 halaman × 3 jalur; Model lain dapat memakai hingga 5 jalur. Preset Turbo melewati audit kedua, sedangkan Sedang tersedia untuk dokumen sulit.
 
 Katalog model, parameter, batas waktu, dan cara Tes layanan AI dijelaskan dalam [catatan OCR v26.58](docs/ocr-models-20261028.md). Tes layanan menggambar kode acak yang hanya ada di gambar dan memeriksa jawaban JSON secara persis. Mode normal mengirim gambar langsung, sedangkan Hemat data memakai R2 pemulihan bila tersedia.
 
@@ -217,7 +217,7 @@ Hasil yang benar:
 {
   "ok": true,
   "service": "mile-posnew-secure-gateway",
-  "version": "20261217-26.77-batam-postcode-accuracy",
+  "version": "20261223-26.78-cosmosin-models-sync",
   "cosmosConfigured": true,
   "firebaseConfigured": true,
   "sessionConfigured": true,

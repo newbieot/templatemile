@@ -5,7 +5,7 @@ const vm = require('node:vm');
 
 const root = path.resolve(__dirname, '..');
 const values = {
-  aiModel: 'kimi-k2.5',
+  aiModel: 'kimi-k3.2-flash:eco',
   aiAccuracyMode: 'auto',
   aiSpeedPreset: 'fast',
   aiPagesPerRequest: '3',

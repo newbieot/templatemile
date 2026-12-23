@@ -246,51 +246,51 @@
               <div class="ai-security-note">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.7 2.8 8.2 7 10 4.2-1.8 7-5.3 7-10V6l-7-3Z"/><path d="m9.2 12 1.8 1.8 3.8-4"/></svg>
                 <p>Cloudflare Pages Function menambahkan kredensial CosmosHub di server. Browser hanya mengirim isi permintaan AI dan tidak pernah menerima API key.</p>
-                <span class="ai-server-build" aria-label="Versi aplikasi">Secure Gateway · v26.77</span>
+                <span class="ai-server-build" aria-label="Versi aplikasi">Secure Gateway · v26.78</span>
               </div>
               <div class="form-grid form-grid--two ai-config-grid">
                 <div class="form-group">
                   <label for="aiModel">Model AI</label>
                   <div class="select-shell"><select id="aiModel">
-                    <optgroup label="Tarif USD">
-                      <option value="minimax-m4" data-input-usd-per-million="0.087" data-cached-input-usd-per-million="0.022" data-output-usd-per-million="0.26">MiniMax M4</option>
-                      <option value="deepseek-v4.1-flash-abliterated" data-input-usd-per-million="0.21" data-cached-input-usd-per-million="0.03" data-output-usd-per-million="0.76">DeepSeek V4.1 Flash Abliterated</option>
-                      <option value="deepseek-v4.1-flash:fenrir" data-input-usd-per-million="0.15" data-cached-input-usd-per-million="0.003" data-output-usd-per-million="0.60">DeepSeek V4.1 Flash Fenrir · Fallback otomatis</option>
-                    </optgroup>
-                    <optgroup label="Tarif Rupiah · snapshot 15 Nov 2026">
-                    <option value="minimax-m3.1-flash" data-price-idr="300">MiniMax M3.1 Flash · Rp300/1 jt token</option>
-                    <option value="kimi-k2.5" data-price-idr="350">Kimi K2.5 · Rp350/1 jt token</option>
-                    <option value="mimo-v2.6-pro" data-price-idr="350">MiMo V2.6 Pro · Rp350/1 jt token</option>
-                    <option value="mimo-v2.6-pro-mod" data-price-idr="350">MiMo V2.6 Pro Mod · Rp350/1 jt token</option>
-                    <option value="minimax-m3" data-price-idr="350">MiniMax M3 · Rp350/1 jt token</option>
-                    <option value="step-5-preview" data-price-idr="350">Step 5 Preview · Rp350/1 jt token</option>
-                    <option value="glm-5.3-flash" data-price-idr="400">GLM 5.3 Flash · Rp400/1 jt token</option>
-                    <option value="glm-5.3-flash-mod" data-price-idr="400">GLM 5.3 Flash Mod · Rp400/1 jt token</option>
-                    <option value="glm-5v-turbo" data-price-idr="400">GLM 5V Turbo · Rp400/1 jt token</option>
-                    <option value="kimi-k2.6" data-price-idr="400">Kimi K2.6 · Rp400/1 jt token</option>
-                    <option value="deepseek-v4.1-flash" data-price-idr="450" selected>DeepSeek V4.1 Flash · Rp450/1 jt token · Default OCR</option>
-                    <option value="deepseek-v4.1-flash-mod" data-price-idr="450">DeepSeek V4.1 Flash Mod · Rp450/1 jt token</option>
-                    <option value="gemini-3.8-flash" data-price-idr="450">Gemini 3.8 Flash · Rp450/1 jt token</option>
-                    <option value="kimi-k2.7-code" data-price-idr="450">Kimi K2.7 Code · Rp450/1 jt token</option>
-                    <option value="gpt-6-luna" data-price-idr="500">GPT 6 Luna · Rp500/1 jt token</option>
-                    <option value="qwen-3.8-max" data-price-idr="500">Qwen 3.8 Max · Rp500/1 jt token</option>
-                    <option value="qwen-3.8-max-0902" data-price-idr="500">Qwen 3.8 Max 0902 · Rp500/1 jt token</option>
-                    <option value="glm-5.3-flashx" data-price-idr="550">GLM 5.3 FlashX · Rp550/1 jt token</option>
-                    <option value="glm-5.3-flashx-mod" data-price-idr="550">GLM 5.3 FlashX Mod · Rp550/1 jt token</option>
-                    <option value="gpt-5.6-luna" data-price-idr="550">GPT 5.6 Luna · Rp550/1 jt token</option>
-                    <option value="kimi-k3.1-pro" data-price-idr="550">Kimi K3.1 Pro · Rp550/1 jt token</option>
-                    <option value="kimi-k3" data-price-idr="650">Kimi K3 · Rp650/1 jt token</option>
-                    <option value="kimi-k3-mod" data-price-idr="650">Kimi K3 Mod · Rp650/1 jt token</option>
-                    <option value="gpt-6.1-terra" data-price-idr="850">GPT 6.1 Terra · Rp850/1 jt token</option>
-                    <option value="gpt-5.6-terra" data-price-idr="950">GPT 5.6 Terra · Rp950/1 jt token</option>
-                    <option value="gpt-6-sol" data-price-idr="1000">GPT 6 Sol · Rp1.000/1 jt token</option>
-                    <option value="gpt-6.1-sol" data-price-idr="1050">GPT 6.1 Sol · Rp1.050/1 jt token</option>
-                    <option value="gpt-5.6-sol" data-price-idr="1300">GPT 5.6 Sol · Rp1.300/1 jt token</option>
-                    <option value="deepseek-v4.1-flash-uncensored" data-price-idr="2000">DeepSeek V4.1 Flash Uncensored · Rp2.000/1 jt token</option>
-                    <option value="gpt-6-astra" data-price-idr="2500">GPT 6 Astra · Rp2.500/1 jt token</option>
+                    <optgroup label="Model Vision CosmosIn · USD/1 jt token (input/output)">
+                      <option value="subq-savant-1.4" data-input-usd-per-million="0" data-cached-input-usd-per-million="0" data-output-usd-per-million="0">SubQ Savant 1.4 · Gratis</option>
+                      <option value="glm-5.3-flash:eco" data-input-usd-per-million="0.03" data-cached-input-usd-per-million="0.003" data-output-usd-per-million="0.1">GLM-5.3-Flash Eco · $0.03/$0.10</option>
+                      <option value="deepseek-v4.1-flash:eco" data-input-usd-per-million="0.03" data-cached-input-usd-per-million="0.003" data-output-usd-per-million="0.12">DeepSeek V4.1 Flash Eco · $0.03/$0.12</option>
+                      <option value="minimax-m3.1-flash:eco" data-input-usd-per-million="0.03" data-cached-input-usd-per-million="0.003" data-output-usd-per-million="0.12">MiniMax-M3.1-Flash Eco · $0.03/$0.12</option>
+                      <option value="gpt-6-luna" data-input-usd-per-million="0.035" data-cached-input-usd-per-million="0.0035" data-output-usd-per-million="0.1">GPT-6 Luna · $0.035/$0.10</option>
+                      <option value="qwen3.8-27b" data-input-usd-per-million="0.05" data-cached-input-usd-per-million="0.0125" data-output-usd-per-million="1.57">Qwen3.8 27B · $0.05/$1.57</option>
+                      <option value="gpt-6-luna-fast" data-input-usd-per-million="0.053" data-cached-input-usd-per-million="0.0053" data-output-usd-per-million="0.15">GPT-6 Luna Fast · $0.053/$0.15</option>
+                      <option value="kimi-k3.2-flash:eco" data-input-usd-per-million="0.06" data-cached-input-usd-per-million="0.006" data-output-usd-per-million="0.24">Kimi K3.2 Flash Eco · $0.06/$0.24</option>
+                      <option value="deepseek-v4.1-flash" data-input-usd-per-million="0.065" data-cached-input-usd-per-million="0.005" data-output-usd-per-million="0.35" selected>DeepSeek V4.1 Flash · $0.065/$0.35 · Default OCR</option>
+                      <option value="deepseek-v4.1-flash-1214" data-input-usd-per-million="0.065" data-cached-input-usd-per-million="0.005" data-output-usd-per-million="0.35">DeepSeek V4.1 Flash 1214 · $0.065/$0.35</option>
+                      <option value="qwen4-35b-abliterated" data-input-usd-per-million="0.07" data-cached-input-usd-per-million="0.011" data-output-usd-per-million="0.23">Qwen4 35B Abliterated · $0.07/$0.23</option>
+                      <option value="hy4-flash" data-input-usd-per-million="0.07" data-cached-input-usd-per-million="0.004" data-output-usd-per-million="0.28">Hy4 Flash · $0.07/$0.28</option>
+                      <option value="glm-5.3-flash" data-input-usd-per-million="0.075" data-cached-input-usd-per-million="0.015" data-output-usd-per-million="0.24">GLM-5.3-Flash · $0.075/$0.24</option>
+                      <option value="minimax-m3:eco" data-input-usd-per-million="0.075" data-cached-input-usd-per-million="0.008" data-output-usd-per-million="0.3">MiniMax-M3 Eco · $0.075/$0.30</option>
+                      <option value="gpt-6.1-terra" data-input-usd-per-million="0.12" data-cached-input-usd-per-million="0.012" data-output-usd-per-million="0.36">GPT-6.1 Terra · $0.12/$0.36</option>
+                      <option value="gemini-3.8-flash" data-input-usd-per-million="0.12" data-cached-input-usd-per-million="0.012" data-output-usd-per-million="0.6">Gemini 3.8 Flash · $0.12/$0.60</option>
+                      <option value="minimax-m4:eco" data-input-usd-per-million="0.13" data-cached-input-usd-per-million="0.013" data-output-usd-per-million="0.5">MiniMax-M4 Eco · $0.13/$0.50</option>
+                      <option value="deepseek-v4-pro:eco" data-input-usd-per-million="0.16" data-cached-input-usd-per-million="0.016" data-output-usd-per-million="0.48">DeepSeek V4 Pro Eco · $0.16/$0.48</option>
+                      <option value="glm-5.3-flash-abliterated" data-input-usd-per-million="0.17" data-cached-input-usd-per-million="0.036" data-output-usd-per-million="0.68">GLM-5.3 Flash Abliterated · $0.17/$0.68</option>
+                      <option value="deepseek-v4.1-flash:fenrir" data-input-usd-per-million="0.17" data-cached-input-usd-per-million="0.004" data-output-usd-per-million="0.7">DeepSeek V4.1 Flash Fenrir · $0.17/$0.70 · Fallback otomatis</option>
+                      <option value="gpt-6.1-terra-fast" data-input-usd-per-million="0.18" data-cached-input-usd-per-million="0.018" data-output-usd-per-million="0.54">GPT-6.1 Terra Fast · $0.18/$0.54</option>
+                      <option value="glm-5.3:eco" data-input-usd-per-million="0.21" data-cached-input-usd-per-million="0.021" data-output-usd-per-million="0.66">GLM-5.3 Eco · $0.21/$0.66</option>
+                      <option value="glm-5.4:eco" data-input-usd-per-million="0.21" data-cached-input-usd-per-million="0.021" data-output-usd-per-million="0.66">GLM-5.4 Eco · $0.21/$0.66</option>
+                      <option value="deepseek-v4.1-flash-abliterated" data-input-usd-per-million="0.21" data-cached-input-usd-per-million="0.03" data-output-usd-per-million="0.76">DeepSeek V4.1 Flash Abliterated · $0.21/$0.76</option>
+                      <option value="deepseek-v4.1-flash-abliterated-fast" data-input-usd-per-million="0.21" data-cached-input-usd-per-million="0.035" data-output-usd-per-million="0.76">DeepSeek V4.1 Flash Abliterated Fast · $0.21/$0.76</option>
+                      <option value="gpt-6.2-sol" data-input-usd-per-million="0.22" data-cached-input-usd-per-million="0.022" data-output-usd-per-million="0.66">GPT-6.2 Sol · $0.22/$0.66</option>
+                      <option value="gemini-4-hydrogen" data-input-usd-per-million="0.24" data-cached-input-usd-per-million="0.024" data-output-usd-per-million="1.2">Gemini 4 Hydrogen · $0.24/$1.20</option>
+                      <option value="gemini-helium" data-input-usd-per-million="0.24" data-cached-input-usd-per-million="0.024" data-output-usd-per-million="1.2">Gemini Helium · $0.24/$1.20</option>
+                      <option value="deepseek-v4.1-flash:netra" data-input-usd-per-million="0.3" data-cached-input-usd-per-million="0.05" data-output-usd-per-million="1.2">DeepSeek V4.1 Flash Netra · $0.30/$1.20</option>
+                      <option value="gpt-6.2-sol-fast" data-input-usd-per-million="0.33" data-cached-input-usd-per-million="0.033" data-output-usd-per-million="0.99">GPT-6.2 Sol Fast · $0.33/$0.99</option>
+                      <option value="kimi-k3.1-pro:eco" data-input-usd-per-million="0.42" data-cached-input-usd-per-million="0.042" data-output-usd-per-million="2.1">Kimi K3.1 Pro Eco · $0.42/$2.10</option>
+                      <option value="gpt-6.3-astra" data-input-usd-per-million="0.5" data-cached-input-usd-per-million="0.05" data-output-usd-per-million="1.5">GPT-6.3 Astra · $0.50/$1.50</option>
+                      <option value="kimi-k3:eco" data-input-usd-per-million="0.6" data-cached-input-usd-per-million="0.06" data-output-usd-per-million="3">Kimi K3 Eco · $0.60/$3.00</option>
+                      <option value="gpt-6.3-astra-fast" data-input-usd-per-million="0.75" data-cached-input-usd-per-million="0.075" data-output-usd-per-million="2.25">GPT-6.3 Astra Fast · $0.75/$2.25</option>
+                      <option value="kimi-k3.1-pro-abliterated" data-input-usd-per-million="2.1" data-cached-input-usd-per-million="0.21" data-output-usd-per-million="4.2">Kimi K3.1 Pro Abliterated · $2.10/$4.20</option>
                     </optgroup>
                   </select></div>
-                  <span class="field-hint">Default OCR memakai DeepSeek V4.1 Flash melalui jalur langsung tanpa R2. Fallback otomatis memakai DeepSeek V4.1 Flash Fenrir. Tarif USD per 1 juta token untuk input/cache/output adalah 0,15/0,003/0,60 untuk Fenrir, 0,21/0,03/0,76 untuk Abliterated, dan 0,087/0,022/0,26 untuk MiniMax M4. Batas server Gemini 120 detik dan model lain 150 detik per permintaan.</span>
+                  <span class="field-hint">Katalog 35 model vision CosmosIn (23 Des 2026), diurutkan dari tarif input USD termurah per 1 juta token. Default OCR memakai DeepSeek V4.1 Flash melalui jalur langsung tanpa R2 dengan fallback otomatis DeepSeek V4.1 Flash Fenrir. Gunakan Tes layanan AI untuk menguji model satu per satu. Batas server Gemini 120 detik dan model lain 150 detik per permintaan.</span>
                 </div>
                 <div class="form-group full-width">
                   <label for="aiAccuracyMode">Mode ekstraksi</label>
@@ -580,9 +580,9 @@
   <script src="/assets/js/postcode-zones.js?v=20261028-ocr-models-1" defer></script>
   <script src="/assets/js/postcode-national.js?v=20261217-batam-pos-1" defer></script>
   <script src="/assets/js/app-core.js?v=20261217-batam-pos-1" defer></script>
-  <script src="/assets/js/ai-pdf-beta-r2.js?v=20261217-batam-pos-1" defer></script>
+  <script src="/assets/js/ai-pdf-beta-r2.js?v=20261223-cosmosin-models-1" defer></script>
   <script src="/assets/js/camera-store.js?v=20261006-camera-draft-expiry" defer></script>
-  <script src="/assets/js/camera-sync.js?v=20261211-fenrir-fallback" defer></script>
+  <script src="/assets/js/camera-sync.js?v=20261223-cosmosin-models-1" defer></script>
   <script src="/assets/js/ui.js?v=20261009-camera-update-1" defer></script>
   <script src="/assets/js/template-picker.js?v=20260927-26.02-customer-template-search" defer></script>
   <script src="/assets/js/events-v16.js?v=20261016-pn-batam-subservice-1" defer></script>

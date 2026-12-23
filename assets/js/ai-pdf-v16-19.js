@@ -33,19 +33,18 @@
   const COSMOS_BASE_URL = 'https://api.cosmosin.io/v1';
   const COSMOS_ENDPOINT = `${COSMOS_BASE_URL}/chat/completions`;
   const COSMOS_MODELS = new Set([
-    'minimax-m4',
-    'deepseek-v4.1-flash-abliterated',
-    'deepseek-v4.1-flash:fenrir',
-    'minimax-m3.1-flash', 'kimi-k2.5', 'mimo-v2.6-pro',
-    'mimo-v2.6-pro-mod', 'minimax-m3', 'step-5-preview',
-    'glm-5.3-flash', 'glm-5.3-flash-mod', 'glm-5v-turbo',
-    'kimi-k2.6', 'deepseek-v4.1-flash', 'deepseek-v4.1-flash-mod',
-    'gemini-3.8-flash', 'kimi-k2.7-code', 'gpt-6-luna',
-    'qwen-3.8-max', 'qwen-3.8-max-0902', 'glm-5.3-flashx',
-    'glm-5.3-flashx-mod', 'gpt-5.6-luna', 'kimi-k3.1-pro',
-    'kimi-k3', 'kimi-k3-mod', 'gpt-6.1-terra',
-    'gpt-5.6-terra', 'gpt-6-sol', 'gpt-6.1-sol',
-    'gpt-5.6-sol', 'deepseek-v4.1-flash-uncensored', 'gpt-6-astra'
+    'subq-savant-1.4',
+    'glm-5.3-flash:eco', 'deepseek-v4.1-flash:eco', 'minimax-m3.1-flash:eco',
+    'gpt-6-luna', 'qwen3.8-27b', 'gpt-6-luna-fast', 'kimi-k3.2-flash:eco',
+    'deepseek-v4.1-flash', 'deepseek-v4.1-flash-1214', 'qwen4-35b-abliterated',
+    'hy4-flash', 'glm-5.3-flash', 'minimax-m3:eco', 'gpt-6.1-terra',
+    'gemini-3.8-flash', 'minimax-m4:eco', 'deepseek-v4-pro:eco',
+    'glm-5.3-flash-abliterated', 'deepseek-v4.1-flash:fenrir', 'gpt-6.1-terra-fast',
+    'glm-5.3:eco', 'glm-5.4:eco', 'deepseek-v4.1-flash-abliterated',
+    'deepseek-v4.1-flash-abliterated-fast', 'gpt-6.2-sol', 'gemini-4-hydrogen',
+    'gemini-helium', 'deepseek-v4.1-flash:netra', 'gpt-6.2-sol-fast',
+    'kimi-k3.1-pro:eco', 'gpt-6.3-astra', 'kimi-k3:eco', 'gpt-6.3-astra-fast',
+    'kimi-k3.1-pro-abliterated'
   ]);
   const DEEPSEEK_MODEL = 'deepseek-v4.1-flash';
   const DEFAULT_MODEL = DEEPSEEK_MODEL;
@@ -870,9 +869,9 @@ Aturan:
       delete adapted.max_tokens;
       adapted.reasoning_effort = 'low';
       adapted.response_format = { type: 'json_object' };
-    } else if (model === GEMINI_38_MODEL) {
+    } else if (String(model).startsWith('gemini-')) {
       adapted.response_format = { type: 'json_object' };
-    } else if (model === DEEPSEEK_MODEL || model === PRIMARY_FALLBACK_MODEL || model === 'deepseek-v4.1-flash-abliterated') {
+    } else if (String(model).startsWith('deepseek-')) {
       adapted.response_format = { type: 'json_object' };
       adapted.temperature = 0;
       adapted.top_p = 0.1;
@@ -1016,7 +1015,7 @@ ${clipped}`
 
       xhr.open('POST', '/api/ai-proxy', true);
       xhr.withCredentials = true;
-      xhr.timeout = config.model === GEMINI_38_MODEL ? GEMINI_REQUEST_TIMEOUT_MS : REQUEST_TIMEOUT_MS;
+      xhr.timeout = String(config.model || '').startsWith('gemini-') ? GEMINI_REQUEST_TIMEOUT_MS : REQUEST_TIMEOUT_MS;
       xhr.setRequestHeader('content-type', 'application/json');
       xhr.setRequestHeader('accept', 'application/json');
 

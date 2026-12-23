@@ -1,5 +1,7 @@
 # Katalog vision CosmosIn — 15 November 2026
 
+> Catatan: digantikan oleh [katalog vision CosmosIn 23 Desember 2026](vision-models-20261223.md) pada v26.78.
+
 Sumber: [Models & pricing CosmosIn](https://cosmosin.io/models), diambil 2026-11-15T11:30:32.773Z. [Snapshot terstruktur](cosmosin-models-20261115.json) menyimpan ID, kemampuan vision, harga, unit, dan hash SHA-256 halaman sumber.
 
 Katalog OCR v26.63 memakai 30 model yang menerima gambar dan menghasilkan teks melalui chat completions. Model generasi gambar tidak dipakai untuk OCR. Urutan harga menaik memakai satu tarif gabungan input dan output per 1 juta token; harga sama diurutkan menurut ID. Harga dapat berubah.

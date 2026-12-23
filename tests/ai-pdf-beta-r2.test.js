@@ -115,15 +115,15 @@ assert.match(aiRuntimeSource, /const audits = pendingAudits\.filter\(Boolean\)/)
 assert.match(aiRuntimeSource, /const runAudit = createTaskPool\(auditWorkerCount\)/);
 assert.match(aiRuntimeSource, /Promise\.all\(audits\.map\(audit => runAudit/);
 assert.match(betaHtmlSource, /Turbo langsung · DeepSeek 15 halaman × 5 jalur · Default/);
-assert.match(betaHtmlSource, /Secure Gateway · Beta v26\.77/);
-assert.match(betaHtmlSource, /<option value="deepseek-v4\.1-flash:fenrir"[^>]*>DeepSeek V4\.1 Flash Fenrir · Fallback otomatis<\/option>/);
-assert.match(betaHtmlSource, /<option value="deepseek-v4\.1-flash" data-price-idr="450" selected>DeepSeek V4\.1 Flash · Rp450\/1 jt token · Default OCR<\/option>/);
+assert.match(betaHtmlSource, /Secure Gateway · Beta v26\.78/);
+assert.match(betaHtmlSource, /<option value="deepseek-v4\.1-flash:fenrir"[^>]*>DeepSeek V4\.1 Flash Fenrir · \$0\.17\/\$0\.70 · Fallback otomatis<\/option>/);
+assert.match(betaHtmlSource, /<option value="deepseek-v4\.1-flash" data-input-usd-per-million="0\.065" data-cached-input-usd-per-million="0\.005" data-output-usd-per-million="0\.35" selected>DeepSeek V4\.1 Flash · \$0\.065\/\$0\.35 · Default OCR<\/option>/);
 assert.doesNotMatch(betaHtmlSource, /value="gemini-3\.[1567]/);
 assert.match(betaHtmlSource, /<option value="15" selected>15 halaman · preset Turbo<\/option>/);
 assert.match(betaHtmlSource, /<option value="5" selected>5 jalur · default DeepSeek<\/option>/);
 assert.match(aiRuntimeSource, /createBetaProbeBlob/);
 assert.match(workerSource, /const BETA_IMAGE_REFERENCE_PREFIX = 'mile-r2:'/);
-assert.match(workerSource, /'kimi-k2\.5'/);
+assert.match(workerSource, /'kimi-k3\.2-flash:eco'/);
 assert.match(workerSource, /async function hydrateBetaImageReferences/);
 assert.match(workerSource, /item\.imageUrl\.url = `data:\$\{contentType\};base64,/);
 assert.match(workerSource, /'x-mile-transport': 'cloudflare-r2-bridge'/);
@@ -131,10 +131,10 @@ assert.equal(ai.isAutoFallbackEligible({ model: 'deepseek-v4.1-flash' }, { statu
 assert.equal(ai.isAutoFallbackEligible({ model: 'deepseek-v4.1-flash' }, { status: 503 }), true);
 assert.equal(ai.isAutoFallbackEligible({ model: 'deepseek-v4.1-flash' }, { status: 503, details: { error: { source: 'r2-bridge' } } }), false);
 assert.equal(ai.isAutoFallbackEligible({ model: 'deepseek-v4.1-flash' }, { status: 401 }), false);
-assert.equal(ai.isAutoFallbackEligible({ model: 'kimi-k2.5' }, { status: 503 }), false);
+assert.equal(ai.isAutoFallbackEligible({ model: 'kimi-k3.2-flash:eco' }, { status: 503 }), false);
 assert.equal(ai.isAutoFallbackEligible({ model: 'deepseek-v4.1-flash:fenrir' }, { status: 503 }), false);
 assert.equal(ai.isAutoFallbackEligible({ model: 'gemini-3.8-flash' }, { status: 503 }), false);
-assert.equal(ai.isAutoFallbackEligible({ model: 'glm-5.3-flash-mod' }, { status: 503 }), false);
+assert.equal(ai.isAutoFallbackEligible({ model: 'glm-5.3-flash:eco' }, { status: 503 }), false);
 assert.equal(ai.isAutoFallbackEligible({ model: 'qwen-3.7-flash' }, { status: 503 }), false);
 sandbox.navigator.onLine = true;
 
@@ -298,7 +298,7 @@ assert.equal(fallbackBody.messages[1].content[2].image_url.url, fallbackDataUrl)
 assert.ok(JSON.stringify(fallbackBody).length - JSON.stringify(remoteImageBody).length > 3000);
 
 const claudeBody = ai.buildApiBody(
-  { model: 'kimi-k2.5' },
+  { model: 'kimi-k3.2-flash:eco' },
   'uji',
   [],
   1200
@@ -409,8 +409,8 @@ async function runAsyncAssertions() {
   const unrelatedBadRequestStart = requestedModels.length;
   await assert.rejects(
     ai.callProxyWithRetry(
-      { model: 'kimi-k2.5', protocol: 'openai' },
-      ai.buildApiBody({ model: 'kimi-k2.5', protocol: 'openai' }, 'uji 400 lain', [], 1200),
+      { model: 'kimi-k3.2-flash:eco', protocol: 'openai' },
+      ai.buildApiBody({ model: 'kimi-k3.2-flash:eco', protocol: 'openai' }, 'uji 400 lain', [], 1200),
       'bad request non-schema'
     ),
     error => error?.status === 400 && /invalid image payload/i.test(error.message)

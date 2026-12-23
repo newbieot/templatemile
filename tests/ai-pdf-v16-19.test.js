@@ -71,8 +71,8 @@ assert.match(aiRuntimeSource, /const DEFAULT_MODEL = DEEPSEEK_MODEL/);
 assert.match(aiRuntimeSource, /const PRIMARY_FALLBACK_MODEL = 'deepseek-v4\.1-flash:fenrir'/);
 assert.match(aiRuntimeSource, /Object\.freeze\(\[DEFAULT_MODEL, PRIMARY_FALLBACK_MODEL\]\)/);
 assert.doesNotMatch(aiRuntimeSource, /AUTO_FALLBACK_MODEL = 'qwen/);
-assert.match(appHtmlSource, /<option value="deepseek-v4\.1-flash:fenrir"[^>]*>DeepSeek V4\.1 Flash Fenrir · Fallback otomatis<\/option>/);
-assert.match(appHtmlSource, /<option value="deepseek-v4\.1-flash" data-price-idr="450" selected>DeepSeek V4\.1 Flash · Rp450\/1 jt token · Default OCR<\/option>/);
+assert.match(appHtmlSource, /<option value="deepseek-v4\.1-flash:fenrir"[^>]*>DeepSeek V4\.1 Flash Fenrir · \$0\.17\/\$0\.70 · Fallback otomatis<\/option>/);
+assert.match(appHtmlSource, /<option value="deepseek-v4\.1-flash" data-input-usd-per-million="0\.065" data-cached-input-usd-per-million="0\.005" data-output-usd-per-million="0\.35" selected>DeepSeek V4\.1 Flash · \$0\.065\/\$0\.35 · Default OCR<\/option>/);
 assert.doesNotMatch(appHtmlSource, /value="gemini-3\.[1567]/);
 sandbox.navigator.onLine = true;
 
@@ -206,7 +206,7 @@ assert.equal('temperature' in gemini38Body, false);
 assert.equal('top_p' in gemini38Body, false);
 
 const claudeBody = ai.buildApiBody(
-  { model: 'kimi-k2.5' },
+  { model: 'kimi-k3.2-flash:eco' },
   'uji',
   [],
   1200
@@ -226,10 +226,10 @@ assert.equal(ai.isAutoFallbackEligible({ model: 'deepseek-v4.1-flash' }, { statu
 assert.equal(ai.isAutoFallbackEligible({ model: 'deepseek-v4.1-flash' }, { status: 503 }), true);
 assert.equal(ai.isAutoFallbackEligible({ model: 'deepseek-v4.1-flash' }, { status: 404 }), true);
 assert.equal(ai.isAutoFallbackEligible({ model: 'deepseek-v4.1-flash' }, { status: 401 }), false);
-assert.equal(ai.isAutoFallbackEligible({ model: 'kimi-k2.5' }, { status: 503 }), false);
+assert.equal(ai.isAutoFallbackEligible({ model: 'kimi-k3.2-flash:eco' }, { status: 503 }), false);
 assert.equal(ai.isAutoFallbackEligible({ model: 'deepseek-v4.1-flash:fenrir' }, { status: 503 }), false);
 assert.equal(ai.isAutoFallbackEligible({ model: 'gemini-3.8-flash' }, { status: 503 }), false);
-assert.equal(ai.isAutoFallbackEligible({ model: 'glm-5.3-flash-mod' }, { status: 503 }), false);
+assert.equal(ai.isAutoFallbackEligible({ model: 'glm-5.3-flash:eco' }, { status: 503 }), false);
 assert.equal(ai.isAutoFallbackEligible({ model: 'qwen-3.7-flash' }, { status: 503 }), false);
 
 async function runFallbackAssertions() {

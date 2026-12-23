@@ -1,5 +1,12 @@
 # Changelog
 
+## v26.78 — Sinkronisasi katalog 35 model vision CosmosIn (23 Desember 2026)
+
+- Memperbarui allowlist gateway `_worker.js`, kedua runtime AI (`ai-pdf-beta-r2.js` dan `ai-pdf-v16-19.js`), pemformatan label Log Kamera (`camera-sync.js`), serta pilihan `#aiModel` pada `/app`, `/beta`, `/mitigasi`, dan `/review` ke seluruh **35 model vision aktif** dari katalog CosmosIn 23 Desember 2026 (diurutkan menaik dari tarif input USD per 1 juta token mulai dari `subq-savant-1.4` gratis hingga `kimi-k3.1-pro-abliterated`), lengkap dengan `deepseek-v4.1-flash-1214`, `deepseek-v4.1-flash:eco`, `deepseek-v4.1-flash:netra`, `deepseek-v4.1-flash-abliterated-fast`, `deepseek-v4-pro:eco`, `gemini-4-hydrogen`, `gemini-helium`, seri `gpt-6*` & `*-fast`, seri `glm-5.3*`/`glm-5.4:eco`, `hy4-flash`, seri `kimi-k3*`, seri `minimax-m3/m3.1/m4:eco`, serta `qwen3.8-27b` & `qwen4-35b-abliterated`.
+- Menghapus alias lama CosmosIn yang sudah tidak tersedia dan mengecualikan 7 model non-OCR (4 model teks tanpa vision, 2 model generasi gambar, 1 model embedding), dicatat pada `docs/cosmosin-models-20261223.json` dan `docs/vision-models-20261223.md`.
+- Memperluas dukungan parameter/timeout keluarga `gemini-*` (`gemini-3.8-flash`, `gemini-4-hydrogen`, `gemini-helium`) dan `deepseek-*` serta menaikkan anggaran token probe **Tes layanan AI** ke 2048 token agar model penalaran (reasoning) dapat diuji satu per satu tanpa terpotong.
+- Default OCR tetap `deepseek-v4.1-flash` dengan fallback otomatis `deepseek-v4.1-flash:fenrir`; seluruh model vision lainnya dapat dipilih manual dan diuji langsung satu per satu.
+
 ## v26.77 — Akurasi kode pos resmi Pos Indonesia / MileApp untuk seluruh Kota Batam
 
 - Menyelaraskan seluruh 64 kelurahan di 12 kecamatan Kota Batam pada `assets/data/postcodes-indonesia.json` dan `assets/js/postcode-national.js` ke kode pos resmi PT Pos Indonesia / MileApp (termasuk Batam Kota `29411`–`29415`, Nongsa `29416`–`29419`, Batu Ampar `29421`–`29424`, Bengkong `29426`–`29429`, Lubuk Baja `29431`/`29433`–`29436`, Batu Aji `29441`–`29444`, Sekupang `29445`–`29449`, Sagulung `29451`–`29456`, Sei Beduk `29461`–`29464`, Bulang `29471`–`29476`, Galang `29481`–`29488`, dan Belakang Padang `29491`–`29496`), menggantikan kode lama non-MileApp yang sebelumnya membuat tujuan Batam salah terbaca di laporan resi MileApp.

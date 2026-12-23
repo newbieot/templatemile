@@ -2,27 +2,40 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { JSDOM } = require('jsdom');
 
-const snapshot = JSON.parse(fs.readFileSync('docs/cosmosin-models-20261115.json', 'utf8'));
-const visionModels = snapshot.models.filter(model => model.vision && model.priceUnit === 'million_tokens')
-  .sort((a, b) => a.priceIdr - b.priceIdr || a.id.localeCompare(b.id));
-const m4 = JSON.parse(fs.readFileSync('docs/minimax-m4-20261210.json', 'utf8'));
+const snapshot = JSON.parse(fs.readFileSync('docs/cosmosin-models-20261223.json', 'utf8'));
+const visionModels = snapshot.models
+  .filter(model => model.vision && model.pricing?.unit === 'million_tokens')
+  .sort((a, b) => (a.pricing.input - b.pricing.input) || ((a.pricing.output ?? 0) - (b.pricing.output ?? 0)) || a.id.localeCompare(b.id));
 const defaultModel = 'deepseek-v4.1-flash';
-const abliteratedModel = 'deepseek-v4.1-flash-abliterated';
 const fallbackModel = 'deepseek-v4.1-flash:fenrir';
-const catalog = [m4.id, abliteratedModel, fallbackModel, ...visionModels.map(model => model.id)];
-const removed = [...new Set([...snapshot.models.filter(model => !catalog.includes(model.id)).map(model => model.id),
-  'claude-haiku-5.5', 'claude-sonnet-5', 'claude-opus-4.8', 'claude-fable-5.1', 'claude-opus-5', 'claude-opus-5.5', 'claude-sonnet-5.5', 'qwen-3.8-flash',
-  'gemini-3.7-flash', 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-3.1-pro',
-  'deepseek-v4-pro', 'qwen-3.7-plus', 'glm-5.3', 'claude-sonnet-4.5', 'deepseek-v3.2', 'deepseek-v3.2-free', 'deepseek-v4-flash', 'deepseek-v4-flash-0731', 'deepseek-v4-pro-0813', 'glm-5.2', 'hy3', 'hy3-free', 'hy4-preview', 'hy4-preview-free', 'minimax-m2.7', 'qwen-3.7-max'])];
+const catalog = visionModels.map(model => model.id);
+const removed = [...new Set([
+  ...snapshot.models.filter(model => !catalog.includes(model.id)).map(model => model.id),
+  'minimax-m4', 'minimax-m3.1-flash', 'minimax-m3',
+  'kimi-k2.5', 'kimi-k2.6', 'kimi-k2.7-code', 'kimi-k3', 'kimi-k3-mod', 'kimi-k3.1-pro',
+  'mimo-v2.6-pro', 'mimo-v2.6-pro-mod', 'step-5-preview',
+  'glm-5.3-flash-mod', 'glm-5v-turbo', 'glm-5.3-flashx', 'glm-5.3-flashx-mod',
+  'deepseek-v4.1-flash-mod', 'deepseek-v4.1-flash-uncensored',
+  'qwen-3.8-max', 'qwen-3.8-max-0902',
+  'gpt-5.6-luna', 'gpt-5.6-terra', 'gpt-5.6-sol', 'gpt-6-sol', 'gpt-6.1-sol', 'gpt-6-astra',
+  'claude-haiku-5.5', 'claude-sonnet-5', 'claude-opus-4.8', 'claude-fable-5.1', 'claude-opus-5', 'claude-opus-5.5', 'claude-sonnet-5.5',
+  'qwen-3.8-flash', 'gemini-3.7-flash', 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-3.1-pro',
+  'deepseek-v3.2', 'deepseek-v3.2-free', 'glm-5.2', 'hy3', 'hy4-preview', 'minimax-m2.7', 'qwen-3.7-max'
+])];
 const imageUrl = 'data:image/jpeg;base64,/9j/2Q==';
 
 require('node:test')('OCR catalog, compatible requests and image-only probe', { timeout: 15000 }, async () => {
-  assert.equal(catalog.length, 33);
+  assert.equal(snapshot.models.length, 42);
+  assert.equal(catalog.length, 35);
   assert.equal(new Set(catalog).size, catalog.length);
-  assert.ok(m4.inputModalities.includes('image'));
-  assert.deepEqual(m4.outputModalities, ['text']);
-  assert.equal(visionModels[0].id, 'minimax-m3.1-flash');
-  assert.equal(visionModels[0].priceIdr, 300);
+  assert.equal(visionModels[0].id, 'subq-savant-1.4');
+  assert.equal(visionModels[0].pricing.input, 0);
+  assert.ok(catalog.includes(defaultModel));
+  assert.ok(catalog.includes(fallbackModel));
+  for (const excluded of ['deepseek-v4-flash', 'deepseek-v4-pro', 'glm-5.3', 'glm-5.3-abliterated', 'gpt-image-2.6-flare', 'gpt-image-2.6-sunburst', 'qwen3-embedding-8b']) {
+    assert.equal(catalog.includes(excluded), false, `Non-OCR model must be excluded: ${excluded}`);
+    assert.ok(removed.includes(excluded), `Non-OCR model must be tested for rejection: ${excluded}`);
+  }
   for (const file of ['assets/js/ai-pdf-beta-r2.js', 'assets/js/ai-pdf-v16-19.js']) {
     const runtime = fs.readFileSync(file, 'utf8');
     assert.match(runtime, /const COSMOS_BASE_URL = 'https:\/\/api\.cosmosin\.io\/v1'/);
@@ -31,7 +44,7 @@ require('node:test')('OCR catalog, compatible requests and image-only probe', { 
   }
   const source = fs.readFileSync('_worker.js', 'utf8');
   const worker = await import(`data:text/javascript;base64,${Buffer.from(`${source}\nexport { ALLOWED_MODELS, createSessionToken, aiUpstreamTimeoutMs };`).toString('base64')}`);
-  assert.deepEqual([...worker.ALLOWED_MODELS], catalog, 'Gateway accepts exactly the OCR catalog');
+  assert.deepEqual([...worker.ALLOWED_MODELS], catalog, 'Gateway accepts exactly the 35-model OCR catalog');
   const secret = 'ocr-catalog-test-secret-123456789012345';
   const token = await worker.createSessionToken({ v: 1, uid: 'ocr-test', email: 'ikhsan@posnew.com', exp: Math.floor(Date.now() / 1000) + 600 }, secret);
   const originalFetch = globalThis.fetch;
@@ -58,7 +71,7 @@ require('node:test')('OCR catalog, compatible requests and image-only probe', { 
     }
   } finally { globalThis.fetch = originalFetch; }
 
-  for (const page of ['app.html', 'beta.html', 'review.html']) {
+  for (const page of ['app.html', 'beta.html', 'mitigasi.html', 'review.html']) {
     const dom = new JSDOM(fs.readFileSync(page, 'utf8'), { url: 'https://fixture.test/review', runScripts: 'outside-only' });
     const w = dom.window, d = w.document;
     try {
@@ -67,27 +80,26 @@ require('node:test')('OCR catalog, compatible requests and image-only probe', { 
       w.Response = Response;
       w.Headers = Headers;
       assert.deepEqual([...d.querySelectorAll('#aiModel option[selected]')].map(option => option.value), [defaultModel], page);
-      d.getElementById('aiModel').value = m4.id;
-      w.sessionStorage.setItem('mile-ai-config-beta-r2-v10', JSON.stringify({ model: m4.id }));
+      d.getElementById('aiModel').value = 'minimax-m4:eco';
+      w.sessionStorage.setItem('mile-ai-config-beta-r2-v10', JSON.stringify({ model: 'minimax-m4:eco' }));
       w.eval(fs.readFileSync('assets/js/ai-pdf-beta-r2.js', 'utf8'));
       await new Promise(resolve => w.setTimeout(resolve, 10));
       const ai = w.MileAI._test;
       const options = [...d.querySelectorAll('#aiModel option')];
       assert.deepEqual(options.map(option => option.value), catalog, page);
-      assert.equal(options[0].value, m4.id);
-      assert.equal(options[0].hasAttribute('data-price-idr'), false, 'M4 uses separate USD rates, not a combined IDR price');
-      assert.equal(Number(options[0].dataset.inputUsdPerMillion), m4.pricing.input);
-      assert.equal(Number(options[0].dataset.cachedInputUsdPerMillion), m4.pricing.cachedInput);
-      assert.equal(Number(options[0].dataset.outputUsdPerMillion), m4.pricing.output);
+      assert.equal(options[0].value, 'subq-savant-1.4');
+      assert.ok(options[0].textContent.includes('Gratis'));
       const fallbackOptions = options.filter(option => option.textContent.includes('Fallback otomatis'));
       assert.deepEqual(fallbackOptions.map(option => option.value), [fallbackModel], page);
-      const pricedOptions = options.filter(option => option.hasAttribute('data-price-idr'));
-      assert.deepEqual(pricedOptions.map(option => Number(option.dataset.priceIdr)), visionModels.map(model => model.priceIdr), page);
-      for (const [index, option] of pricedOptions.entries()) {
-        assert.ok(option.textContent.includes(`Rp${visionModels[index].priceIdr.toLocaleString('id-ID')}/1 jt token`));
-        if (index) assert.ok(Number(option.dataset.priceIdr) >= Number(pricedOptions[index - 1].dataset.priceIdr));
+      for (const [index, option] of options.entries()) {
+        const modelMeta = visionModels[index];
+        assert.equal(option.hasAttribute('data-price-idr'), false, `${page}: ${modelMeta.id} uses USD rates`);
+        assert.equal(Number(option.dataset.inputUsdPerMillion), modelMeta.pricing.input, `${page}: ${modelMeta.id} input USD`);
+        assert.equal(Number(option.dataset.cachedInputUsdPerMillion), modelMeta.pricing.cachedInput, `${page}: ${modelMeta.id} cache USD`);
+        assert.equal(Number(option.dataset.outputUsdPerMillion), modelMeta.pricing.output, `${page}: ${modelMeta.id} output USD`);
+        if (index) assert.ok(Number(option.dataset.inputUsdPerMillion) >= Number(options[index - 1].dataset.inputUsdPerMillion), `${page}: ascending USD input price`);
       }
-      assert.match(d.querySelector('script[src*="ai-pdf-beta-r2.js"]').src, /\?v=20261217-batam-pos-1$/);
+      assert.match(d.querySelector('script[src*="ai-pdf-beta-r2.js"]').src, /\?v=20261223-cosmosin-models-1$/);
       assert.equal(ai.getConfig().model, defaultModel);
       assert.equal(ai.getConfig().concurrency, page === 'review.html' ? 7 : 5);
       for (const model of catalog) {
@@ -100,20 +112,21 @@ require('node:test')('OCR catalog, compatible requests and image-only probe', { 
           assert.equal(body.reasoning_effort, 'low');
           assert.ok(body.max_completion_tokens >= 4096);
           for (const key of ['max_tokens', 'temperature', 'top_p']) assert.equal(key in body, false, `${model}: ${key}`);
-        } else if (model === defaultModel || model === fallbackModel || model === abliteratedModel) {
+        } else if (model.startsWith('deepseek-')) {
           assert.equal(body.response_format.type, 'json_object');
           assert.equal('reasoning_effort' in body, false);
           assert.equal(body.temperature, 0);
           assert.equal(body.top_p, 0.1);
         } else if (model.startsWith('gemini-')) {
           assert.equal(body.response_format.type, 'json_schema');
+          assert.equal(body.reasoning_effort, 'medium');
         } else {
           for (const key of ['response_format', 'reasoning_effort', 'temperature', 'top_p']) assert.equal(key in body, false, `${model}: ${key}`);
         }
       }
       for (const model of removed) {
         d.getElementById('aiModel').value = model;
-        assert.equal(ai.getConfig().model, defaultModel, 'Stale page/camera models return to DeepSeek V4.1 Flash');
+        assert.equal(ai.getConfig().model, defaultModel, 'Stale or non-OCR models return to DeepSeek V4.1 Flash');
       }
       const probe = ai.createOcrProbe();
       assert.match(probe.code, /^[A-HJ-NP-Z2-9]{6}$/);
@@ -147,7 +160,11 @@ require('node:test')('OCR catalog, compatible requests and image-only probe', { 
       reply = 'correct';
       await w.MileAI.testConnection();
       assert.match(d.getElementById('aiConfigFeedback').textContent, /Gambar berhasil dibaca/);
-      d.getElementById('aiModel').value = 'gpt-6.1-sol';
+      d.getElementById('aiModel').value = 'subq-savant-1.4';
+      await w.MileAI.testConnection();
+      assert.match(d.getElementById('aiConfigFeedback').textContent, /Gambar berhasil dibaca/);
+      assert.equal(request.max_tokens, 2048);
+      d.getElementById('aiModel').value = 'gpt-6.2-sol';
       await w.MileAI.testConnection();
       assert.match(d.getElementById('aiConfigFeedback').textContent, /Gambar berhasil dibaca/);
       assert.equal(request.max_completion_tokens, 4096);
@@ -155,5 +172,5 @@ require('node:test')('OCR catalog, compatible requests and image-only probe', { 
       assert.equal('max_tokens' in request, false);
     } finally { w.close(); }
   }
-  console.log('PASS OCR catalog: DeepSeek default, sorted snapshot prices, stale defaults reset, compatible image requests and image-only probe');
+  console.log('PASS OCR catalog: 35 CosmosIn vision models, USD sorted prices, DeepSeek default, stale/non-OCR models rejected, compatible requests and image-only probe');
 });

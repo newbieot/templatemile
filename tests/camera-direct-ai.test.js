@@ -82,12 +82,13 @@ assert.equal(normalizedCameraImages[0].blob, directJpeg);
 assert.equal(normalizedCameraImages[0].name, '001.jpg');
 
 for (const model of [
-  'minimax-m4',
+  'minimax-m4:eco',
   'deepseek-v4.1-flash',
-  'kimi-k2.5',
+  'kimi-k3.2-flash:eco',
   'gemini-3.8-flash',
-  'mimo-v2.6-pro-mod',
-  'glm-5.3-flash-mod'
+  'gemini-4-hydrogen',
+  'subq-savant-1.4',
+  'glm-5.3-flash:eco'
 ]) {
   element('aiModel').value = model;
   const config = ai.getConfig();
@@ -101,12 +102,12 @@ for (const model of [
 
 element('aiModel').value = 'model-tidak-diizinkan';
 assert.equal(ai.getConfig().model, 'deepseek-v4.1-flash');
-assert.equal(ai.isAutoFallbackEligible({ model: 'glm-5.3-flash-mod', cameraDirect: true }, { status: 503 }), false);
-assert.equal(ai.isAutoFallbackEligible({ model: 'glm-5.3-flash-mod', cameraDirect: true }, { status: 400 }), false);
+assert.equal(ai.isAutoFallbackEligible({ model: 'glm-5.3-flash:eco', cameraDirect: true }, { status: 503 }), false);
+assert.equal(ai.isAutoFallbackEligible({ model: 'glm-5.3-flash:eco', cameraDirect: true }, { status: 400 }), false);
 assert.equal(ai.isAutoFallbackEligible({ model: 'deepseek-v4.1-flash', cameraDirect: true }, { status: 503 }), true);
 assert.equal(ai.isAutoFallbackEligible({ model: 'deepseek-v4.1-flash', cameraDirect: true }, { status: 400 }), true);
-assert.equal(ai.isAutoFallbackEligible({ model: 'mimo-v2.6-pro-mod', cameraDirect: true }, { status: 503 }), false);
-assert.equal(ai.isAutoFallbackEligible({ model: 'kimi-k2.5', cameraDirect: true }, { status: 408 }), false);
+assert.equal(ai.isAutoFallbackEligible({ model: 'subq-savant-1.4', cameraDirect: true }, { status: 503 }), false);
+assert.equal(ai.isAutoFallbackEligible({ model: 'kimi-k3.2-flash:eco', cameraDirect: true }, { status: 408 }), false);
 assert.equal(ai.isAutoFallbackEligible({ model: 'deepseek-v4.1-flash:fenrir', cameraDirect: true }, { status: 408 }), false);
 assert.equal(ai.isAutoFallbackEligible({ model: 'gemini-3.8-flash', cameraDirect: true }, { status: 503 }), false);
 
@@ -116,7 +117,7 @@ const sources = Array.from({ length: 49 }, (_, index) => ({
   url: `data:image/jpeg;base64,${Buffer.from(String(index + 1)).toString('base64')}`
 }));
 const groups = Array.from({ length: 7 }, (_, index) => sources.slice(index * 7, index * 7 + 7));
-const bodies = groups.map((group, index) => ai.buildApiBody({ model: 'kimi-k2.5' }, `uji kelompok ${index + 1}`, group, 3500));
+const bodies = groups.map((group, index) => ai.buildApiBody({ model: 'kimi-k3.2-flash:eco' }, `uji kelompok ${index + 1}`, group, 3500));
 assert.equal(bodies.length, 7);
 assert.equal(bodies.reduce((total, body) => total + body.messages[1].content.filter(part => part.type === 'image_url').length, 0), 49);
 bodies.forEach((body, index) => {
