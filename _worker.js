@@ -1,4 +1,4 @@
-const APP_VERSION = '20261223-26.79-gpt6-luna-fast-default';
+const APP_VERSION = '20261226-26.80-mile-lokal-011-weight-fix';
 const COSMOS_ENDPOINT = 'https://api.cosmosin.io/v1/chat/completions';
 const FIREBASE_LOGIN_ENDPOINT = 'https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword';
 const FIREBASE_RESET_ENDPOINT = 'https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode';
@@ -81,6 +81,7 @@ const PUBLIC_ASSETS = new Set([
   '/downloads/Mile-CN23-Helper-0.2.18.zip',
   '/downloads/Mile-CN23-Helper.user.js',
   '/downloads/Mile-Kiriman-Lokal-Helper-0.1.0.zip',
+  '/downloads/Mile-Kiriman-Lokal-Helper-0.1.1.zip',
   '/downloads/Mile-Kiriman-Lokal-Helper.user.js',
   '/downloads/xlsx.full.min.js',
   '/downloads/Mile-CN23-Helper-0.1.0.zip'

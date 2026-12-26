@@ -1,6 +1,6 @@
 (function (root) {
   'use strict';
-  const VERSION = '0.1.0';
+  const VERSION = '0.1.1';
   const FORM_PATH = '/new-transaction';
   const FORM_URL = 'https://expos.mile.app/new-transaction';
 
@@ -124,7 +124,7 @@
       const m = addr.match(/\b(?:KOTA|KAB(?:UPATEN)?\.?)\s+([A-Z0-9 .'-]+?)(?=\s*(?:,|;|\bPROV(?:INSI)?\.?|\b\d{5}\b|$))/i);
       if (m) city = cleanCity(m[1]);
     }
-    return { village, district, city, postcode };
+    return { village, district, city, postcode, address: addr };
   }
 
   const DISTRICT_PARENT_ALIASES = Object.freeze({
@@ -196,6 +196,25 @@
     const villageWords = village ? village.split(' ').filter(w => w.length >= 3) : [];
     const villageWordHits = villageWords.filter(w => villagePadded.includes(` ${w} `) || villageSearchCompact.includes(w)).length;
 
+    // When Excel provides a full address without explicit KEL./KEC./KOTA prefixes (e.g. postcode-only),
+    // rank Mile options by how cleanly their locality words match hints.address.
+    let addressBonus = 0;
+    const addrNorm = normRegion(hints.address || '');
+    if (addrNorm) {
+      const addrPadded = ` ${addrNorm} `;
+      const addrCompact = addrNorm.replace(/ /g, '');
+      const stopWords = new Set(['KOTA', 'KAB', 'KABUPATEN', 'KODE', 'POS', 'TUJUAN', 'KEC', 'KECAMATAN', 'KEL', 'KELURAHAN', 'DESA', 'PROV', 'PROVINSI']);
+      const localityPart = text.split(/\bKODE POS\b/)[0];
+      const optionWords = [...new Set(localityPart.split(' ').filter(w => w.length >= 3 && !/^\d+$/.test(w) && !stopWords.has(w)))];
+      let matchedCount = 0;
+      let unmatchedCount = 0;
+      for (const word of optionWords) {
+        if (addrPadded.includes(` ${word} `) || addrCompact.includes(word)) matchedCount++;
+        else unmatchedCount++;
+      }
+      addressBonus = (matchedCount * 60) - (unmatchedCount * 45);
+    }
+
     let tier = 3;
     if (cityOk && villageMatched && districtOk) tier = 1;
     else if (cityOk && districtOk && districts.length) tier = 2;
@@ -209,7 +228,8 @@
       (primaryDistrictOk ? 1500 : (parentDistrictOk ? 1000 : 0)) +
       (villageExactBoundary ? 600 : (villageMatched ? 300 : 0)) +
       (postcodeOk ? 200 : 0) +
-      (villageWordHits * 80);
+      (villageWordHits * 80) +
+      addressBonus;
     return { tier, score, cityOk, districtOk, villageMatched, postcodeOk };
   }
 

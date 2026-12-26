@@ -115,7 +115,7 @@ assert.match(aiRuntimeSource, /const audits = pendingAudits\.filter\(Boolean\)/)
 assert.match(aiRuntimeSource, /const runAudit = createTaskPool\(auditWorkerCount\)/);
 assert.match(aiRuntimeSource, /Promise\.all\(audits\.map\(audit => runAudit/);
 assert.match(betaHtmlSource, /Turbo langsung · GPT-6 Luna Fast 15 halaman × 5 jalur · Default/);
-assert.match(betaHtmlSource, /Secure Gateway · Beta v26\.79/);
+assert.match(betaHtmlSource, /Secure Gateway · Beta v26\.80/);
 assert.match(betaHtmlSource, /<option value="gpt-6-luna"[^>]*>GPT-6 Luna · \$0\.035\/\$0\.10 · Fallback otomatis<\/option>/);
 assert.match(betaHtmlSource, /<option value="gpt-6-luna-fast" data-input-usd-per-million="0\.053" data-cached-input-usd-per-million="0\.0053" data-output-usd-per-million="0\.15" selected>GPT-6 Luna Fast · \$0\.053\/\$0\.15 · Default OCR<\/option>/);
 assert.doesNotMatch(betaHtmlSource, /value="gemini-3\.[1567]/);

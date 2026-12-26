@@ -3,10 +3,10 @@ setlocal
 cd /d "%~dp0"
 set "FAIL=0"
 
-echo Memeriksa mile.posnew.com Secure Gateway v26.79...
+echo Memeriksa mile.posnew.com Secure Gateway v26.80...
 echo.
 
-findstr /c:"20261223-26.79-gpt6-luna-fast-default" "_worker.js" >nul && echo [OK] Gateway v26.79 aktif || (echo [GAGAL] Worker bukan versi terbaru & set "FAIL=1")
+findstr /c:"20261226-26.80-mile-lokal-011-weight-fix" "_worker.js" >nul && echo [OK] Gateway v26.80 aktif || (echo [GAGAL] Worker bukan versi terbaru & set "FAIL=1")
 findstr /c:"https://api.cosmosin.io/v1/chat/completions" "_worker.js" >nul && echo [OK] Endpoint CosmosIn aktif || (echo [GAGAL] Endpoint CosmosIn belum diperbarui & set "FAIL=1")
 findstr /c:"const CAMERA_BATCH_SIZE = 7" "assets\js\ai-pdf-beta-r2.js" >nul && echo [OK] Kamera mengirim 7 gambar per permintaan || (echo [GAGAL] Ukuran request kamera tidak sesuai & set "FAIL=1")
 findstr /c:"const CAMERA_AI_CONCURRENCY = 7" "assets\js\ai-pdf-beta-r2.js" >nul && echo [OK] Kamera memakai maksimal 7 request paralel || (echo [GAGAL] Concurrency kamera tidak sesuai & set "FAIL=1")
@@ -14,7 +14,7 @@ findstr /c:"const AUDIT_AI_CONCURRENCY = 2" "assets\js\ai-pdf-beta-r2.js" >nul &
 findstr /c:"const CAMERA_DEFAULT_MODEL = GPT_LUNA_FAST_MODEL" "assets\js\ai-pdf-beta-r2.js" >nul && echo [OK] GPT-6 Luna Fast menjadi default kamera || (echo [GAGAL] Default GPT-6 Luna Fast tidak ditemukan & set "FAIL=1")
 findstr /c:"CAMERA_FALLBACK_CHAIN = Object.freeze([DEFAULT_MODEL, PRIMARY_FALLBACK_MODEL])" "assets\js\ai-pdf-beta-r2.js" >nul && echo [OK] Rantai fallback kamera aktif || (echo [GAGAL] Rantai fallback kamera tidak sesuai & set "FAIL=1")
 findstr /c:"v16.42 Secure Gateway" "index.html" >nul && echo [OK] Login v16.42 || (echo [GAGAL] Versi login tidak sesuai & set "FAIL=1")
-findstr /c:"v26.79" "app.html" >nul && echo [OK] Workspace v26.79 || (echo [GAGAL] Versi workspace tidak sesuai & set "FAIL=1")
+findstr /c:"v26.80" "app.html" >nul && echo [OK] Workspace v26.80 || (echo [GAGAL] Versi workspace tidak sesuai & set "FAIL=1")
 findstr /r /c:"GPT-6 Luna Fast .* Default" "app.html" >nul && echo [OK] GPT-6 Luna Fast menjadi default || (echo [GAGAL] Default GPT-6 Luna Fast tidak ditemukan & set "FAIL=1")
 findstr /c:"gemini-3.8-flash" "assets\js\ai-pdf-beta-r2.js" >nul && echo [OK] Gemini 3.8 diizinkan browser || (echo [GAGAL] Allowlist Gemini 3.8 browser tidak ditemukan & set "FAIL=1")
 findstr /c:"gemini-3.8-flash" "_worker.js" >nul && echo [OK] Gemini 3.8 diizinkan gateway || (echo [GAGAL] Allowlist Gemini 3.8 gateway tidak ditemukan & set "FAIL=1")

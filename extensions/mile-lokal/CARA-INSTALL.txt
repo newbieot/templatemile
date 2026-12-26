@@ -1,4 +1,4 @@
-MILE LOKAL HELPER 0.1.0 (KHUSUS KIRIMAN LOKAL / MULTI-PAKET)
+MILE LOKAL HELPER 0.1.1 (KHUSUS KIRIMAN LOKAL / MULTI-PAKET)
 
 FUNGSI
 Mengentri Excel kiriman lokal / multi-paket secara otomatis di halaman Mile:
@@ -31,10 +31,10 @@ INSTALASI DI FIREFOX (VIOLENTMONKEY USERSCRIPT)
 2. Buka https://mile.posnew.com/downloads/Mile-Kiriman-Lokal-Helper.user.js
 3. Klik Confirm installation.
 4. Login Mile, buka https://expos.mile.app/new-transaction, lalu klik tombol melayang
-   "Lokal · 0.1.0" di sudut kanan atas untuk Upload Excel & Start.
+   "Lokal · 0.1.1" di sudut kanan atas untuk Upload Excel & Start.
 
 INSTALASI DI CHROME (EKSTENSI ZIP)
-1. Ekstrak Mile-Kiriman-Lokal-Helper-0.1.0.zip ke folder tetap yang berisi manifest.json.
+1. Ekstrak Mile-Kiriman-Lokal-Helper-0.1.1.zip ke folder tetap yang berisi manifest.json.
 2. Buka chrome://extensions, aktifkan Developer mode, pilih Load unpacked, pilih folder ekstrak.
 3. Pin Mile Lokal Helper, buka https://expos.mile.app/new-transaction, muat ulang tab, lalu klik ikonnya.
 

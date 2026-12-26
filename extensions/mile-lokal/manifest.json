@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Mile Lokal Helper",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Upload Excel kiriman lokal / multi-paket dan entri otomatis di Mile (/new-transaction) hingga tombol Bayar.",
   "minimum_chrome_version": "88",
   "permissions": [

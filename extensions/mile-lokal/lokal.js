@@ -102,22 +102,68 @@
     throw new Error(`Mile belum siap: ${description}.`);
   }
 
-  function fill(el, value, keepFocus = false) {
-    if (el.disabled || el.readOnly) throw new Error('Kolom belum dapat diisi: ' + (el.id || el.placeholder || el.name));
-    el.focus();
+  function resetScroll(el) {
+    if (!el) return;
+    try { if (typeof el.setSelectionRange === 'function') el.setSelectionRange(0, 0); } catch (_) {}
+    el.scrollLeft = 0;
+  }
+
+  function setInputValue(el, value) {
     const proto = el.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
     Object.getOwnPropertyDescriptor(proto, 'value').set.call(el, String(value ?? ''));
     el.dispatchEvent(new Event('input', { bubbles: true }));
     el.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+
+  function fill(el, value, keepFocus = false) {
+    if (el.disabled || el.readOnly) throw new Error('Kolom belum dapat diisi: ' + (el.id || el.placeholder || el.name));
+    el.focus();
+    setInputValue(el, value);
     if (!keepFocus) {
-      try { if (typeof el.setSelectionRange === 'function') el.setSelectionRange(0, 0); } catch (_) {}
-      el.scrollLeft = 0;
+      resetScroll(el);
       el.blur();
       el.scrollLeft = 0;
       if (typeof requestAnimationFrame === 'function') {
-        requestAnimationFrame(() => { if (document.activeElement !== el) el.scrollLeft = 0; });
+        requestAnimationFrame(() => { if (document.activeElement !== el) resetScroll(el); });
       }
+      setTimeout(() => { if (document.activeElement !== el) resetScroll(el); }, 80);
     }
+  }
+
+  async function fillSettled(el, value) {
+    if (el.disabled || el.readOnly) throw new Error('Kolom belum dapat diisi: ' + (el.id || el.placeholder || el.name));
+    el.focus();
+    setInputValue(el, value);
+    // Allow Vue nextTick to sync the new :value prop into Element UI <el-input> BEFORE blur()
+    // triggers Element UI's el.form.blur validation (prevents stale "0" -> "Berat harus angka").
+    await sleep(80);
+    resetScroll(el);
+    el.blur();
+    el.scrollLeft = 0;
+    await sleep(40);
+    if (document.activeElement !== el) resetScroll(el);
+  }
+
+  async function fillWeight(value) {
+    const el = one('#koli_weight');
+    const strVal = String(value ?? '');
+    for (let attempt = 0; attempt < 4; attempt++) {
+      await fillSettled(el, strVal);
+      const formItem = el.closest('.el-form-item');
+      const hasError = Boolean(formItem && (formItem.classList.contains('is-error') || all('.el-form-item__error', formItem).some(visible)));
+      if (!hasError && L.parseNumber(el.value, 0) === L.parseNumber(strVal, 0)) return;
+      // Clear & re-enter to force Vue + Element UI re-validation on blur
+      el.focus();
+      setInputValue(el, '');
+      await sleep(60);
+      setInputValue(el, strVal);
+      await sleep(120);
+      el.blur();
+      await sleep(120);
+    }
+    const formItem = el.closest('.el-form-item');
+    const errEl = formItem && all('.el-form-item__error', formItem).find(visible);
+    if (errEl) throw new Error(`Validasi Berat gagal (${el.value}): ${errEl.textContent.trim()}`);
   }
 
   function dismissAutocomplete(el) {
@@ -125,18 +171,49 @@
     for (const type of ['keydown', 'keyup']) {
       el.dispatchEvent(new KeyboardEvent(type, { key: 'Escape', code: 'Escape', keyCode: 27, which: 27, bubbles: true }));
     }
+    resetScroll(el);
     el.blur();
+    el.scrollLeft = 0;
     document.body.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
     document.body.dispatchEvent(new MouseEvent('mouseup', { bubbles: true }));
+    setTimeout(() => { if (document.activeElement !== el) resetScroll(el); }, 80);
   }
 
-  function findButtonStartingWith(prefix) {
-    const target = L.norm(prefix);
-    return all('button').filter(visible).find(el => {
-      if (el.disabled) return false;
+  function isButtonEnabled(el) {
+    return Boolean(el && visible(el) && !el.disabled && !el.classList.contains('is-disabled') && !el.classList.contains('is-loading'));
+  }
+
+  function findActionButton(kind) {
+    const buttons = all('button').filter(isButtonEnabled);
+    if (kind === 'Bayar') {
+      const byName = buttons.find(el => el.name === 'pembayaran');
+      if (byName) return byName;
+    }
+    const target = L.norm(kind);
+    const altHint = kind === 'Koli' ? 'ALT W' : kind === 'Paket' ? 'ALT R' : kind === 'Bayar' ? 'ALT P' : '';
+    return buttons.find(el => {
+      if (el.id === 'deleteKoli' || el.name === 'editkoli' || /^deleteKoli/i.test(el.name || '')) return false;
       const t = L.norm(el.textContent);
-      return t === target || t.startsWith(target + ' ');
+      if (t === target || t.startsWith(target + ' ')) return true;
+      if (altHint && t.includes(target) && t.includes(altHint)) return true;
+      return false;
     });
+  }
+
+  async function waitActionButton(kind, label) {
+    try {
+      return await wait(() => !loadingActive() && findActionButton(kind), `tombol ${label} aktif`, 15000);
+    } catch (err) {
+      const formErr = all('.el-form-item__error').filter(visible).map(el => el.textContent.trim()).filter(Boolean);
+      if (formErr.length) throw new Error(`Tombol ${label} belum aktif (${formErr.join('; ')}).`);
+      throw err;
+    }
+  }
+
+  function visibleWarningBoxText() {
+    const boxes = all('.el-message-box__wrapper .el-message-box, .el-message-box').filter(visible);
+    if (!boxes.length) return '';
+    return (boxes[0].querySelector('.el-message-box__message')?.textContent || boxes[0].textContent || '').replace(/\s+/g, ' ').trim();
   }
 
   function loadingActive() {
@@ -269,7 +346,8 @@
     const input = one('#addressDetail');
     // Reuse already-locked destination when subsequent Paket rows share the same destination
     if (destinationLocked() && input.value.trim()) {
-      const existingScore = L.scoreRegionText(input.value, row.destination);
+      const lockedPostcode = all('input[placeholder="KODE POS"]').filter(visible)[0]?.value.trim() || '';
+      const existingScore = L.scoreRegionText(`${input.value} ${lockedPostcode}`, row.destination);
       if (existingScore && existingScore.tier <= 2) return;
     }
     dismissAutocomplete(one('#namapenerima'));
@@ -434,47 +512,64 @@
     const jenisInput = all('#Jenis_Barang').filter(visible)[0];
     if (jenisInput && !jenisInput.disabled) await selectDropdownOption(jenisInput, row.item_type);
 
-    fill(one('#ref_no'), row.ref_no);
+    await fillSettled(one('#ref_no'), row.ref_no);
     if (row.shipping_instruction) {
       const instr = all('#instruksi_pengiriman').filter(visible)[0];
-      if (instr && !instr.disabled) fill(instr, row.shipping_instruction);
+      if (instr && !instr.disabled) await fillSettled(instr, row.shipping_instruction);
     }
 
-    fill(one('#koli_weight'), row.weight_kg);
-    fill(one('#koli_length'), row.length_cm);
-    fill(one('#koli_width'), row.width_cm);
-    fill(one('#koli_height'), row.height_cm);
-    fill(one('#koli_description'), row.description);
-    fill(one('#harga_barang'), row.item_value_idr);
+    await fillWeight(row.weight_kg);
+    await fillSettled(one('#koli_length'), row.length_cm);
+    await fillSettled(one('#koli_width'), row.width_cm);
+    await fillSettled(one('#koli_height'), row.height_cm);
+    await fillSettled(one('#koli_description'), row.description);
+    await fillSettled(one('#harga_barang'), row.item_value_idr);
     const totalInput = all('#total').filter(visible)[0];
-    if (totalInput && !totalInput.disabled) fill(totalInput, row.quantity);
+    if (totalInput && !totalInput.disabled) await fillSettled(totalInput, row.quantity);
 
     await ensureInsurance(row);
     // Final guard against late customer autofill or contact popup
     applySender(row);
     applyRecipient(row);
+    await sleep(200);
+
+    // Re-verify weight has no lingering Element UI error before clicking Koli
+    const weightFormItem = one('#koli_weight').closest('.el-form-item');
+    if (weightFormItem?.classList.contains('is-error')) await fillWeight(row.weight_kg);
 
     setStatus(`Baris ${index + 1}/${totalRows}: Menambahkan Koli…`);
-    const koliBtn = findButtonStartingWith('Koli');
-    if (!koliBtn) throw new Error('Tombol Koli (ALT+W) tidak ditemukan.');
+    const koliBtn = await waitActionButton('Koli', 'Koli (ALT+W)');
+    try { koliBtn.scrollIntoView({ block: 'nearest' }); } catch (_) {}
     koliBtn.click();
-    await wait(() => !loadingActive() && (listKoliHasEntry() || Boolean(all('#service').filter(visible)[0]?.disabled)), 'Koli masuk ke List Koli', 20000);
+    await wait(() => {
+      const warn = visibleWarningBoxText();
+      if (warn) throw new Error('Peringatan Mile: ' + warn);
+      return !loadingActive() && (listKoliHasEntry() || Boolean(all('#service').filter(visible)[0]?.disabled));
+    }, 'Koli masuk ke List Koli', 20000);
     await sleep(900);
 
     if (!isLast) {
       setStatus(`Baris ${index + 1}/${totalRows}: Menyimpan Paket lalu lanjut baris ${index + 2}…`);
-      const paketBtn = findButtonStartingWith('Paket');
-      if (!paketBtn) throw new Error('Tombol Paket (ALT+R) tidak ditemukan.');
+      const paketBtn = await waitActionButton('Paket', 'Paket (ALT+R)');
+      try { paketBtn.scrollIntoView({ block: 'nearest' }); } catch (_) {}
       paketBtn.click();
-      await wait(() => !loadingActive() && !listKoliHasEntry() && !all('#service').filter(visible)[0]?.disabled, 'form siap untuk Paket berikutnya', 25000);
+      await wait(() => {
+        const warn = visibleWarningBoxText();
+        if (warn) throw new Error('Peringatan Mile: ' + warn);
+        return !loadingActive() && !listKoliHasEntry() && !all('#service').filter(visible)[0]?.disabled;
+      }, 'form siap untuk Paket berikutnya', 25000);
       // Give Mile time to finish its post-Paket customer lookup before next row overwrites Pengirim
       await sleep(1200);
     } else {
       setStatus(`Baris ${index + 1}/${totalRows}: Membuka jendela Bayar…`);
-      const bayarBtn = all('button[name="pembayaran"]').filter(visible)[0] || findButtonStartingWith('Bayar');
-      if (!bayarBtn) throw new Error('Tombol Bayar (ALT+P) tidak ditemukan.');
+      const bayarBtn = await waitActionButton('Bayar', 'Bayar (ALT+P)');
+      try { bayarBtn.scrollIntoView({ block: 'nearest' }); } catch (_) {}
       bayarBtn.click();
-      await wait(() => !loadingActive() && Boolean(paymentDialogOpen()), 'jendela Pembayaran terbuka', 25000);
+      await wait(() => {
+        const warn = visibleWarningBoxText();
+        if (warn) throw new Error('Peringatan Mile: ' + warn);
+        return !loadingActive() && Boolean(paymentDialogOpen());
+      }, 'jendela Pembayaran terbuka', 25000);
     }
   }
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## v26.80 — Mile Kiriman Lokal Helper 0.1.1: perbaikan validasi Berat, tombol + Koli, dan ranking kode pos
+
+- Memperbaiki error `Berat harus angka` pada `#koli_weight` setelah klik `Paket` dengan `fillSettled()` / `fillWeight()` yang menunggu Vue `nextTick` menyinkronkan nilai ke `<el-input>` sebelum `blur()` dan mengulang validasi otomatis bila `.el-form-item.is-error` masih aktif.
+- Menambahkan `waitActionButton()` untuk menunggu tombol `+ Koli (ALT+W)`, `+ Paket (ALT+R)`, dan `Bayar (ALT+P)` benar-benar aktif/tidak `disabled`, serta membaca langsung dialog `.el-message-box` atau pesan validasi form jika Mile menolak entri.
+- Meningkatkan `scoreRegionText()` dengan pencocokan kata alamat (`Alamat Penerima`) dan memakai ulang kode pos terkunci (`77111`) untuk baris 2–9 pada alamat tanpa prefiks `KEL./KEC./KOTA`, serta memperbaiki reset `scrollLeft` Firefox pada `#namapenerima`.
+
 ## v26.79 — Default GPT-6 Luna Fast dengan fallback otomatis GPT-6 Luna
 
 - Menjadikan `gpt-6-luna-fast` (GPT-6 Luna Fast, USD $0.053/$0.15 per 1 juta token) sebagai default AI untuk seluruh alur OCR web (`/app`, `/beta`, `/mitigasi`), Mile Camera (`/camera`, `/review`, dan metadata handoff Android), serta verifikasi wilayah luar kota CN23, dengan `gpt-6-luna` (GPT-6 Luna, USD $0.035/$0.10) sebagai fallback otomatis ketika permintaan mengalami error.

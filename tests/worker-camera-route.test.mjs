@@ -69,7 +69,7 @@ const userscript = await workerModule.default.fetch(new Request('https://mile.po
 assert.equal(userscript.status, 200); assert.match(userscript.headers.get('content-type'), /text\/javascript/);
 assert.equal(userscript.headers.get('cross-origin-resource-policy'), 'cross-origin');
 assert.match(userscript.headers.get('cache-control'), /no-store/);
-const lokalZip = await workerModule.default.fetch(new Request('https://mile.posnew.com/downloads/Mile-Kiriman-Lokal-Helper-0.1.0.zip'), env);
+const lokalZip = await workerModule.default.fetch(new Request('https://mile.posnew.com/downloads/Mile-Kiriman-Lokal-Helper-0.1.1.zip'), env);
 assert.equal(lokalZip.status, 200); assert.equal(lokalZip.headers.get('content-type'), 'application/zip');
 const lokalUserscript = await workerModule.default.fetch(new Request('https://mile.posnew.com/downloads/Mile-Kiriman-Lokal-Helper.user.js'), env);
 assert.equal(lokalUserscript.status, 200); assert.match(lokalUserscript.headers.get('content-type'), /text\/javascript/);
@@ -86,7 +86,7 @@ for (const path of ['/unduhan','/unduhan.html']) {
   assert.equal(guide.status,200);assert.match(guide.headers.get('content-type'),/text\/html/);
   assert.match(guide.headers.get('cache-control'),/no-store/);
   const html=await guide.text();
-  assert.match(html,/Mile-Camera-0\.1\.9\.apk/);assert.match(html,/Mile-CN23-Helper-0\.2\.18\.zip/);assert.match(html,/Mile-CN23-Helper\.user\.js/);assert.match(html,/Mile-Kiriman-Lokal-Helper\.user\.js/);assert.match(html,/Mile-Kiriman-Lokal-Helper-0\.1\.0\.zip/);
+  assert.match(html,/Mile-Camera-0\.1\.9\.apk/);assert.match(html,/Mile-CN23-Helper-0\.2\.18\.zip/);assert.match(html,/Mile-CN23-Helper\.user\.js/);assert.match(html,/Mile-Kiriman-Lokal-Helper\.user\.js/);assert.match(html,/Mile-Kiriman-Lokal-Helper-0\.1\.1\.zip/);
   assert.match(html,/Chrome 88 ke atas/);assert.match(html,/32-bit dan 64-bit/);
   assert.match(html,/30 karakter/);assert.match(html,/80 karakter/);
   assert.match(html,/CN23_ANTREAN/);assert.match(html,/Kode pos dan kode zona mengikuti Mile/);
@@ -99,7 +99,7 @@ const authenticated = await workerModule.default.fetch(new Request('https://mile
 }), env);
 assert.equal(authenticated.status, 200);
 assert.equal(authenticated.headers.get('permissions-policy'), 'camera=(self), microphone=(), geolocation=(), payment=(), usb=(), accelerometer=(self), gyroscope=(self)');
-assert.equal(authenticated.headers.get('x-mile-app-version'), '20261223-26.79-gpt6-luna-fast-default');
+assert.equal(authenticated.headers.get('x-mile-app-version'), '20261226-26.80-mile-lokal-011-weight-fix');
 assert.match(await authenticated.text(), /Camera Capture Batch/);
 
 const unauthenticatedReview = await workerModule.default.fetch(new Request('https://mile.posnew.com/review'), env);
