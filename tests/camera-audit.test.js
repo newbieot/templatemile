@@ -1,3 +1,4 @@
+const { modelPolicySource, BeforeOcrCutoverDate } = require('./ocr-clock.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -33,7 +34,9 @@ const sandbox = {
   alert() {}, setTimeout, clearTimeout, setInterval, clearInterval
 };
 sandbox.window = sandbox;
+sandbox.Date = BeforeOcrCutoverDate;
 vm.createContext(sandbox);
+vm.runInContext(modelPolicySource, sandbox);
 vm.runInContext(fs.readFileSync(path.join(root, 'assets/js/ai-pdf-beta-r2.js'), 'utf8'), sandbox, {
   filename: 'ai-pdf-beta-r2.js'
 });

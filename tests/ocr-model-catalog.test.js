@@ -1,3 +1,4 @@
+const { modelPolicySource } = require('./ocr-clock.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { JSDOM } = require('jsdom');
@@ -79,6 +80,19 @@ require('node:test')('OCR catalog, compatible requests and image-only probe', { 
       w.alert = () => {};
       w.Response = Response;
       w.Headers = Headers;
+      const cutoverAt = Date.parse('2027-01-14T17:00:00Z');
+      let now = cutoverAt - 1387;
+      let cutoverCallback;
+      w.Date = class extends Date { static now() { return now; } };
+      const originalSetTimeout = w.setTimeout.bind(w);
+      w.setTimeout = (callback, delay, ...args) => {
+        if (delay === 1387) {
+          cutoverCallback = callback;
+          return 1;
+        }
+        return originalSetTimeout(callback, delay, ...args);
+      };
+      w.eval(modelPolicySource);
       assert.deepEqual([...d.querySelectorAll('#aiModel option[selected]')].map(option => option.value), [defaultModel], page);
       d.getElementById('aiModel').value = 'minimax-m4:eco';
       w.sessionStorage.setItem('mile-ai-config-beta-r2-v10', JSON.stringify({ model: 'minimax-m4:eco' }));
@@ -89,7 +103,7 @@ require('node:test')('OCR catalog, compatible requests and image-only probe', { 
       assert.deepEqual(options.map(option => option.value), catalog, page);
       assert.equal(options[0].value, 'subq-savant-1.4');
       assert.ok(options[0].textContent.includes('Gratis'));
-      const fallbackOptions = options.filter(option => option.textContent.includes('Fallback otomatis'));
+      const fallbackOptions = options.filter(option => option.label.includes('Fallback otomatis'));
       assert.deepEqual(fallbackOptions.map(option => option.value), [fallbackModel], page);
       for (const [index, option] of options.entries()) {
         const modelMeta = visionModels[index];
@@ -99,7 +113,7 @@ require('node:test')('OCR catalog, compatible requests and image-only probe', { 
         assert.equal(Number(option.dataset.outputUsdPerMillion), modelMeta.pricing.output, `${page}: ${modelMeta.id} output USD`);
         if (index) assert.ok(Number(option.dataset.inputUsdPerMillion) >= Number(options[index - 1].dataset.inputUsdPerMillion), `${page}: ascending USD input price`);
       }
-      assert.match(d.querySelector('script[src*="ai-pdf-beta-r2.js"]').src, /\?v=20261223-gpt6-luna-fast-1$/);
+      assert.match(d.querySelector('script[src*="ai-pdf-beta-r2.js"]').src, /\?v=20270102-ocr-cutover-1$/);
       assert.equal(ai.getConfig().model, defaultModel);
       assert.equal(ai.getConfig().concurrency, page === 'review.html' ? 7 : 5);
       for (const model of catalog) {
@@ -173,7 +187,51 @@ require('node:test')('OCR catalog, compatible requests and image-only probe', { 
       assert.equal(request.max_completion_tokens, 4096);
       assert.equal(request.reasoning_effort, 'low');
       assert.equal('max_tokens' in request, false);
+
+      const select = d.getElementById('aiModel');
+      const config = ai.getConfig();
+      const lunaBody = ai.buildApiBody(config, 'Baca gambar', [{ page: 1, url: imageUrl }], 2400);
+      const policy = w.MileOcrModelPolicy;
+      now = cutoverAt - 1;
+      assert.equal(policy.ocrModelChain()[0], defaultModel);
+      assert.equal(policy.nextFallbackModel(defaultModel), fallbackModel);
+      now = cutoverAt;
+      assert.equal(typeof cutoverCallback, 'function');
+      cutoverCallback();
+      assert.equal(select.value, 'deepseek-v4.1-flash', `${page}: open tab switches without reload`);
+      assert.equal(select.querySelector(`option[value="${defaultModel}"]`).disabled, true);
+      assert.equal(select.querySelector(`option[value="${fallbackModel}"]`).disabled, true);
+      assert.match(select.selectedOptions[0].label, /Default OCR/);
+      assert.match(select.querySelector('option[value="glm-5.3-flash"]').label, /Fallback otomatis/);
+      assert.equal(ai.getConfig().model, 'deepseek-v4.1-flash');
+      select.value = 'gemini-3.8-flash';
+      assert.equal(ai.getConfig().model, 'gemini-3.8-flash', `${page}: available manual models are preserved`);
+
+      const sent = [];
+      w.XMLHttpRequest = class {
+        constructor() { this.upload = {}; }
+        open() {} setRequestHeader() {} getResponseHeader() { return 'application/json'; }
+        send(raw) {
+          const payload = JSON.parse(raw).body;
+          sent.push(payload);
+          w.setTimeout(() => {
+            this.status = sent.length === 1 ? 408 : 200;
+            this.responseText = sent.length === 1 ? '{"error":{"message":"model timed out"}}'
+              : '{"choices":[{"message":{"content":"{\\"rows\\":[{\\"page\\":1}]}"}}]}';
+            this.onload();
+          }, 0);
+        }
+      };
+      const result = await ai.callProxyWithRetry(config, lunaBody);
+      assert.deepEqual(sent.map(body => body.model), ['deepseek-v4.1-flash', 'glm-5.3-flash']);
+      assert.equal(sent[0].response_format.type, 'json_object');
+      for (const body of sent) {
+        assert.equal(body.max_tokens, 2400);
+        assert.equal('max_completion_tokens' in body, false);
+        assert.equal('reasoning_effort' in body, false);
+      }
+      assert.equal(result._mileEffectiveModel, 'glm-5.3-flash');
     } finally { w.close(); }
   }
-  console.log('PASS OCR catalog: 35 CosmosIn vision models, USD sorted prices, GPT-6 Luna Fast default -> GPT-6 Luna fallback, stale/non-OCR models rejected, compatible requests and image-only probe');
+  console.log('PASS OCR catalog: pricing, image-only probe, scheduled Luna-to-DeepSeek cutover, and GLM fallback');
 });

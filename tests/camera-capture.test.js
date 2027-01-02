@@ -89,7 +89,7 @@ async function runAsyncAssertions() {
   assert.match(cameraHtml, /id="cameraPreviewFullscreenButton"/);
   assert.doesNotMatch(cameraHtml, /id="aiModelSelect"|Model AI \(Vision\)/);
   assert.doesNotMatch(cameraHtml, /id="cameraDevice"|<label for="cameraDevice">Kamera<\/label>/);
-  assert.match(cameraRuntime, /const DEFAULT_AI_MODEL = 'gpt-6-luna-fast'/);
+  assert.match(cameraRuntime, /const \{ ocrModelChain \} = window\.MileOcrModelPolicy/);
   assert.match(cameraRuntime, /DEVICE_NAME_STORAGE_KEY = 'mile_camera_device_name'/);
   assert.match(cameraRuntime, /deviceNameSetup\.hidden = Boolean\(savedDeviceName\)/);
   assert.doesNotMatch(cameraRuntime, /enumerateDevices|populateCameras/);
@@ -346,7 +346,7 @@ async function runAsyncAssertions() {
   assert.match(appHtml, /class="panel-card upload-card" id="uploadSource"/);
   assert.match(appHtml, /accept="\.pdf,\.xlsx,\.xls,\.csv"/);
   assert.match(appHtml, /PDF maksimal 80 MB \/ 300 halaman/);
-  assert.match(appHtml, /GPT-6 Luna Fast · \$0\.053\/\$0\.15 · Default/);
+  assert.match(appHtml, /GPT-6 Luna Fast · \$0\.053\/\$0\.15<\/option>/);
   assert.match(appHtml, /langsung tanpa R2/);
   assert.match(appHtml, /<script src="\/assets\/js\/ai-pdf-beta-r2\.js/);
   assert.doesNotMatch(appHtml, /<script src="\/assets\/vendor\/pdfjs\/pdf\.min\.js/);

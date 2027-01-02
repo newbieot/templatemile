@@ -1,3 +1,4 @@
+const { modelPolicySource, BeforeOcrCutoverDate } = require('./ocr-clock.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -69,7 +70,9 @@ function environment(mode = 'batam', session = null) {
       return { json: async () => ({ ok: true, batch: serverBatch }) };
     }
   };
+  sandbox.Date = BeforeOcrCutoverDate;
   vm.createContext(sandbox);
+  vm.runInContext(modelPolicySource, sandbox);
   function run(file, instrumentation = '') {
     let source = fs.readFileSync(path.join(root, file), 'utf8');
     if (instrumentation) {

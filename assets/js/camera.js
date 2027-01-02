@@ -9,7 +9,7 @@
   const FOCUS_RESET_DELAY_MS = 650;
   const DRAFT_SAVE_DELAY_MS = 2400;
   const DRAFT_SAVE_MAX_WAIT_MS = 5000;
-  const DEFAULT_AI_MODEL = 'gpt-6-luna-fast';
+  const { ocrModelChain } = window.MileOcrModelPolicy;
   const DEVICE_NAME_STORAGE_KEY = 'mile_camera_device_name';
   const core = window.MileCameraCore;
   const photo = window.MileCameraPhoto;
@@ -633,7 +633,7 @@
       captureCount: draftCaptures.length,
       draftCaptures,
       deviceName: currentDeviceName(),
-      aiModel: DEFAULT_AI_MODEL,
+      aiModel: ocrModelChain()[0],
       destinationMode,
       form: { destinationMode }
     };
@@ -1159,7 +1159,7 @@
         blob
       }));
       const deviceName = rememberDeviceName();
-      const aiModel = DEFAULT_AI_MODEL;
+      const aiModel = ocrModelChain()[0];
       const destinationMode = currentDestinationMode();
       const captureFinishedAt = new Date();
       const captureStartedMs = Date.parse(sessionStartedAt);

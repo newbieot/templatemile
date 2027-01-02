@@ -1,5 +1,10 @@
 # Changelog
 
+## v26.81 — Pergantian model OCR otomatis pada 15 Januari
+
+- Memakai GPT-6 Luna Fast dengan cadangan GPT-6 Luna sampai 14 Januari 2027. Mulai 15 Januari 2027 pukul 00.00 WIB, model utama beralih ke DeepSeek V4.1 Flash dengan cadangan GLM-5.3-Flash.
+- Jadwal berlaku untuk OCR PDF, alur Kamera dan Review, serta verifikasi wilayah CN23. Halaman yang sudah terbuka juga memperbarui pilihan model saat jadwal tiba.
+
 ## v26.80 — Mile Kiriman Lokal Helper 0.1.1: perbaikan validasi Berat, tombol + Koli, dan ranking kode pos
 
 - Memperbaiki error `Berat harus angka` pada `#koli_weight` setelah klik `Paket` dengan `fillSettled()` / `fillWeight()` yang menunggu Vue `nextTick` menyinkronkan nilai ke `<el-input>` sebelum `blur()` dan mengulang validasi otomatis bila `.el-form-item.is-error` masih aktif.

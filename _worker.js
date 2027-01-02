@@ -1,4 +1,4 @@
-const APP_VERSION = '20261226-26.80-mile-lokal-011-weight-fix';
+const APP_VERSION = '20270102-26.81-ocr-model-cutover';
 const COSMOS_ENDPOINT = 'https://api.cosmosin.io/v1/chat/completions';
 const FIREBASE_LOGIN_ENDPOINT = 'https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword';
 const FIREBASE_RESET_ENDPOINT = 'https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode';
@@ -51,7 +51,7 @@ const PUBLIC_ASSETS = new Set([
   '/assets/vendor/sheetjs/xlsx.full.min.js', '/assets/vendor/pdfjs/pdf.min.js', '/assets/vendor/pdfjs/pdf.worker.min.js',
   '/assets/data/postcodes-indonesia.json',
   '/assets/js/postcode-zones.js', '/assets/js/postcode-national.js', '/assets/js/app-core.js',
-  '/assets/js/ai-pdf-beta-r2.js', '/assets/js/camera-store.js', '/assets/js/camera-sync.js',
+  '/assets/js/ocr-model-policy.js', '/assets/js/ai-pdf-beta-r2.js', '/assets/js/camera-store.js', '/assets/js/camera-sync.js',
   '/assets/js/ui.js', '/assets/js/template-picker.js', '/assets/js/events-v16.js',
   '/downloads/Mile-Camera-0.1.1.apk', '/downloads/Mile-Camera-0.1.3.apk', '/downloads/Mile-Camera-0.1.4.apk',
   '/downloads/Mile-Camera-0.1.4-source.zip',

@@ -246,7 +246,7 @@
               <div class="ai-security-note">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.7 2.8 8.2 7 10 4.2-1.8 7-5.3 7-10V6l-7-3Z"/><path d="m9.2 12 1.8 1.8 3.8-4"/></svg>
                 <p>Cloudflare Pages Function menambahkan kredensial CosmosHub di server. Browser hanya mengirim isi permintaan AI dan tidak pernah menerima API key.</p>
-                <span class="ai-server-build" aria-label="Versi aplikasi">Secure Gateway · v26.80</span>
+                <span class="ai-server-build" aria-label="Versi aplikasi">Secure Gateway · v26.81</span>
               </div>
               <div class="form-grid form-grid--two ai-config-grid">
                 <div class="form-group">
@@ -257,9 +257,9 @@
                       <option value="glm-5.3-flash:eco" data-input-usd-per-million="0.03" data-cached-input-usd-per-million="0.003" data-output-usd-per-million="0.1">GLM-5.3-Flash Eco · $0.03/$0.10</option>
                       <option value="deepseek-v4.1-flash:eco" data-input-usd-per-million="0.03" data-cached-input-usd-per-million="0.003" data-output-usd-per-million="0.12">DeepSeek V4.1 Flash Eco · $0.03/$0.12</option>
                       <option value="minimax-m3.1-flash:eco" data-input-usd-per-million="0.03" data-cached-input-usd-per-million="0.003" data-output-usd-per-million="0.12">MiniMax-M3.1-Flash Eco · $0.03/$0.12</option>
-                      <option value="gpt-6-luna" data-input-usd-per-million="0.035" data-cached-input-usd-per-million="0.0035" data-output-usd-per-million="0.1">GPT-6 Luna · $0.035/$0.10 · Fallback otomatis</option>
+                      <option value="gpt-6-luna" data-input-usd-per-million="0.035" data-cached-input-usd-per-million="0.0035" data-output-usd-per-million="0.1">GPT-6 Luna · $0.035/$0.10</option>
                       <option value="qwen3.8-27b" data-input-usd-per-million="0.05" data-cached-input-usd-per-million="0.0125" data-output-usd-per-million="1.57">Qwen3.8 27B · $0.05/$1.57</option>
-                      <option value="gpt-6-luna-fast" data-input-usd-per-million="0.053" data-cached-input-usd-per-million="0.0053" data-output-usd-per-million="0.15" selected>GPT-6 Luna Fast · $0.053/$0.15 · Default OCR</option>
+                      <option value="gpt-6-luna-fast" data-input-usd-per-million="0.053" data-cached-input-usd-per-million="0.0053" data-output-usd-per-million="0.15" selected>GPT-6 Luna Fast · $0.053/$0.15</option>
                       <option value="kimi-k3.2-flash:eco" data-input-usd-per-million="0.06" data-cached-input-usd-per-million="0.006" data-output-usd-per-million="0.24">Kimi K3.2 Flash Eco · $0.06/$0.24</option>
                       <option value="deepseek-v4.1-flash" data-input-usd-per-million="0.065" data-cached-input-usd-per-million="0.005" data-output-usd-per-million="0.35">DeepSeek V4.1 Flash · $0.065/$0.35</option>
                       <option value="deepseek-v4.1-flash-1214" data-input-usd-per-million="0.065" data-cached-input-usd-per-million="0.005" data-output-usd-per-million="0.35">DeepSeek V4.1 Flash 1214 · $0.065/$0.35</option>
@@ -290,7 +290,7 @@
                       <option value="kimi-k3.1-pro-abliterated" data-input-usd-per-million="2.1" data-cached-input-usd-per-million="0.21" data-output-usd-per-million="4.2">Kimi K3.1 Pro Abliterated · $2.10/$4.20</option>
                     </optgroup>
                   </select></div>
-                  <span class="field-hint">Katalog 35 model vision CosmosIn (23 Des 2026), diurutkan dari tarif input USD termurah per 1 juta token. Default OCR memakai GPT-6 Luna Fast melalui jalur langsung tanpa R2 dengan fallback otomatis GPT-6 Luna. Gunakan Tes layanan AI untuk menguji model satu per satu. Batas server Gemini 120 detik dan model lain 150 detik per permintaan.</span>
+                  <span class="field-hint">Katalog 35 model vision CosmosIn (23 Des 2026), diurutkan dari tarif input USD termurah per 1 juta token. Default OCR mengikuti jadwal pergantian model. Profil Turbo memakai jalur langsung tanpa R2. Gunakan Tes layanan AI untuk menguji model satu per satu. Batas server Gemini 120 detik dan model lain 150 detik per permintaan.</span>
                 </div>
                 <div class="form-group full-width">
                   <label for="aiAccuracyMode">Mode ekstraksi</label>
@@ -305,11 +305,11 @@
                 <div class="form-group full-width">
                   <label for="aiNetworkMode">Profil koneksi internet</label>
                   <div class="select-shell"><select id="aiNetworkMode">
-                    <option value="normal" selected>GPT-6 Luna Fast · 15 halaman × 5 jalur · Default</option>
+                    <option value="normal" selected>Turbo langsung · 15 halaman × 5 jalur · Default</option>
                     <option value="auto">Otomatis · batasi jika koneksi lambat</option>
                     <option value="unstable">Internet tidak stabil · hemat data</option>
                   </select></div>
-                  <span class="field-hint" id="aiNetworkModeHint">GPT-6 Luna Fast memakai 15 halaman × 5 jalur.</span>
+                  <span class="field-hint" id="aiNetworkModeHint">Profil Turbo memakai maksimal 15 halaman × 5 jalur.</span>
                 </div>
                 <div class="form-group full-width">
                   <label for="aiSpeedPreset">Preset kecepatan</label>
@@ -330,7 +330,7 @@
                     <option value="6">6 halaman</option>
                     <option value="8">8 halaman</option>
                     <option value="10">10 halaman · pilihan lebih ringan</option>
-                    <option value="15" selected>15 halaman · default GPT-6 Luna Fast</option>
+                    <option value="15" selected>15 halaman · default</option>
                   </select></div>
                   <span class="field-hint">Gemini dan model R2 dapat memakai maksimal 15 halaman per request.</span>
                 </div>
@@ -341,7 +341,7 @@
                     <option value="2">2 jalur · lebih ringan</option>
                     <option value="3">3 jalur</option>
                     <option value="4">4 jalur · cepat dan stabil</option>
-                    <option value="5" selected>5 jalur · default GPT-6 Luna Fast</option>
+                    <option value="5" selected>5 jalur · default</option>
                   </select></div>
                   <span class="field-hint">Gemini dibatasi maksimal 3 jalur. Model lain dapat memakai hingga 5 jalur.</span>
                 </div>
@@ -580,9 +580,10 @@
   <script src="/assets/js/postcode-zones.js?v=20261028-ocr-models-1" defer></script>
   <script src="/assets/js/postcode-national.js?v=20261217-batam-pos-1" defer></script>
   <script src="/assets/js/app-core.js?v=20261217-batam-pos-1" defer></script>
-  <script src="/assets/js/ai-pdf-beta-r2.js?v=20261223-gpt6-luna-fast-1" defer></script>
+  <script src="/assets/js/ocr-model-policy.js?v=20270102-ocr-cutover-1" defer></script>
+  <script src="/assets/js/ai-pdf-beta-r2.js?v=20270102-ocr-cutover-1" defer></script>
   <script src="/assets/js/camera-store.js?v=20261006-camera-draft-expiry" defer></script>
-  <script src="/assets/js/camera-sync.js?v=20261223-gpt6-luna-fast-1" defer></script>
+  <script src="/assets/js/camera-sync.js?v=20270102-ocr-cutover-1" defer></script>
   <script src="/assets/js/ui.js?v=20261009-camera-update-1" defer></script>
   <script src="/assets/js/template-picker.js?v=20260927-26.02-customer-template-search" defer></script>
   <script src="/assets/js/events-v16.js?v=20261016-pn-batam-subservice-1" defer></script>

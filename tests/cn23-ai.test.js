@@ -1,3 +1,4 @@
+const { modelPolicySource, BeforeOcrCutoverDate } = require('./ocr-clock.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -55,7 +56,9 @@ const sandbox = {
   }
 };
 sandbox.window = sandbox;
+sandbox.Date = BeforeOcrCutoverDate;
 vm.createContext(sandbox);
+vm.runInContext(modelPolicySource, sandbox);
 vm.runInContext(fs.readFileSync(path.join(root, 'assets/js/ai-pdf-beta-r2.js'), 'utf8'), sandbox, {
   filename: 'ai-pdf-beta-r2.js'
 });
@@ -238,6 +241,7 @@ const normalized = (address, options = {}) => ai.normalizeRows([{
     { _rowId: 'ai-reg-1', name: 'KEPALA SMAN 1 TOAPAYA', address: 'JL. GESEK KM. 16 BINTAN KEPRI', phone: '0', zip: '', cw: '0.20', outsideBatam: true },
     { _rowId: 'ai-reg-2', name: 'KEPALA MTSN 1 BENGKALIS', address: 'JL. H.R. SUBRANTAS WONOSARI KELEMANTAN BENGKALIS RIAU', phone: '0', zip: '', cw: '0.20', outsideBatam: true }
   ];
+  const afterCutoverRows = structuredClone(aiRowsToVerify);
   assert.equal(sandbox.__mileCore.getNationalPostcodeMatch(aiRowsToVerify[0], { destinationMode: 'cn23' }).status, 'needs_review');
   const aiVerifySummary = await ai.verifyNationalRegionsWithAI(aiRowsToVerify, { destinationMode: 'cn23', verifyAllOutside: true });
   assert.equal(aiProxyCalls.length, 2, 'Falls back from gpt-6-luna-fast to gpt-6-luna');
@@ -257,6 +261,13 @@ const normalized = (address, options = {}) => ai.normalizeRows([{
   assert.equal(resolved0.selected.village, 'TOAPAYA SELATAN');
   assert.equal(resolved0.selected.district, 'TOAPAYA');
   assert.equal(resolved0.selected.city, 'BINTAN');
+  aiProxyCalls.length = 0;
+  sandbox.Date = class extends Date { static now() { return Date.parse('2027-01-15T00:00:00+07:00'); } };
+  const afterCutoverSummary = await ai.verifyNationalRegionsWithAI(afterCutoverRows, { destinationMode: 'cn23', verifyAllOutside: true });
+  assert.equal(afterCutoverSummary.resolved, 2);
+  assert.deepEqual(aiProxyCalls.map(call => call.body.body.model), ['deepseek-v4.1-flash', 'glm-5.3-flash']);
+  assert.equal(aiProxyCalls[0].body.body.response_format.type, 'json_object');
+  sandbox.Date = BeforeOcrCutoverDate;
   const builtAiQueue = sandbox.__mileCore.buildCn23QueueRows(aiRowsToVerify, {
     clientMode: 'KORPORAT', corporateTemplate: 'BSN_BATAM', cn23PaymentMethod: 'INVOICE', destinationMode: 'cn23'
   });

@@ -1,3 +1,4 @@
+const { modelPolicySource, BeforeOcrCutoverDate } = require('./ocr-clock.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -55,7 +56,9 @@ const sandbox = {
   clearInterval
 };
 sandbox.window = sandbox;
+sandbox.Date = BeforeOcrCutoverDate;
 vm.createContext(sandbox);
+vm.runInContext(modelPolicySource, sandbox);
 
 vm.runInContext(fs.readFileSync(path.join(root, 'assets/js/app-core.js'), 'utf8'), sandbox, {
   filename: 'app-core.js'
@@ -85,7 +88,7 @@ assert.match(aiRuntimeSource, /Math\.min\(15, Number\(\$\('aiPagesPerRequest'\)/
 assert.match(aiRuntimeSource, /Math\.min\(BETA_MAX_AI_CONCURRENCY, Number\(\$\('aiConcurrency'\)/);
 assert.match(aiRuntimeSource, /normal: \{\s*key: 'normal', label: 'Turbo langsung', maxPagesPerRequest: 15, maxConcurrency: BETA_MAX_AI_CONCURRENCY/);
 assert.match(aiRuntimeSource, /const STORAGE_KEY = 'mile-ai-config-beta-r2-v10'/);
-assert.match(aiRuntimeSource, /const DEFAULT_MODEL = GPT_LUNA_FAST_MODEL/);
+
 assert.match(aiRuntimeSource, /const FIRST_PASS_MAX_SIDE = 1150/);
 assert.match(aiRuntimeSource, /const FIRST_PASS_JPEG_QUALITY = 0\.72/);
 assert.match(aiRuntimeSource, /const BETA_PREPARE_CONCURRENCY = 2/);
@@ -100,9 +103,9 @@ assert.match(aiRuntimeSource, /const OCR_MODEL_MAX_ATTEMPTS = 2/);
 assert.match(aiRuntimeSource, /const OCR_RETRY_DELAY_MS = 500/);
 assert.match(aiRuntimeSource, /while \(inFlight\.size >= activeAiLimit\)/);
 assert.match(aiRuntimeSource, /activeAiLimit = workerCount/);
-assert.match(aiRuntimeSource, /const PRIMARY_FALLBACK_MODEL = GPT_LUNA_MODEL/);
-assert.match(aiRuntimeSource, /const OCR_FALLBACK_CHAIN = CAMERA_FALLBACK_CHAIN/);
-assert.match(aiRuntimeSource, /Object\.freeze\(\[DEFAULT_MODEL, PRIMARY_FALLBACK_MODEL\]\)/);
+
+
+
 assert.doesNotMatch(aiRuntimeSource, /AUTO_FALLBACK_MODEL = 'qwen/);
 assert.doesNotMatch(aiRuntimeSource, /DEEPSEEK_R2_MODEL/);
 assert.match(aiRuntimeSource, /return publicUrl \? payload\.url : \(payload\.ref \|\| payload\.url\)/);
@@ -114,13 +117,13 @@ assert.match(aiRuntimeSource, /betaRemoteImagesAvailable = !config\.cameraDirect
 assert.match(aiRuntimeSource, /const audits = pendingAudits\.filter\(Boolean\)/);
 assert.match(aiRuntimeSource, /const runAudit = createTaskPool\(auditWorkerCount\)/);
 assert.match(aiRuntimeSource, /Promise\.all\(audits\.map\(audit => runAudit/);
-assert.match(betaHtmlSource, /Turbo langsung · GPT-6 Luna Fast 15 halaman × 5 jalur · Default/);
-assert.match(betaHtmlSource, /Secure Gateway · Beta v26\.80/);
-assert.match(betaHtmlSource, /<option value="gpt-6-luna"[^>]*>GPT-6 Luna · \$0\.035\/\$0\.10 · Fallback otomatis<\/option>/);
-assert.match(betaHtmlSource, /<option value="gpt-6-luna-fast" data-input-usd-per-million="0\.053" data-cached-input-usd-per-million="0\.0053" data-output-usd-per-million="0\.15" selected>GPT-6 Luna Fast · \$0\.053\/\$0\.15 · Default OCR<\/option>/);
+assert.match(betaHtmlSource, /Turbo langsung · 15 halaman × 5 jalur · Default/);
+assert.match(betaHtmlSource, /Secure Gateway · Beta v26\.81/);
+assert.match(betaHtmlSource, /<option value="gpt-6-luna"[^>]*>GPT-6 Luna · \$0\.035\/\$0\.10<\/option>/);
+assert.match(betaHtmlSource, /<option value="gpt-6-luna-fast" data-input-usd-per-million="0\.053" data-cached-input-usd-per-million="0\.0053" data-output-usd-per-million="0\.15" selected>GPT-6 Luna Fast · \$0\.053\/\$0\.15<\/option>/);
 assert.doesNotMatch(betaHtmlSource, /value="gemini-3\.[1567]/);
 assert.match(betaHtmlSource, /<option value="15" selected>15 halaman · preset Turbo<\/option>/);
-assert.match(betaHtmlSource, /<option value="5" selected>5 jalur · default GPT-6 Luna Fast<\/option>/);
+assert.match(betaHtmlSource, /<option value="5" selected>5 jalur · default<\/option>/);
 assert.match(aiRuntimeSource, /createBetaProbeBlob/);
 assert.match(workerSource, /const BETA_IMAGE_REFERENCE_PREFIX = 'mile-r2:'/);
 assert.match(workerSource, /'kimi-k3\.2-flash:eco'/);

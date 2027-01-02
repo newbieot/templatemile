@@ -217,7 +217,7 @@ Hasil yang benar:
 {
   "ok": true,
   "service": "mile-posnew-secure-gateway",
-  "version": "20261226-26.80-mile-lokal-011-weight-fix",
+  "version": "20270102-26.81-ocr-model-cutover",
   "cosmosConfigured": true,
   "firebaseConfigured": true,
   "sessionConfigured": true,

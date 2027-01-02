@@ -53,7 +53,9 @@ const sandbox = {
     return { json: async () => ({ ok: true }) };
   }
 };
-vm.runInNewContext(source, sandbox, { filename: 'camera-sync.js' });
+vm.createContext(sandbox);
+vm.runInContext(require('./ocr-clock.cjs').modelPolicySource, sandbox);
+vm.runInContext(source, sandbox, { filename: 'camera-sync.js' });
 
 async function run() {
   const saved = await window.MileCameraSync.saveBatchResults('CAM-12345678', 1, Date.now(), 'HP Uji', 2);

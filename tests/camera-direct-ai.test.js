@@ -1,3 +1,4 @@
+const { modelPolicySource, BeforeOcrCutoverDate } = require('./ocr-clock.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -68,7 +69,9 @@ const sandbox = {
   clearInterval
 };
 sandbox.window = sandbox;
+sandbox.Date = BeforeOcrCutoverDate;
 vm.createContext(sandbox);
+vm.runInContext(modelPolicySource, sandbox);
 vm.runInContext(source, sandbox, { filename: 'ai-pdf-beta-r2.js' });
 
 const ai = sandbox.MileAI._test;
@@ -138,8 +141,6 @@ assert.match(source, /const AUDIT_AI_CONCURRENCY = 2/);
 assert.match(source, /const CAMERA_DIRECT_BATCH_RAW_BYTES = 20 \* 1024 \* 1024/);
 assert.match(source, /onError\(\{ error \}\)[\s\S]*?activeAiLimit = 1/);
 assert.match(source, /config\.cameraDirect && \[429, 520\]\.includes\(timing\.errorStatus\)/);
-assert.match(source, /const CAMERA_DEFAULT_MODEL = GPT_LUNA_FAST_MODEL/);
-assert.match(source, /CAMERA_FALLBACK_CHAIN = Object\.freeze\(\[DEFAULT_MODEL, PRIMARY_FALLBACK_MODEL\]\)/);
 assert.match(source, /const CAMERA_REQUEST_TIMEOUT_MS = 165 \* 1000/);
 assert.match(source, /const CAMERA_MODEL_MAX_ATTEMPTS = 1/);
 assert.match(source, /input=\$\{directCameraInput \? 'jpeg' : 'pdf'\}/);
@@ -148,8 +149,8 @@ assert.match(source, /Foto asli siap · belum mengirim gambar/);
 assert.match(source, /directCameraInput \? null : await pdf\.getPage\(pageNumber\)/);
 assert.match(source, /chunkTimings: publicChunkTimings/);
 assert.doesNotMatch(cameraHtml, /id="(?:aiModelSelect|cameraAiModel)"|Model AI \(Vision\)/);
-assert.match(cameraRuntime, /const DEFAULT_AI_MODEL = 'gpt-6-luna-fast'/);
-assert.match(cameraRuntime, /aiModel: DEFAULT_AI_MODEL/);
+assert.match(cameraRuntime, /const \{ ocrModelChain \} = window\.MileOcrModelPolicy/);
+assert.match(cameraRuntime, /aiModel: ocrModelChain\(\)\[0\]/);
 assert.match(reviewHtml, /value="gpt-6-luna-fast"[^>]* selected/);
 assert.match(reviewHtml, /id="aiPagesPerRequest"><option value="7" selected/);
 assert.match(reviewHtml, /id="aiConcurrency"><option value="7" selected/);

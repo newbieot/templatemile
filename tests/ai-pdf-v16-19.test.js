@@ -1,3 +1,4 @@
+const { modelPolicySource, BeforeOcrCutoverDate } = require('./ocr-clock.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -50,7 +51,9 @@ const sandbox = {
   clearInterval
 };
 sandbox.window = sandbox;
+sandbox.Date = BeforeOcrCutoverDate;
 vm.createContext(sandbox);
+vm.runInContext(modelPolicySource, sandbox);
 
 vm.runInContext(fs.readFileSync(path.join(root, 'assets/js/app-core.js'), 'utf8'), sandbox, {
   filename: 'app-core.js'
@@ -67,12 +70,12 @@ const ai = sandbox.MileAI._test;
 sandbox.navigator.onLine = false;
 assert.equal(ai.resolveNetworkProfile('normal').key, 'normal');
 assert.doesNotMatch(aiRuntimeSource, /while \(navigator\.onLine === false\)/);
-assert.match(aiRuntimeSource, /const DEFAULT_MODEL = GPT_LUNA_FAST_MODEL/);
-assert.match(aiRuntimeSource, /const PRIMARY_FALLBACK_MODEL = GPT_LUNA_MODEL/);
-assert.match(aiRuntimeSource, /Object\.freeze\(\[DEFAULT_MODEL, PRIMARY_FALLBACK_MODEL\]\)/);
+
+
+
 assert.doesNotMatch(aiRuntimeSource, /AUTO_FALLBACK_MODEL = 'qwen/);
-assert.match(appHtmlSource, /<option value="gpt-6-luna"[^>]*>GPT-6 Luna · \$0\.035\/\$0\.10 · Fallback otomatis<\/option>/);
-assert.match(appHtmlSource, /<option value="gpt-6-luna-fast" data-input-usd-per-million="0\.053" data-cached-input-usd-per-million="0\.0053" data-output-usd-per-million="0\.15" selected>GPT-6 Luna Fast · \$0\.053\/\$0\.15 · Default OCR<\/option>/);
+assert.match(appHtmlSource, /<option value="gpt-6-luna"[^>]*>GPT-6 Luna · \$0\.035\/\$0\.10<\/option>/);
+assert.match(appHtmlSource, /<option value="gpt-6-luna-fast" data-input-usd-per-million="0\.053" data-cached-input-usd-per-million="0\.0053" data-output-usd-per-million="0\.15" selected>GPT-6 Luna Fast · \$0\.053\/\$0\.15<\/option>/);
 assert.doesNotMatch(appHtmlSource, /value="gemini-3\.[1567]/);
 sandbox.navigator.onLine = true;
 

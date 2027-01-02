@@ -46,7 +46,7 @@ assert.equal(zones.isLocalBatam({ city: 'DELI SERDANG', district: 'GALANG' }), f
         const sheet = reread.Sheets[reread.SheetNames[0]];
         downloads.push({ filename, sheet, rows: xlsx.utils.sheet_to_json(sheet) });
       } };
-      for (const source of ['postcode-zones', 'postcode-national', 'app-core', 'camera-sync', 'events-v16']) {
+      for (const source of ['postcode-zones', 'postcode-national', 'app-core', 'ocr-model-policy', 'camera-sync', 'events-v16']) {
         w.eval(fs.readFileSync(`assets/js/${source}.js`, 'utf8'));
       }
       await new Promise(resolve => w.setTimeout(resolve, 10));

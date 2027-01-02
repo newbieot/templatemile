@@ -5,7 +5,7 @@
   let cameraImportRunning = false;
   let aiProcessingActive = false;
   let sessionProfileSaveQueue = Promise.resolve();
-  const DEFAULT_CAMERA_MODEL = 'gpt-6-luna-fast';
+  const { ocrModelChain } = window.MileOcrModelPolicy;
   const CAMERA_CHUNK_SIZE = 7;
   const CAMERA_CONCURRENCY = 7;
 
@@ -100,7 +100,7 @@
       captureDurationSeconds,
       processingDurationSeconds: Number(runMetrics?.durationSeconds || session?.durationSeconds || 0),
       totalDurationSeconds,
-      model: String(runMetrics?.model || DEFAULT_CAMERA_MODEL),
+      model: String(runMetrics?.model || ocrModelChain()[0]),
       chunkSize: Number(runMetrics?.chunkSize || CAMERA_CHUNK_SIZE),
       concurrency: Number(runMetrics?.concurrency || CAMERA_CONCURRENCY),
       chunkTimings: Array.isArray(runMetrics?.chunkTimings) ? runMetrics.chunkTimings : [],

@@ -66,17 +66,13 @@
   const DEEPSEEK_MODEL = 'deepseek-v4.1-flash';
   const GPT_LUNA_FAST_MODEL = 'gpt-6-luna-fast';
   const GPT_LUNA_MODEL = 'gpt-6-luna';
-  const DEFAULT_MODEL = GPT_LUNA_FAST_MODEL;
-  const CAMERA_DEFAULT_MODEL = GPT_LUNA_FAST_MODEL;
+  const { ocrModelChain, resolveOcrModel, nextFallbackModel, syncModelSelect, onModelCutover } = window.MileOcrModelPolicy;
   const CAMERA_BATCH_SIZE = 7;
   const CAMERA_AI_CONCURRENCY = 7;
   const CAMERA_DIRECT_IMAGE_MAX_BYTES = 4 * 1024 * 1024;
   // New captures are JPEG <= 120 KB. Older large captures are resized only
   // when needed so a seven-image batch still fits the gateway's JSON limit.
   const CAMERA_DIRECT_BATCH_RAW_BYTES = 20 * 1024 * 1024;
-  const PRIMARY_FALLBACK_MODEL = GPT_LUNA_MODEL;
-  const CAMERA_FALLBACK_CHAIN = Object.freeze([DEFAULT_MODEL, PRIMARY_FALLBACK_MODEL]);
-  const OCR_FALLBACK_CHAIN = CAMERA_FALLBACK_CHAIN;
   const activeControllers = new Set();
   const geminiStructuredOutputUnsupported = new Set();
   const geminiReasoningEffortUnsupported = new Set();
@@ -102,7 +98,7 @@
 
   function pageDefaultModel() {
     const configured = String(document.body?.dataset?.pdfDefaultModel || '').trim();
-    return COSMOS_MODELS.has(configured) ? configured : DEFAULT_MODEL;
+    return resolveOcrModel(COSMOS_MODELS.has(configured) ? configured : '');
   }
 
   function isGeminiModel(model) {
@@ -153,6 +149,10 @@
     const adapted = { ...body, model };
     delete adapted.response_format;
     delete adapted.reasoning_effort;
+    if (!model.startsWith('gpt-') && 'max_completion_tokens' in adapted) {
+      adapted.max_tokens ??= Math.max(2048, adapted.max_completion_tokens - 2048);
+      delete adapted.max_completion_tokens;
+    }
     if (isGeminiModel(model)) {
       delete adapted.temperature;
       delete adapted.top_p;
@@ -231,8 +231,11 @@
   function getConfig() {
     const cameraDirect = isCameraDirectMode();
     const protocol = 'openai';
-    const selectedModel = String($('aiModel')?.value || (cameraDirect ? CAMERA_DEFAULT_MODEL : pageDefaultModel())).trim();
-    const model = COSMOS_MODELS.has(selectedModel) ? selectedModel : (cameraDirect ? CAMERA_DEFAULT_MODEL : pageDefaultModel());
+    const selectedModel = String($('aiModel')?.value || '').trim();
+    const model = COSMOS_MODELS.has(selectedModel)
+      ? resolveOcrModel(selectedModel)
+      : (cameraDirect ? ocrModelChain()[0] : pageDefaultModel());
+    syncModelSelect($('aiModel'), model);
     const accuracyMode = IMAGE_PROFILES[$('aiAccuracyMode')?.value] ? $('aiAccuracyMode').value : DEFAULT_ACCURACY_MODE;
     const speedPreset = SPEED_PRESETS[$('aiSpeedPreset')?.value] ? $('aiSpeedPreset').value : DEFAULT_SPEED_PRESET;
     const defaultPreset = speedPresetForModel(DEFAULT_SPEED_PRESET, model);
@@ -335,7 +338,7 @@
 
   function loadNonSecretConfig() {
     if (isCameraDirectMode()) {
-      if ($('aiModel')) $('aiModel').value = CAMERA_DEFAULT_MODEL;
+      syncModelSelect($('aiModel'), ocrModelChain()[0]);
       if ($('aiAccuracyMode')) $('aiAccuracyMode').value = DEFAULT_ACCURACY_MODE;
       if ($('aiNetworkMode')) $('aiNetworkMode').value = 'normal';
       if ($('aiSpeedPreset')) $('aiSpeedPreset').value = 'fast';
@@ -344,7 +347,7 @@
       return;
     }
     // Removed model choices from old sessions return to the current page default.
-    if ($('aiModel')) $('aiModel').value = pageDefaultModel();
+    syncModelSelect($('aiModel'), pageDefaultModel());
     try {
       // Hapus konfigurasi lama agar mode Auto/Hemat data tidak terbawa sebagai default.
       ['mile-ai-config-v11','mile-ai-config-v12','mile-ai-config-v13','mile-ai-config-v14','mile-ai-config-v15','mile-ai-config-v16','mile-ai-config-v16-4','mile-ai-config-v16-5','mile-ai-config-v16-6','mile-ai-config-v16-9','mile-ai-config-v16-10','mile-ai-config-v16-11','mile-ai-config-v16-12','mile-ai-config-v16-13','mile-ai-config-v16-14','mile-ai-config-v16-15','mile-ai-config-v16-16','mile-ai-config-beta-r2-v3','mile-ai-config-beta-r2-v4','mile-ai-config-beta-r2-v5','mile-ai-config-beta-r2-v6','mile-ai-config-beta-r2-v7','mile-ai-config-beta-r2-v8','mile-ai-config-beta-r2-v9'].forEach(key => sessionStorage.removeItem(key));
@@ -1666,17 +1669,12 @@ ${clipped}`
     return isGeminiModel(model) ? CAMERA_GEMINI_38_TIMEOUT_MS : CAMERA_REQUEST_TIMEOUT_MS;
   }
 
-  function nextFallbackModel(model, config = {}) {
-    const chain = config.cameraDirect ? CAMERA_FALLBACK_CHAIN : OCR_FALLBACK_CHAIN;
-    const index = chain.indexOf(String(model || '').trim());
-    return index >= 0 ? (chain[index + 1] || '') : '';
-  }
-
   function isAutoFallbackEligible(config, error) {
-    if (cancelled || error?.name === 'AbortError' || !nextFallbackModel(config?.model, config)) return false;
+    if (cancelled || error?.name === 'AbortError' || !nextFallbackModel(config?.model)) return false;
     if (isR2BridgeFailure(error)) return false;
+    if (resolveOcrModel(config.model) !== config.model) return true;
     const status = Number(error?.status || 0);
-    if (config?.cameraDirect && status === 400 && CAMERA_FALLBACK_CHAIN.includes(String(config?.model || '').trim())) return true;
+    if (config?.cameraDirect && status === 400 && ocrModelChain().includes(String(config?.model || '').trim())) return true;
     if (config?.cameraDirect && status === 400 && /model.{0,48}(?:not allowed|not found|unsupported|tidak diizinkan|tidak ditemukan|tidak didukung)/i.test(String(error?.message || ''))) return true;
     if (!status) return true;
     if ([404, 408, 409, 425, 429].includes(status) || (status >= 500 && status <= 599)) return true;
@@ -1708,11 +1706,11 @@ ${clipped}`
 
   async function callProxyWithRetry(config, body, label = '', hooks = {}) {
     const configuredModel = String(config?.model || body?.model || '').trim();
-    let requestModel = String(body?.model || configuredModel).trim();
+    let requestModel = resolveOcrModel(String(body?.model || configuredModel).trim());
     const modelState = config?.cameraDirect ? config.cameraModelState : null;
     // Share failures within this batch so queued groups avoid a route that just stalled.
     while (modelState?.blocked.has(requestModel)) {
-      const nextModel = nextFallbackModel(requestModel, config);
+      const nextModel = nextFallbackModel(requestModel);
       const error = modelState.errors.get(requestModel);
       if (!nextModel) throw error || new Error('Model kamera sedang tidak memberi respons. Foto tetap tersimpan untuk dicoba ulang.');
       hooks.onFallback?.({ from: requestModel, to: nextModel, error });
@@ -1722,7 +1720,7 @@ ${clipped}`
       ? { ...config, model: requestModel, cameraModelDeadline: performance.now() + cameraModelTimeoutMs(requestModel) }
       : (requestModel === configuredModel ? config : { ...config, model: requestModel });
     let requestBody = adaptRequestBodyForModel(body, requestModel, requestConfig);
-    const isFallbackModel = OCR_FALLBACK_CHAIN.includes(requestModel);
+    const isFallbackModel = ocrModelChain().includes(requestModel);
     const maxAttempts = config?.cameraDirect
       ? CAMERA_MODEL_MAX_ATTEMPTS
       : (isFallbackModel ? OCR_MODEL_MAX_ATTEMPTS : MAX_RETRIES);
@@ -1838,7 +1836,7 @@ ${clipped}`
         await cancellableSleep(delay);
       }
     }
-    const nextModel = nextFallbackModel(requestModel, requestConfig);
+    const nextModel = nextFallbackModel(requestModel);
     if (nextModel && isAutoFallbackEligible(requestConfig, lastError)) {
       hooks.onFallback?.({ from: requestModel, to: nextModel, error: lastError });
       const transition = `${requestModel}->${nextModel}`;
@@ -2698,7 +2696,7 @@ ${clipped}`
       }));
       progressLaneStates = chunkStates;
       const workerCount = Math.min(config.concurrency, config.cameraDirect ? CAMERA_AI_CONCURRENCY : BETA_MAX_AI_CONCURRENCY, chunks.length);
-      let activeAiLimit = !config.cameraDirect && config.model === DEFAULT_MODEL
+      let activeAiLimit = !config.cameraDirect && config.model === ocrModelChain()[0]
         ? Math.min(BETA_INITIAL_AI_CONCURRENCY, workerCount)
         : workerCount;
       let completedChunks = 0;
@@ -3260,7 +3258,7 @@ ${clipped}`
         const recovered = await recoverCameraPages(mergedRows, Array.from({ length: pageCount }, (_, i) => i + 1), async (page, round) => {
           if (cancelled) throw new DOMException('Proses dibatalkan pengguna.', 'AbortError');
           setTransferProgress(0, `Membaca ulang foto ${page} secara terpisah · percobaan ${round}/2`);
-          const recoveryConfig = { ...config, model: round === 1 ? config.model : PRIMARY_FALLBACK_MODEL };
+          const recoveryConfig = { ...config, model: round === 1 ? resolveOcrModel(config.model) : ocrModelChain()[1] };
           const url = await blobToDataUrl(cameraImages[page - 1].blob);
           const body = buildApiBody(recoveryConfig, buildPrompt(page, page, recoveryConfig), [{ page, label: `HALAMAN ${page} — FOTO TUNGGAL`, url }], extractionTokenLimit(1));
           const payload = await callProxyWithRetry(recoveryConfig, body, `pemulihan foto ${page}`);
@@ -3358,7 +3356,7 @@ ${clipped}`
         fileCount: 1,
         pageCount,
         model: betaPerf.fallbackModels.length
-          ? [config?.model || DEFAULT_MODEL, ...betaPerf.fallbackModels].join(' -> ')
+          ? [config?.model || ocrModelChain()[0], ...betaPerf.fallbackModels].join(' -> ')
           : (config?.model || ''),
         chunkSize: config?.pagesPerRequest || 1,
         concurrency: config?.concurrency || 1,
@@ -3401,6 +3399,11 @@ ${clipped}`
     loadNonSecretConfig();
     updateSpeedPresetHint();
     updateNetworkModeHint();
+    onModelCutover(() => {
+      syncModelSelect($('aiModel'), $('aiModel')?.value);
+      updateSpeedPresetHint();
+      refreshConfigStatus();
+    });
     ['aiModel', 'aiAccuracyMode'].forEach(id => {
       $(id)?.addEventListener('change', () => {
         if (id === 'aiModel') {
@@ -3461,19 +3464,7 @@ ${clipped}`
       '7. Balas HANYA JSON valid tanpa markdown: {"regions":[{"idx":0,"village":"...","district":"...","city":"...","province":"...","postcode":"28711"}]}.'
     ].join('\n');
     const maxTokens = Math.min(4096, Math.max(800, items.length * 140));
-    if (String(model || '').startsWith('gpt-')) {
-      return {
-        model,
-        messages: [
-          { role: 'system', content: systemPrompt },
-          { role: 'user', content: JSON.stringify({ items }) }
-        ],
-        max_completion_tokens: Math.max(4096, maxTokens + 2048),
-        reasoning_effort: 'low',
-        response_format: { type: 'json_object' }
-      };
-    }
-    return {
+    return adaptRequestBodyForModel({
       model,
       messages: [
         { role: 'system', content: systemPrompt },
@@ -3481,7 +3472,7 @@ ${clipped}`
       ],
       max_tokens: maxTokens,
       temperature: 0.1
-    };
+    }, model);
   }
 
   function parseNationalRegionVerification(payload) {
@@ -3503,8 +3494,7 @@ ${clipped}`
   async function callNationalRegionProxy(items) {
     const fetchFn = typeof window.fetch === 'function' ? window.fetch.bind(window) : (typeof fetch === 'function' ? fetch : null);
     if (!fetchFn) return null;
-    const models = [DEFAULT_MODEL, PRIMARY_FALLBACK_MODEL];
-    for (const model of models) {
+    for (let model = ocrModelChain()[0]; model; model = nextFallbackModel(model)) {
       if (cancelled) return null;
       const controller = typeof AbortController === 'function' ? new AbortController() : null;
       const timeout = controller ? window.setTimeout(() => controller.abort(), REGION_VERIFY_TIMEOUT_MS) : null;

@@ -140,7 +140,7 @@ const REPORTED_MILEAPP_BATAM_ROWS = [
       return { ok: true, json: async () => ({ ok: true, batches: [] }) };
     };
 
-    for (const source of ['postcode-zones', 'postcode-national', 'app-core', 'ai-pdf-beta-r2', 'camera-sync']) {
+    for (const source of ['postcode-zones', 'postcode-national', 'app-core', 'ocr-model-policy', 'ai-pdf-beta-r2', 'camera-sync']) {
       w.eval(fs.readFileSync(`assets/js/${source}.js`, 'utf8'));
     }
     await new Promise(resolve => w.setTimeout(resolve, 15));

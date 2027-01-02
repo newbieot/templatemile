@@ -47,12 +47,8 @@
     'kimi-k3.1-pro-abliterated'
   ]);
   const DEEPSEEK_MODEL = 'deepseek-v4.1-flash';
-  const GPT_LUNA_FAST_MODEL = 'gpt-6-luna-fast';
-  const GPT_LUNA_MODEL = 'gpt-6-luna';
-  const DEFAULT_MODEL = GPT_LUNA_FAST_MODEL;
+  const { ocrModelChain, resolveOcrModel, nextFallbackModel, syncModelSelect, onModelCutover } = window.MileOcrModelPolicy;
   const GEMINI_38_MODEL = 'gemini-3.8-flash';
-  const PRIMARY_FALLBACK_MODEL = GPT_LUNA_MODEL;
-  const OCR_FALLBACK_CHAIN = Object.freeze([DEFAULT_MODEL, PRIMARY_FALLBACK_MODEL]);
   const activeControllers = new Set();
   let cancelled = false;
   let runtimeFallbackModel = '';
@@ -85,8 +81,9 @@
 
   function getConfig() {
     const protocol = 'openai';
-    const selectedModel = String($('aiModel')?.value || DEFAULT_MODEL).trim();
-    const model = COSMOS_MODELS.has(selectedModel) ? selectedModel : DEFAULT_MODEL;
+    const selectedModel = String($('aiModel')?.value || '').trim();
+    const model = resolveOcrModel(COSMOS_MODELS.has(selectedModel) ? selectedModel : '');
+    syncModelSelect($('aiModel'), model);
     const accuracyMode = IMAGE_PROFILES[$('aiAccuracyMode')?.value] ? $('aiAccuracyMode').value : DEFAULT_ACCURACY_MODE;
     const speedPreset = SPEED_PRESETS[$('aiSpeedPreset')?.value] ? $('aiSpeedPreset').value : DEFAULT_SPEED_PRESET;
     const requestedPagesPerRequest = Math.max(1, Math.min(20, Number($('aiPagesPerRequest')?.value || SPEED_PRESETS[DEFAULT_SPEED_PRESET].pagesPerRequest)));
@@ -178,7 +175,7 @@
   function loadNonSecretConfig() {
     // Model selalu kembali ke default saat halaman dimuat.
     // Pengguna tetap dapat mengganti model selama sesi berjalan.
-    if ($('aiModel')) $('aiModel').value = DEFAULT_MODEL;
+    syncModelSelect($('aiModel'), ocrModelChain()[0]);
     try {
       // Hapus konfigurasi lama agar mode Auto/Hemat data tidak terbawa sebagai default.
       ['mile-ai-config-v11','mile-ai-config-v12','mile-ai-config-v13','mile-ai-config-v14','mile-ai-config-v15','mile-ai-config-v16','mile-ai-config-v16-4','mile-ai-config-v16-5','mile-ai-config-v16-6','mile-ai-config-v16-9','mile-ai-config-v16-10','mile-ai-config-v16-11','mile-ai-config-v16-12','mile-ai-config-v16-13','mile-ai-config-v16-14','mile-ai-config-v16-15','mile-ai-config-v16-16'].forEach(key => sessionStorage.removeItem(key));
@@ -866,6 +863,10 @@ Aturan:
     delete adapted.reasoning_effort;
     delete adapted.temperature;
     delete adapted.top_p;
+    if (!model.startsWith('gpt-') && 'max_completion_tokens' in adapted) {
+      adapted.max_tokens ??= Math.max(2048, adapted.max_completion_tokens - 2048);
+      delete adapted.max_completion_tokens;
+    }
     if (String(model).startsWith('gpt-')) {
       adapted.max_completion_tokens ??= Math.max(4096, (Number(adapted.max_tokens) || 0) + 2048);
       delete adapted.max_tokens;
@@ -1088,13 +1089,9 @@ ${clipped}`
     return [408, 409, 425, 429, 500, 502, 503, 504].includes(Number(error.status));
   }
 
-  function nextFallbackModel(model) {
-    const index = OCR_FALLBACK_CHAIN.indexOf(String(model || '').trim());
-    return index >= 0 ? (OCR_FALLBACK_CHAIN[index + 1] || '') : '';
-  }
-
   function isAutoFallbackEligible(config, error) {
     if (cancelled || error?.name === 'AbortError' || !nextFallbackModel(config?.model)) return false;
+    if (resolveOcrModel(config.model) !== config.model) return true;
     const status = Number(error?.status || 0);
     if (!status) return true;
     if ([404, 408, 409, 425, 429, 500, 502, 503, 504].includes(status)) return true;
@@ -1103,9 +1100,10 @@ ${clipped}`
 
   async function callProxyWithRetry(config, body, label = '', hooks = {}) {
     const configuredModel = String(config?.model || body?.model || '').trim();
-    const bodyModel = String(body?.model || configuredModel).trim();
-    const configuredIndex = OCR_FALLBACK_CHAIN.indexOf(configuredModel);
-    const runtimeIndex = OCR_FALLBACK_CHAIN.indexOf(runtimeFallbackModel);
+    const bodyModel = resolveOcrModel(String(body?.model || configuredModel).trim());
+    const chain = ocrModelChain();
+    const configuredIndex = chain.indexOf(resolveOcrModel(configuredModel));
+    const runtimeIndex = chain.indexOf(runtimeFallbackModel);
     const requestModel = !config?._mileFallbackStep && runtimeFallbackModel && configuredIndex >= 0 && runtimeIndex > configuredIndex
       ? runtimeFallbackModel
       : bodyModel;
@@ -1171,8 +1169,8 @@ ${clipped}`
     }
     const nextModel = nextFallbackModel(requestModel);
     if (nextModel && isAutoFallbackEligible(requestConfig, lastError)) {
-      const nextIndex = OCR_FALLBACK_CHAIN.indexOf(nextModel);
-      const activeRuntimeIndex = OCR_FALLBACK_CHAIN.indexOf(runtimeFallbackModel);
+      const nextIndex = ocrModelChain().indexOf(nextModel);
+      const activeRuntimeIndex = ocrModelChain().indexOf(runtimeFallbackModel);
       if (nextIndex > activeRuntimeIndex) runtimeFallbackModel = nextModel;
       if (!runtimeFallbackHistory.includes(nextModel)) runtimeFallbackHistory.push(nextModel);
       hooks.onFallback?.({ from: requestModel, to: nextModel, error: lastError });
@@ -2155,6 +2153,7 @@ ${clipped}`
     loadNonSecretConfig();
     updateSpeedPresetHint();
     updateNetworkModeHint();
+    onModelCutover(() => syncModelSelect($('aiModel'), $('aiModel')?.value));
     ['aiModel', 'aiAccuracyMode'].forEach(id => {
       $(id)?.addEventListener('change', saveNonSecretConfig);
       $(id)?.addEventListener('input', saveNonSecretConfig);
